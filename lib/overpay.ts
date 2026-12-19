@@ -7,8 +7,10 @@ import { scanSecrets } from '../src/engine/privacyScanner.ts'
 const base = 'https://overpay.com/api/v1/orders'
 export function requestFor(t: Receipt) {
   const flags = flagsSchema.parse(t.flags).map(({ code, priority }) => ({ code, priority }))
+  // Keep the original request body for receipts issued before localization.
+  const language = t.v === 1 ? 'Russian' : 'English'
   const prompt =
-    'Zcash developer preflight. Return only a JSON array of objects {code,priority,impact,fix,test}, one per finding in the same order. Keep codes and priority unchanged. In Russian, explain possible impact, one safe fix and one regression test, one short plain sentence each. No links, commands, secrets, generated addresses, payment instructions or guarantees. Findings: ' +
+    'Zcash developer preflight. Return only a JSON array of objects {code,priority,impact,fix,test}, one per finding in the same order. Keep codes and priority unchanged. In ' + language + ', explain possible impact, one safe fix and one regression test, one short plain sentence each. No links, commands, secrets, generated addresses, payment instructions or guarantees. Findings: ' +
     JSON.stringify(flags)
   const key = createHash('sha256')
     .update('devguard-v1/' + t.network + '/' + t.invoice)

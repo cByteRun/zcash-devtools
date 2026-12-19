@@ -1,56 +1,49 @@
-# Zcash Build Weekend · регламент и источники
+# Zcash Build Weekend · Rules and Sources
 
-Срез на 19 декабря 2026 года. [Главная и FAQ](https://buildz.cash/) · [Категория VI](https://buildz.cash/category/developer-tools-infrastructure) · [Open for Business](https://buildz.cash/challenge/overpay) · [Форма](https://buildz.cash/submit). Здесь собраны условия события независимо от конкретного проекта. Сроки и предоставленная участником шкала сохранены на английском, остальное изложено по-русски. При изменениях сверять оригиналы.
+This reference reflects the event information captured on December 19, 2026. Check the original sources for changes. [Home and FAQ](https://buildz.cash/) · [Category VI](https://buildz.cash/category/developer-tools-infrastructure) · [Open for Business](https://buildz.cash/challenge/overpay) · [Submission form](https://buildz.cash/submit)
 
-## Календарь и регистрация
+## Schedule and registration
 
-> Starts at 11 AM Saturday; submissions close at 11:59 PM Sunday. All times are UTC+5.
->
-> Submit your projects by 11:59 PM on Sunday, December 20, 2026 (UTC+5).
-
-| Событие | UTC+5, также Екатеринбург |
+| Event | UTC+5 |
 |---|---|
-| Старт онлайн в [Telegram](https://t.me/zcashkz) | Сб, 19.12.2026, 11:00 |
-| Видео и форма должны быть отправлены | Вс, 20.12.2026, **23:59** |
-| Результаты | Планируется неделя на проверку, затем сайт и Telegram. Точная дата не объявлена |
+| Online kickoff in [Telegram](https://t.me/zcashkz) | Saturday, December 19, 2026, 11:00 |
+| Video and form deadline | Sunday, December 20, 2026, 23:59 |
+| Results | Review expected to take a week, followed by announcements on the site and Telegram. Exact date unannounced in this snapshot. |
 
-## FAQ для участников
+## Participant FAQ
 
-- Участие бесплатно для студентов, выпускников и разработчиков от 16 лет. Покупать ZEC и переводить средства организаторам не требуется. Менеджеры сообщества Zcash, жюри, утверждающие и подписывающие выплаты, сотрудники организаторов, их ближайшие родственники и товарищи по проекту не могут получить приз.
-- Можно из другого города, одному или командой до четырёх человек. Собраться можно и на мероприятии. Каждый регистрируется в [Luma](https://luma.com/embed/event/evt-be1RhNGinpKbPaJ/simple) отдельно. Сохранить адреса регистрации для формы. Для отправки нужен казахстанский номер.
-- Организаторы говорят по-английски, возможна помощь на русском. Язык заявки свободный. [Приглашения в кампус](https://buildz.cash/campus) принимают круглый год без гарантии визита.
-- Начать можно заранее. Оценивается вся работа, включая ранее написанное. Подать её нужно во время события. В README разделить прежний вклад, новую работу, заимствования и существенную генерацию кода ИИ. Авторство остаётся у команды. Соблюдать лицензии и уметь объяснить код.
-- Нужен работающий прототип с полезной ролью Zcash или вклад в экосистему, включая существующий открытый проект. Достаточно начать с одной полезной функции и показать результат. Макета и брендинга недостаточно. Допустимы SDK, API, кошельки, шаблоны и AI. Писать доказательства с нуля или брать идею из Applied Zcash необязательно.
-- Новичкам достаточно опыта программирования, средний уровень предполагает работу с API, БД или транзакциями, продвинутый — с протоколами, криптографией или распределёнными системами. Это ориентиры трудоёмкости прототипа.
-- Можно подать несколько проектов. Организаторы советуют сосредоточиться на одном. Основную категорию выбирают при подаче по назначению продукта и повторяют в README. Можно совмещать идеи разных направлений.
+- Participation is free for students, graduates, and developers aged 16 and older. No ZEC purchase or payment to the organizers is required. Community managers, judges, payout approvers and signers, organizer employees, their immediate family, and their project teammates are ineligible for prizes.
+- Remote participation is allowed. Enter individually or in a team of up to four. Each member registers separately in Luma and retains the registration email for the form. Submission requires a Kazakhstan phone number. [Luma registration](https://luma.com/embed/event/evt-be1RhNGinpKbPaJ/simple)
+- Organizers speak English, with Russian-language assistance available. The rules allow submissions in any language. Campus invitations are accepted year-round, subject to availability. [Campus](https://buildz.cash/campus)
+- Work may start early. Judges assess the submitted project, including prior work. In README, identify prior contributions, new work, reused material, and substantial AI-generated code. Preserve licenses and be prepared to explain the code.
+- Submit a working prototype that uses Zcash meaningfully or contributes to its ecosystem. A single useful, demonstrated feature is sufficient. SDKs, APIs, wallets, templates, and AI are allowed. Existing open-source projects are eligible.
+- Multiple projects may be submitted. Pick the primary category by the product purpose and include it in README. A project may combine ideas from several areas.
 
-## Порядок подачи
+## Submission
 
-1. Подготовить доступный жюри GitHub с корневым README.md и зафиксировать полный Git SHA проверяемой версии. Форма показывает последние коммиты основной ветки и позволяет ввести SHA вручную. После дедлайна менять сданную версию нельзя.
-2. Записать до **3 минут** экрана с разборчивым голосом и читаемым текстом. Показать действия пользователя, полный сценарий, вклад в Zcash и фактический результат. Не пересказывать README. Слайды, монтаж и камера не требуются.
-3. Сначала опубликовать видео в [Submission topic](https://t.me/zcashkz/595), скопировать ссылку на пост.
-4. В [форме](https://buildz.cash/submit) указать пост, имя, почту Luma, казахстанский телефон (+7 0, +7 6 или +7 7), вуз или организацию, почты до трёх коллег через запятую, направление, GitHub и SHA.
-5. **Категория плюс челлендж.** FAQ предписывает две подачи с идентичными видео, репозиторием и коммитом, по одной на каждый конкурс. Форма содержит оба селектора и указание подавать один раз от команды. Назначить одного отправителя, проверить регистрацию в обоих конкурсах и при противоречии уточнить в [Telegram](https://t.me/zcashkz) или у [поддержки](mailto:support@zcash.me) до закрытия.
+1. Provide a GitHub repository that judges can access, a root README.md, and the full Git SHA to review. The form can select or accept a SHA manually. The submission is fixed after the deadline.
+2. Record up to three minutes of screen video with readable text and clear audio. Show the user action, the complete workflow, Zcash’s role, and the observed result.
+3. Publish the video in the [Submission topic](https://t.me/zcashkz/595) and copy the post link.
+4. Provide the post, name, Luma email, Kazakhstan phone number (+7 0, +7 6, or +7 7), university or organization, up to three teammate emails, category, GitHub URL, and SHA. [Submission form](https://buildz.cash/submit)
+5. For a category plus challenge, the FAQ describes two submissions with identical video, repository, and SHA. The form has both selectors and says to submit once per team. Designate one submitter and confirm both entries with the organizers if guidance conflicts. [Telegram](https://t.me/zcashkz) · [Support](mailto:support@zcash.me)
 
-### Обязательная структура README
+### Required README structure
 
-| Раздел после названия | Что должно быть понятно без связи с командой |
+| Section | What judges need |
 |---|---|
-| 1. Team | Имена и роли всех участников |
-| 2. Project Description | Проблема, пользователь, механизм работы |
-| 3. Zcash Integration | Вклад, протоколы и библиотеки, приватные данные и доступ |
-| 4. Installation | Требования к среде, зависимости, шаги установки |
-| 5. Running the Project | Конфигурация и команды |
-| 6. Testing | Шаги проверки и ожидаемые результаты |
-| 7. Project Limitations | Незавершённое и известные проблемы |
+| 1. Team | Names and roles |
+| 2. Project Description | Problem, intended user, and workflow |
+| 3. Zcash Integration | Contribution, protocols, libraries, private data, and access |
+| 4. Installation | Runtime, dependencies, and installation steps |
+| 5. Running the Project | Configuration and commands |
+| 6. Testing | Reproduction steps and expected results |
+| 7. Project Limitations | Remaining work and known issues |
 
-Для неприменимого пункта написать «Not applicable» с причиной. Контакты только в форме. Убрать секреты, пароли, фразы восстановления и ключи из всех публичных материалов. Объяснить отдельно защиту протокола и приложения. Организаторы используют контактные данные для проверки и связи с победителями.
+Use “Not applicable” with a reason where appropriate. Share team contact details through the form. Keep passwords, recovery phrases, and keys out of public materials. Explain the protocol and application protections independently.
 
-## Жюри
+## Judges
 
-[Состав на сайте](https://buildz.cash/) без предположений о распределении по трекам.
-
-| Судья | Организация или проект |
+| Judge | Organization or project |
 |---|---|
 | Adrian Brink | Anoma |
 | Blake Benthall | Overpay.com |
@@ -61,7 +54,7 @@
 | Mark Henderson | Shielded Labs |
 | Miguel Saldana | justshield.me |
 | Samuel Akinosho | Project Tachyon |
-| Tom Zarebczan | Odysee, сооснователь |
+| Tom Zarebczan | Odysee, co-founder |
 | Tommi Niemi | Rotko Networks |
 
 ## How are the projects scored?
@@ -90,13 +83,13 @@ Privacy and security (15%) | 3 | 3 / 5 x 15 | 9
 Code and documentation (10%) | 4 | 4 / 5 x 10 | 8
 Total | — | — | 72 / 100
 
-При равенстве очков выше результат за Use of Zcash, затем за Functionality. Пример выше иллюстрирует расчёт, это не оценка заявки.
+Ties are broken by Use of Zcash, then Functionality. The example illustrates the calculation.
 
-## Призы
+## Prizes
 
-Все суммы в USD с выплатой в ZEC на проект. Курс и дата пересчёта ещё не объявлены.
+Figures are USD amounts paid in ZEC per project. The snapshot gives no conversion date or rate.
 
-| Конкурс | I | II | III | Всего |
+| Competition | First | Second | Third | Total |
 |---|---:|---:|---:|---:|
 | I Payments, Finance & Commerce | 400 | 200 | 100 | 700 |
 | II Identity, Access & Communication | 350 | 200 | 100 | 650 |
@@ -108,64 +101,73 @@ Total | — | — | 72 / 100
 | Integrating Zcash Names into Zingo | 400 | 200 | 100 | 700 |
 | Open for Business | 400 | 200 | 100 | 700 |
 
-FAQ суммирует первые восемь строк ($5 050). Шапка включает ещё Overpay ($5 750 в ZEC и отдельно $1 000 кредитами). Возможны приз в категории и приз в челлендже.
+The FAQ totals the first eight rows at $5,050. The headline includes Overpay, for $5,750 in ZEC plus $1,000 in credits. A project may win in both its category and a challenge.
 
-Для мест I/II/III нужны соответственно минимум 80/70/60 баллов и достаточный ранг. Места могут остаться свободными. По FAQ остаток распределяют пропорционально исходным призам среди победителей категории, единственному победителю достаётся всё. Из пустых категорий средства переходят победителям остальных пропорционально суммам после первого перераспределения. Если победителей нет, решают организаторы. FAQ распространяет этот порядок на Unstoppable и Zingo. Для Overpay сверять отдельные условия.
+First, second, and third place require scores of at least 80, 70, and 60, respectively, and the corresponding rank. Places may remain vacant. The FAQ allocates unclaimed awards proportionally among winners in that category, then redistributes empty-category pools among other winners. A sole category winner receives the category pool. If there are no winners, organizers decide. Check the separate Overpay terms.
 
 ## Category VI · Developer Tools & Infrastructure
 
-[Бриф трека](https://buildz.cash/category/developer-tools-infrastructure) выделяет сложность взаимодействия кошелька, узла, индексатора и SDK, несовместимость реализаций, обновления сети и раскрытие данных вне блокчейна. Цель — упростить разработку и проверку интеграций.
+The track covers integration across wallets, nodes, indexers, and SDKs, incompatible implementations, network upgrades, and off-chain disclosure. A payment URI and QR generator is an example starter project.
 
-На главной рекомендован генератор платежей. Минимальная демонстрация этого примера — ввести адрес, сумму и memo, создать и проверить ссылку и QR. Это один возможный старт. Трек допускает собственную задачу и сочетание сценариев.
-
-| Область | Варианты из категории |
+| Area | Examples |
 |---|---|
-| Кошельки | Сравнение форматов адресов и платежей, примеры WalletConnect, тесты ZIP-321 в разных кошельках |
-| Инструменты | Локальное окружение в Docker с интеграционными тестами, обмен запросами подписи FROST |
-| Инфраструктура | Узел и сервис лёгких кошельков в Казахстане, доступность, задержка и синхронизация серверов |
-| Приватность | Анализ логов и сетевых запросов, поиск ключей в коде, логах и обращениях в поддержку |
-| Поддержка | Резервирование и восстановление, казахская и русская локализация, проверка обновлений протокола |
+| Wallets | Address and payment format comparison, WalletConnect examples, ZIP-321 wallet tests |
+| Tooling | Docker-based integration environment, FROST signing request exchange |
+| Infrastructure | A Kazakhstan node and light-wallet service, server availability, latency, and synchronization |
+| Privacy | Log and request diagnostics, secret detection in source, logs, and support requests |
+| Support | Backup and recovery, Kazakh and Russian localization, upgrade checks |
 
-## Developer resources · Category VI
+## Wallets and funds
 
-| Тема | Материалы со страницы трека |
-|---|---|
-| Полный путь от узла до приложения | [Разбор интеграций](https://forum.zcashcommunity.com/t/56647) |
-| Подключение кошельков | [Adapter](https://github.com/NoirWallet/zcash-wallet-adapter) и [обсуждение](https://forum.zcashcommunity.com/t/59982). Предложенный интерфейс с транспортом WalletConnect v2 не имеет статуса официального стандарта WalletConnect для Zcash |
-| TEX | [ZIP-320](https://zips.z.cash/zip-0320), [векторы сообщества](https://github.com/cryppit/zcash-tex-vectors), [поддержка кошельков](https://forum.zcashcommunity.com/t/59440) |
-| FROST | [Документация](https://frost.zfnd.org/), [совместимость подписания](https://forum.zcashcommunity.com/t/58172) |
-| Диагностика | [Предложение Wallet Devtools](https://forum.zcashcommunity.com/t/59218) |
-| Доверие к индексатору | [Zero-indexer](https://forum.zcashcommunity.com/t/57113) |
-| Локальный запуск | [Create-zcash-app, alpha](https://forum.zcashcommunity.com/t/59704) |
-| Узел и сервисы | [Zebra](https://github.com/ZcashFoundation/zebra), [lightwalletd](https://github.com/zcash/lightwalletd), [Zaino](https://github.com/zingolabs/zaino) |
-| Кошельки | [Rust](https://github.com/zcash/librustzcash), [Swift](https://github.com/zcash/zcash-swift-wallet-sdk), [Kotlin](https://github.com/zcash/zcash-android-wallet-sdk) |
-| URI и QR | [ZIP-321](https://zips.z.cash/zip-0321) |
-| Приватность транспорта | [Nym × Zcash](https://zcash-sdk.nym.com/) |
-| Тестовая сеть | [Testnet Guide](https://zcash.readthedocs.io/en/latest/rtd_pages/testnet_guide.html) |
-
-## Developer Toolkit · общие ресурсы
-
-- [Technical Guide](https://buildz.cash/guides/TECHNICAL-GUIDE.md), [вводное видео](https://www.youtube.com/watch?v=rb-Z9dh-0Ik), [ZecHub](https://zechub.wiki/), [Applied Zcash](https://appliedzcash.com/), [Mastering Zcash](https://maxdesalle.com/mastering-zcash/), [техподдержка](https://forum.zcashcommunity.com/c/support/12).
-- [ZecBlock](https://zecblock.com/tools), [ZIP](https://zips.z.cash/), [zecd](https://zecd.org/), [zcashjs](https://github.com/zcashlabs/zcashjs), [FROST](https://github.com/ZcashFoundation/frost), а также Zebra, Rust, lightwalletd и Nym из таблицы выше.
-- [Unstoppable](https://github.com/horizontalsystems), [Zingo](https://github.com/zingolabs), [пример Zcash.me Wallet API](https://github.com/cake-tech/cake_wallet/blob/c4719316594b62627501703968ea22ab965e9c0e/lib/entities/parse_address_from_domain.dart), [Zcash Names](https://www.zcashnames.com/), [руководство ZNS](https://www.zcashnames.com/docs/zns-developer-guide), [ZNS Testnet](https://testnet.zcashnames.com/).
-
-### Кошельки и средства
-
-Звёздочка означает поддержку TAZ по FAQ. Проверить режим сети или отдельную сборку.
-
-| Платформа | Варианты |
-|---|---|
-| Мобильная | Zodl, Zingo*, Zkool*, Vizor, Edge, Unstoppable, Cake Wallet |
-| Настольная | Zingo PC*, Zkool*, Vizor* (сборка Testnet) |
-| Браузер | Zillions, Noir Wallet (ZkNoir)* для Chrome, Brave Wallet* на компьютере |
-
-Допускаются Mainnet и Testnet. Для экспериментального или непроверенного кода, который распоряжается средствами, использовать симуляцию или [TAZ из крана](https://faucet.testnet.valargroup.dev/). TAZ не имеет денежной стоимости. Азартные игры на реальные деньги вне рамок события.
+The FAQ identifies Testnet support for Zingo, Zkool, Zingo PC, Testnet Vizor builds, Noir Wallet for Chrome, and desktop Brave Wallet. Also listed are Zodl, Edge, Unstoppable, Cake Wallet, and Zillions. Verify the specific build and network. Mainnet and Testnet are allowed. Use simulation or TAZ for experimental fund-handling code. TAZ has no monetary value. Real-money gambling is outside the event scope.
 
 ## Open for Business · Overpay
 
-[Страница события](https://buildz.cash/challenge/overpay) · [условия спонсора и получение кредитов](https://overpay.com/zcash-build) · [самоокупаемость](https://overpay.com/docs/guides/self-funding-agent) · [объявление](https://forum.zcashcommunity.com/t/challenge-start-a-zcash-business-this-weekend/60310).
+- Show a working AI service with a useful purpose, Zcash payment acceptance, and real Overpay Inference API use. Testnet payment qualifies. A sale to a real customer can strengthen an entry.
+- The sponsor values services whose revenue covers inference costs. The snapshot gives no published score bonus. Marketplace sales are invitation-only.
+- Startup credits of $50 are limited to one per person, GitHub account, email address, and Overpay account. GitHub accounts must be at least 30 days old. Credits are available through December 20 UTC while supplies last, do not expire, and cannot be cashed out. Set a spending limit.
+- First, second, and third also receive $500, $300, and $200 in Overpay credits, respectively. Winners must provide a Zcash address to the sponsor within 30 days of the result announcement.
 
-- Подходит любая категория. Показать работающий полезный AI-сервис с приёмом оплаты Zcash и реальным использованием Overpay Inference API. Рабочий тестовый платёж засчитывается. Продажа реальному клиенту даёт преимущество. Примеры включают перевод, обучение и обработку документов.
-- Спонсор поощряет автоматическую работу с выручкой, покрывающей инференс. Размер бонуса в баллах не опубликован. Продажи через саму площадку Overpay пока по приглашениям.
-- Стартовые $50 кредитов выдаются один раз на человека, GitHub, email и аккаунт Overpay. Возраст GitHub от 30 дней. До 20 декабря включительно по UTC, пока есть кредиты. Отдельно от срока подачи проекта. Кредиты бессрочные, не обналичиваются. Настроить лимит расходов.
-- К призам в ZEC добавляются $500 / $300 / $200 кредитами соответственно. Победителю нужно предоставить адрес Zcash спонсору в течение 30 дней после объявления результатов.
+## Developer Resources
+
+- [Integration walkthrough](https://forum.zcashcommunity.com/t/56647)
+- [Wallet adapter](https://github.com/NoirWallet/zcash-wallet-adapter)
+- [WalletConnect proposal discussion](https://forum.zcashcommunity.com/t/59982)
+- [ZIP-320](https://zips.z.cash/zip-0320)
+- [TEX vectors](https://github.com/cryppit/zcash-tex-vectors)
+- [TEX wallet support](https://forum.zcashcommunity.com/t/59440)
+- [FROST documentation](https://frost.zfnd.org/)
+- [FROST interoperability](https://forum.zcashcommunity.com/t/58172)
+- [Wallet Devtools](https://forum.zcashcommunity.com/t/59218)
+- [Zero-indexer](https://forum.zcashcommunity.com/t/57113)
+- [Create-zcash-app](https://forum.zcashcommunity.com/t/59704)
+- [Zebra](https://github.com/ZcashFoundation/zebra)
+- [lightwalletd](https://github.com/zcash/lightwalletd)
+- [Zaino](https://github.com/zingolabs/zaino)
+- [Rust wallet SDK](https://github.com/zcash/librustzcash)
+- [Swift wallet SDK](https://github.com/zcash/zcash-swift-wallet-sdk)
+- [Kotlin wallet SDK](https://github.com/zcash/zcash-android-wallet-sdk)
+- [ZIP-321](https://zips.z.cash/zip-0321)
+- [Nym Zcash SDK](https://zcash-sdk.nym.com/)
+- [Testnet Guide](https://zcash.readthedocs.io/en/latest/rtd_pages/testnet_guide.html)
+- [Technical Guide](https://buildz.cash/guides/TECHNICAL-GUIDE.md)
+- [Introductory video](https://www.youtube.com/watch?v=rb-Z9dh-0Ik)
+- [ZecHub](https://zechub.wiki/)
+- [Applied Zcash](https://appliedzcash.com/)
+- [Mastering Zcash](https://maxdesalle.com/mastering-zcash/)
+- [Technical support](https://forum.zcashcommunity.com/c/support/12)
+- [ZecBlock tools](https://zecblock.com/tools)
+- [ZIP index](https://zips.z.cash/)
+- [zecd](https://zecd.org/)
+- [zcashjs](https://github.com/zcashlabs/zcashjs)
+- [Zcash Foundation FROST](https://github.com/ZcashFoundation/frost)
+- [Unstoppable](https://github.com/horizontalsystems)
+- [Zingo](https://github.com/zingolabs)
+- [Zcash.me integration example](https://github.com/cake-tech/cake_wallet/blob/c4719316594b62627501703968ea22ab965e9c0e/lib/entities/parse_address_from_domain.dart)
+- [Zcash Names](https://www.zcashnames.com/)
+- [ZNS developer guide](https://www.zcashnames.com/docs/zns-developer-guide)
+- [ZNS Testnet](https://testnet.zcashnames.com/)
+- [Valar testnet faucet](https://faucet.testnet.valargroup.dev/)
+- [Overpay sponsor terms](https://overpay.com/zcash-build)
+- [Self-funding agent guide](https://overpay.com/docs/guides/self-funding-agent)
+- [Overpay challenge announcement](https://forum.zcashcommunity.com/t/challenge-start-a-zcash-business-this-weekend/60310)

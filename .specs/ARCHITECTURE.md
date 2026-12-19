@@ -1,219 +1,42 @@
-# ZecShield Guard · React и две Vercel Functions
+# ZecShield Guard Architecture
 
-**Один репозиторий, один домен, один экран.** Vite собирает статический клиент. В каталоге `api/` ровно две точки входа Node.js. Отдельного сервера, VPS, Docker, фонового процесса и собственной БД в этой схеме нет. Состояние платежа и заказа AI остаётся у внешних поставщиков.
+One React application, one screen, and two Node.js 24 Vercel Functions. Vite builds static client assets. Server-only modules live in `lib/`. Payment and AI order state live with external providers. The prototype has no application database or background service. [Privacy and security](PRIVACY-AND-SECURITY.md) · [Traceability](TRACEABILITY.md)
 
-[Privacy & Security · 15%](PRIVACY-AND-SECURITY.md) · [Сквозная карта](TRACEABILITY.md) · [Две функции](FUNCTIONALITY.md) · [Расчёты](MATH-SPEC.md) · [README](../README.md)
+## Stack and File Map
 
-**Статус на 19.12.2026.** Клиент и оба обработчика собраны локально. Деплоя, проверенного платёжного адаптера и живых прогонов ещё нет. Главная зависимость F2 — источник, который выдаёт уникальный счёт в выбранной сети и подтверждает его оплату независимо от браузера. Без настройки оплату блокировать.
-
-## 1. Стек
-
-| Слой | Выбор | Граница ответственности |
+| Area | Files | Responsibility |
 |---|---|---|
-| Интерфейс | React, TypeScript strict, Vite, CSS Modules | Сборка в dist, статический маршрут /, два блока и одна основная кнопка |
-| Локальные правила | Web Worker, TypeScript, @noble/hashes | Разбор ключевых форматов, адресов и URI без удалённого парсера. Структурная совместимость, без проверки принадлежности точек кривой |
-| Счёт | Локальный ZIP-321 builder и qrcode | В браузере строится только представление реквизитов, подтверждённых функцией F2 |
-| Серверные вызовы | [Vercel Functions, Node.js runtime](https://vercel.com/docs/functions/runtimes/node-js), Node.js 24, TypeScript, Zod | Изолировать ключи, проверять вход и ограничивать расходы. Состояние между вызовами не предполагается |
-| Сеть | node:http2, ограниченный кодек protobuf, TLS | Исходящий gRPC к фиксированным целям, необязательный адаптер HTTPS для частичной диагностики |
-| Оплата и AI | HTTPS API платёжного провайдера, [Overpay Orders](https://overpay.com/docs/reference/orders), [Inference](https://overpay.com/docs/services/inference) | Входящий платёж пользователя и покупка инференса за кредиты — две разные операции |
-| Проверка | npm, Vitest, Playwright, worker_threads | Чистые правила и обработчики с заглушками, браузерная изоляция, декодер и отдельные живые серии |
+| Client and application state | `src/App.tsx`, `src/App.module.css`, `src/components/` | Input and network selection, local verdict, optional network panel, consent, and report |
+| Local rule engine | `src/preflight.worker.ts`, `src/engine/` | Deterministic redaction, address and URI validation, network-profile application, and QR rendering |
+| Shared contract | `shared/contracts.ts` | Types, strict schemas, rule codes, and diagnostic copy |
+| RPC | `api/network.ts`, `lib/networkReadiness.ts`, `lib/grpc.ts`, `lib/proto/`, `config/` | Target allowlist, gRPC via Node HTTP/2 and TLS, protobuf messages, and reference comparison |
+| Paid report | `api/ai-report.ts`, `lib/http.ts`, `lib/payment.ts`, `lib/receipt.ts`, `lib/reportGuard.ts`, `lib/overpay.ts`, `lib/economics.ts` | Request checks, invoice validation, signed session, safe retries, output schema, and actual cost |
+| External Testnet invoice adapter | `lib/zecdInvoices.ts` | Optional external HTTPS invoice service backed by dedicated zecd wallet RPC |
+| Build and deployment | `package.json`, `pnpm-lock.yaml`, `vite.config.ts`, `vercel.json`, `.env.example`, `scripts/offline.mjs` | Pinned pnpm dependencies, local API integration, headers, server configuration, and standalone offline HTML |
+| SDK and stdin CLI | `src/engine/sdk.ts`, `scripts/privacy-ci.mjs`, `.github/workflows/privacy-ci.yml` | Local checks with the same engine |
+| Tests and evidence | `tests/`, `playwright.config.ts`, `evidence/` | Vitest, Playwright, Node Worker checks, independent corpora, and live observations |
 
-## 2. Вклад в критерии жюри
+React and TypeScript strict mode use CSS Modules. Zod validates structured requests. `qrcode` renders supported URIs in the browser. `@noble/hashes` supplies maintained address-decoding primitives. The address check establishes structural compatibility within supported formats. [Vercel Node runtime](https://vercel.com/docs/functions/runtimes/node-js)
 
-| Критерий | Что показать | Доказательство |
+## Runtime Data Flows
+
+**Preflight.** Input → Worker → redaction and findings → deterministic verdict → correction → repeat check. Editing invalidates stale responses. After asset load, F1.1–F1.4 can run offline. A standalone URI can generate a QR locally after validation. RPC and payment panels occupy the result area.
+
+**Network.** On consent, GET retrieves a target observation and compares it with two eligible references. An HTTPS fallback can supply partial information while preserving the original gRPC status. POST performs an independently consented, manually entered transaction status request to one allowed target. Neither API operation receives diagnostic input or changes the local verdict.
+
+**Report.** With consent, create binds a new provider invoice to the approved code set, network, prompt version, model, and budget. The browser renders the approved ZIP-321 invoice. The report handler polls verified invoice state, then submits to Overpay with the original request and stable idempotency key. Read retrieves the original order. Close removes local access when allowed. The external provider must keep output allocation exclusive across instances. [Gateway contract](TRACEABILITY.md#invoice-gateway)
+
+## API Contracts
+
+| Request | Accepted application data | Outcome |
 |---|---|---|
-| Functionality · 30% | После маскирования видна вторая проблема. Сбой сети не стирает результат. Повтор заказа не тратит кредиты дважды | C01, C15, C16d–e |
-| Use of Zcash · 25% | ZIP-320/321, профили NU8, состояние lightwalletd и подтверждённый перевод TAZ | C05–C14, FT01b–c, FT02 |
-| Usefulness and creativity · 20% | Один и тот же случай до и после исправления | [Сравнение с ручной проверкой](USEFULNESS-AND-CREATIVITY.md) |
-| Privacy and security · 15% | После загрузки ресурсов локальная проверка работает с отключённой сетью. При заказе уходят только разрешённые поля | [Границы и риски](PRIVACY-AND-SECURITY.md), C01, C16a |
-| Code and documentation · 10% | Проверка правил без боевых ключей, карта файлов и отдельный режим интеграций | [Трассировка](TRACEABILITY.md), [план испытаний](capacity-tests.md) |
+| GET `/api/network` | Network and fixed server ID | Public RPC result or incomplete/error observations |
+| POST `/api/network` | Network, fixed server ID, manually entered txid, and consent | MINED, MEMPOOL, OFF_CHAIN, or UNKNOWN |
+| GET `/api/ai-report` | Availability check | Enabled payment network or null |
+| POST `/api/ai-report` | `create`, version, allowed flags, network, and consent. Other supported actions use the signed session. | EMPTY, UNAVAILABLE, PENDING, PAID, EXPIRED, GENERATING, RETRYABLE, REVIEW, or COMPLETE, according to the action and provider state |
 
-Цель времени относится только к локальному p95 по M00. Время холодного запуска, RPC, подтверждения TAZ и генерации измерять отдельно.
+Server handlers enforce route and body shape, same-origin operations where required, and supported targets. Responses are not cached for sessions. Server secrets remain outside Vite client configuration and bundles. Browser requests go to the same origin. No own application database is required. The legacy version 1 session preserves its original inference body. Version 2 requests English advice without changing how existing invoices are identified or read. [M06](MATH-SPEC.md#m06)
 
-## 3. Экран и компоненты
+## Verification
 
-| Блок | Компоненты | Поведение |
-|---|---|---|
-| Ввод | PreflightInput | Поле лога, JSON, фрагмента .env, URI или адреса. Без предзаполненных данных. Отдельное согласие на сверку сети |
-| Результат | VerdictTrafficLight с NetworkStatusPill и IncidentReportCard | Статус словами и цветом, причина и действие. Детали сети, предпросмотр кодов, QR, оплата и отчёт раскрываются на месте |
-
-Новый ввод меняет ID запуска. Запоздалые ответы Worker и RPC отбрасываются. Оплаченный заказ связан с прежними кодами. Смена сети диагностики не меняет сеть счёта.
-
-## 4. Карта репозитория
-
-[есть] — файл или поддерево в рабочем каталоге. Вспомогательный серверный код расположен вне api/ и не создаёт дополнительных маршрутов.
-
-```text
-zcash-devtools/
-├── README.md                            [есть] руководство для жюри
-├── AGENTS.md                            [есть] правила работы
-├── .specs/
-│   ├── BRIEF.md                         [есть] регламент
-│   ├── ARCHITECTURE.md                  [есть] архитектура
-│   ├── TRACEABILITY.md                  [есть] связи правил и файлов
-│   ├── MATH-SPEC.md                     [есть] вычисления
-│   ├── FUNCTIONALITY.md                 [есть] F1 и F2
-│   ├── USEFULNESS-AND-CREATIVITY.md      [есть] польза
-│   ├── PRIVACY-AND-SECURITY.md          [есть] модель угроз
-│   ├── capacity-tests.md                [есть] C01–C16
-│   └── forward-tests.md                 [есть] FT01–FT02
-├── package.json                         [есть] dev, build, test, test:browser, test:forward
-├── package-lock.json                    [есть] версии зависимостей
-├── tsconfig.json                        [есть] strict
-├── vite.config.ts                       [есть] клиент и локальные API
-├── index.html                           [есть] маршрут /
-├── vercel.json                          [есть] CSP и заголовки безопасности
-├── .env.example                         [есть] только имена настроек
-├── .gitignore                           [есть] секреты и локальные данные
-├── src/                                 [есть] Vite и React
-│   ├── main.tsx
-│   ├── App.tsx                          состояние проверки и заказа
-│   ├── App.module.css
-
-│   ├── api.ts                           только два same-origin маршрута
-│   ├── preflight.worker.ts              локальная диагностика
-│   ├── engine/
-│   │   ├── privacyScanner.ts            F1.1–F1.2
-│   │   ├── localMasker.ts               маскирование копии
-│   │   ├── address.ts                  Base58Check, Bech32(m), ZIP-316
-│   │   ├── compatEngine.ts              F1.3–F1.4
-│   │   ├── zip321Builder.ts             URI и QR счёта F2
-│   │   ├── sdk.ts                       inspectPayment и compareWallets
-│   │   └── decide.ts                    M00
-│   └── components/
-│       ├── PreflightInput.tsx
-│       ├── VerdictTrafficLight.tsx
-│       ├── NetworkStatusPill.tsx
-│       └── IncidentReportCard.tsx
-├── api/                                 [есть] только две Vercel Functions
-│   ├── network.ts                       GET и POST /api/network
-│   └── ai-report.ts                     POST /api/ai-report
-├── lib/                                 [есть] только серверные импорты
-│   ├── grpc.ts                         фреймы и protobuf
-│   ├── http.ts                         Origin, JSON и лимиты
-│   ├── economics.ts                    стоимость и единицы
-│   ├── networkReadiness.ts              gRPC, HTTPS и M05
-│   ├── payment.ts                       создание и проверка счёта
-│   ├── receipt.ts                       подписанная сессия заказа
-│   ├── reportGuard.ts                   схема, проверка секретов и лимиты
-│   ├── overpay.ts                       заказ модели, чтение и usage
-│   └── proto/
-│       ├── service.proto                CompactTxStreamer
-│       └── compact_formats.proto        описание используемых полей
-├── shared/contracts.ts                  [есть] типы, схемы и коды без секретов
-├── config/                              [есть]
-│   ├── networks.json                    профили сетей
-│   └── servers.json                     фиксированные цели и операторы
-├── scripts/                             [есть] offline.mjs, check-build.mjs, check-env.mjs и privacy-ci.mjs
-├── public/                              [есть] guard.svg и fonts/ с лицензией
-├── .github/workflows/privacy-ci.yml      [есть] запуск CI
-├── playwright.config.ts                 [есть] desktop и mobile
-├── tests/                               [есть]
-│   ├── golden.test.ts                   сравнение SDK и CLI
-│   ├── fixtures/
-│   │   ├── examples.ts                  только для тестов
-│   │   ├── golden.json                  30 размеченных случаев
-│   │   ├── zip320-vectors.json
-│   │   ├── zip321-vectors.json
-│   │   └── leak-samples.json
-│   ├── capacity.test.ts                 C01–C16 на контролируемом стенде
-│   ├── browser.spec.ts                  UI, сеть, QR, проверка сборки
-│   └── forward-runner.ts                FT01, FT02 вручную
-└── evidence/                            [есть] очищенные результаты по UTC и SHA
-```
-
-## 5. Сквозной поток
-
-```text
-Ввод → Worker → F1.1–F1.4 → локальный вердикт и копия
-По согласию → GET /api/network → lightwalletd → M05 → отдельный статус сети
-Отдельное согласие и ручной txid → POST /api/network → GetTransaction → статус
-По заказу → POST /api/ai-report (create) → внешний счёт → локальный URI и QR
-Внешний кошелёк → платёж TAZ или ZEC → независимое подтверждение поставщика
-POST /api/ai-report (check) → проверка оплаты → заказ Overpay → ID
-POST /api/ai-report (read) → чтение результата и usage → отчёт в F2
-```
-
-Время ожидания блоков не удерживает функцию открытой. Браузер запрашивает состояние с увеличивающимся интервалом и прекращает опрос при завершении, истечении срока или закрытии вкладки. В API не передаётся даже маскированная копия ввода.
-
-## 6. Три барьера интеграции
-
-### 6.1. Zcash RPC и lightwalletd · gRPC против HTTP
-
-[Браузерный gRPC-Web](https://grpc.io/docs/platforms/web/basics/) требует совместимой точки входа. Прямой доступ браузера к нативному gRPC и поддержка CORS публичными узлами не предполагаются. При отсутствии proto в сборке вернуть ошибку конфигурации и UNKNOWN. Браузер вызывает собственный домен по HTTPS. Функция Node устанавливает исходящее TLS-соединение с HTTP/2.
-
-| Сеть | Цель по умолчанию | Ожидаемое chainName |
-|---|---|---|
-| Mainnet | zec.rocks:443 | main |
-| Testnet | testnet.zec.rocks:443 | test |
-
-[Справочник адресов](https://docs.rs/zecd/latest/zecd/backend/index.html). Доступность и два дополнительных независимых эталона для каждой сети ещё нужно проверить. Сети не заменяют друг друга. Входные URL, порты и переадресации запрещены.
-
-- В lib/proto хранится описание подмножества [lightwallet-protocol](https://github.com/zcash/lightwallet-protocol/tree/main/walletrpc). lib/grpc.ts обрабатывает только нужные unary RPC. На Preview проверить совместимость с актуальной ревизией и холодный запуск.
-- Вызвать cash.z.wallet.sdk.rpc.CompactTxStreamer/GetLightdInfo, GetLatestBlock и GetBlock. Читать uint64 без потери точности. Проверять сеть, высоты, хеши и branch ID по [M05](MATH-SPEC.md#m05) и [ZIP-280](https://zips.z.cash/zip-0280). version относится к сервису. Полной совместимости Zebra, Bonsai и v7 этот ответ не доказывает.
-- При отказе транспорта допускается один запрос к заранее проверенному HTTPS JSON-RPC или REST для той же сети. Пока договорённости о схеме, сети и свежести нет, резервный адаптер отключён. Не отправлять адрес, txid или URI. Вывести источник, время, исходную ошибку и доступные поля. Высота обозревателя не доказывает доступность целевого lightwalletd. Результат цели остаётся UNAVAILABLE, общая сверка UNKNOWN. При подтверждённом конфликте не подменять результат резервным ответом.
-- Кэш отключён. Предельный возраст снимка 60 с. Не полагаться на сохранение кэша при новом экземпляре. В FT01c обходить кэш.
-
-#### Отдельный запрос статуса транзакции
-
-Внутри F1.5 пользователь выбирает «Проверить статус транзакции» и вводит txid в отдельном поле блока сети. Не заполнять его из диагностического текста. До отправки назвать получателей и показать предупреждение о раскрытии идентификатора. При отказе от передачи сохранить весь локальный результат без запроса.
-
-POST на том же пути вызывает GetTransaction только на выбранном узле после проверки сети. Функция отбрасывает сырые байты транзакции и передаёт только источник, время, состояние и доступную высоту по [M05](MATH-SPEC.md#m05). Не кэшировать запрос или ответ, не дублировать его на эталоны или резервные сервисы. Blockchair и Tatum не включены в минимальный стек. Проверка не устанавливает связь владельцев входов и выходов и не подтверждает оплату F2.
-
-#### Упаковка функции
-
-В [vercel.json](../vercel.json) заданы CSP и заголовки для Vite. Кодек встроен в Node-функцию и не читает файлы во время запроса. Статическая сборка dist сама по себе не обслуживает /api. Автономный DevGuard.html включает Worker, стили, SVG и шрифт. Политика connect-src запрещает сетевые запросы в этой версии.
-
-### 6.2. Оплата ZEC за разбор Overpay
-
-**Клиент платит ZecShield Guard, а ZecShield Guard оплачивает модель из кредитов Overpay.** QR и присланный txid не подтверждают поступление. Получение отчёта требует двух отдельных внешних контрактов.
-
-1. Функция создаёт у поставщика уникальный счёт на фиксированную сумму и привязывает к нему набор кодов. Приём выключен по умолчанию. Цена 0,0005 TAZ на Testnet или 0,0005 ZEC на Mainnet. Счёт нельзя переиспользовать с другими кодами. В браузере из проверенных реквизитов строится [ZIP-321](https://zips.z.cash/zip-0321) и QR. Проверяемый пользовательский URI в счёт не попадает.
-2. Поставщик должен сохранять уникальную привязку выхода к счёту и давать авторизованное чтение статуса. Функция сверяет сеть, получателя, сумму, время и подтверждения по [M06](MATH-SPEC.md#m06). Без такого поставщика реальная оплата заблокирована. Симуляция доступна только в автоматических тестах.
-3. После оплаты функция формирует каноническое тело и стабильный Idempotency-Key для одного счёта. [Overpay Orders](https://overpay.com/docs/reference/orders) документирует окно 24 часа на пользователя API. При потере ответа повторить тот же запрос с тем же ключом в пределах безопасного окна, 409 означает ожидание, 422 требует сверки. Не создавать новый ключ ради повтора.
-4. По ID заказа провайдера читать результат и [usage.cost](https://overpay.com/docs/services/inference). Предварительный резерв не считать расходом. Итоги для TAZ и расчёт для Mainnet разделены в [M07](MATH-SPEC.md#m07). Закрытие браузера не отменяет уже размещённый внешний заказ.
-
-### 6.3. Защита API-ключа Overpay и CORS
-
-Только серверный модуль Overpay читает process.env.OVERPAY_API_KEY. Не использовать VITE_* для секретов, не передавать их в сборку, клиентские ошибки, URL или логи. Выделить отдельный ключ с лимитом для тестового окружения. Не включать платные вызовы на произвольных Preview.
-
-Оба маршрута доступны через тот же origin. Не включать Access-Control-Allow-Origin: *. Для POST сверять разрешённый Origin, тип JSON и схему. Сессия заказа нужна для check, read и close в F2. CORS не останавливает небраузерные вызовы. Нужны независимая проверка платежа, ограничения частоты на уровне платформы и бюджет провайдера. После строгой проверки схемы повторно проверить допустимые поля на признаки секретов, затем собрать новый запрос по справочнику. [Полная модель угроз и C16a](PRIVACY-AND-SECURITY.md).
-
-## 7. Контракты API
-
-| Маршрут и операция | Вход | Результат |
-|---|---|---|
-| GET /api/network | Только network и serverId из фиксированных списков | Источник, доступность, задержка, время снимка, наблюдения M05 и ограничения |
-| POST /api/network | Только network, serverId, вручную введённый txid и явное согласие на запрос | Признак включения в блок по данным выбранного узла либо UNKNOWN. Ответ без txid и сырой транзакции, Cache-Control: no-store |
-| GET /api/ai-report | Без параметров, при открытии панели | Сеть оплаты или null. Без отправки находок |
-| POST /api/ai-report · create | Версия правил, известные коды с уровнями, платёжная сеть и согласие | Проверенные реквизиты, срок и подписанная cookie. Цена задаётся сервером |
-| POST /api/ai-report · check | Операция и cookie владельца | Сверка состояния счёта, при подтверждении однократное размещение заказа или восстановление его ID |
-| POST /api/ai-report · close | Явное действие, cookie и повторная сверка | Удаление cookie только после COMPLETE или EXPIRED, без удаления внешних данных |
-| POST /api/ai-report · read | Операция и cookie с привязкой к заказу | Только чтение состояния, проверенный текст и расходы. Не генерировать повторно |
-
-Оба обработчика отклоняют неизвестные поля и методы. Для сетевой диагностики не принимать address, URI, memo, лог или ключи. Для POST требовать JSON и разрешённый Origin. Ответы F2 — Cache-Control: no-store. Не передавать txid, идентификаторы заказов или ключи через query. Для одной вкладки поддерживать один активный заказ в сессии браузера, не перезаписывать незавершённый заказ при новом вводе.
-
-## 8. Безопасность, конфигурация и проверка сборки
-
-[Privacy & Security](PRIVACY-AND-SECURITY.md) определяет границы данных, отрицательные тесты и остаточные риски. Локальная обработка не является криптографическим доказательством с нулевым разглашением.
-
-| Серверные настройки из [.env.example](../.env.example) | Назначение |
-|---|---|
-| APP_ORIGIN, RECEIPT_SIGNING_KEY | Разрешённый origin и серверная подпись сессии |
-| PAYMENT_API_URL, PAYMENT_API_KEY, ENABLE_TESTNET_REPORTS, ENABLE_MAINNET_REPORTS, PAYMENT_CONFIRMATIONS | Шлюз, выбор одной сети и порог подтверждений |
-| OVERPAY_API_KEY, OVERPAY_MODEL, OVERPAY_BUDGET_USD | Доступ к модели, версия запроса и лимит затрат |
-
-Проверить статический dist на отсутствие секретов и импортов lib/. На Preview подтвердить разделение маршрутов, заголовки и запуск встроенного Worker. Затем выполнить C15, C16 и независимые живые серии. [Платформенные журналы Vercel](https://vercel.com/docs/logs/runtime) могут содержать сведения о запросах. Не обещать отсутствие серверных метаданных.
-
-## 9. Где живёт состояние без собственной БД
-
-| Где | Что допустимо | Предел восстановления |
-|---|---|---|
-| Память вкладки | Исходник, копия, локальные находки и отображаемый отчёт | Исчезают при сбросе или закрытии. Не записывать в localStorage |
-| Подписанная HttpOnly Secure SameSite=Strict cookie с Path=/api/ai-report | ID и адрес выставленного счёта, срок, модель, бюджет, коды, версия запроса и ID заказа AI при наличии. Без ключей, текста и реквизитов пользователя | Срок 12 часов от выпуска счёта, без продления. Подпись защищает целостность, содержимое не шифрует |
-| Поставщик платежа | Уникальный счёт и зачтённый выход | Обязателен для проверки после смены экземпляра функции. Условия хранения уточнить до подключения |
-| Overpay | Внешний заказ, результат и квитанция | Повторное чтение требует доступности результата у провайдера. Проверить на FT02 |
-
-Не хранить заказы в глобальных переменных, /tmp или памяти функции. Потеря cookie, смена ключа, истечение окна или неоднозначный исход требуют REVIEW. Не обещать автоматическое восстановление без сессии или удаление внешних данных через 24 часа. Если поставщик не обеспечивает уникальную привязку и чтение, потребуется отдельное долговечное хранилище или пересмотр F2 до реального запуска.
-
-Для внешнего провайдера Testnet реализован [обработчик счетов zecd](../lib/zecdInvoices.ts). Он развёртывается отдельно от двух функций приложения, использует приватный RPC и сохраняет привязку счёта через подписанный ID и постоянное состояние кошелька. Настройка и критерии включения приведены в [TRACEABILITY](TRACEABILITY.md#внешний-адаптер-zecd-для-f21).
+The acceptance matrix covers usability, negative branches, and the rubric. Tests with substituted provider responses establish app behavior under those responses. The earlier local zecd Testnet run demonstrates actual server-side payment and inference. A new frozen public deployment and independent live browser test are open. [Use cases](USE-CASES.md) · [Testnet evidence](../evidence/2026-12-19-testnet-zecd.md)

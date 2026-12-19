@@ -26,12 +26,12 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
-it('Рендерит первый экран без сети и без демонстрационных данных', () => {
+it('renders the first screen offline without demo data', () => {
   const html = renderToString(createElement(App))
   for (const [name] of examples) expect(html).not.toContain(name)
-  expect(html).toContain('Проверка платежей Zcash')
+  expect(html).toContain('Zcash Payment Preflight')
 })
-it('C01 · маска и повторный анализ', () => {
+it('C01 · redaction and recheck', () => {
   for (const value of [...leaks, v.synthetic.wif]) {
     const { copy, masked } = scanSecrets(value)
     expect(masked, value).toBeGreaterThan(0)
@@ -43,23 +43,23 @@ it('C01 · маска и повторный анализ', () => {
   expect(codes(first.copy)).toEqual(['INVALID_URI', 'LOG_METADATA'])
   expect(first.copy).not.toContain('DEMO_NOT')
 })
-it('C02 · энтропия, размер, пустой ввод', () => {
+it('C02 · entropy, size, and empty input', () => {
   expect(entropy('AAAA')).toBe(0)
   expect(entropy('ABAB')).toBe(1)
   expect(status('INFO event=QwR124zTtt')).toBe('PASS')
   expect(status('INFO' + 'x'.repeat(0) + ' ' + 'x'.repeat(MAX - 5))).toBe('PASS')
-  expect(() => audit('я'.repeat(MAX / 2 + 1), 'main')).toThrow()
+  expect(() => audit('renders the first screen offline without demo data'.repeat(MAX / 2 + 1), 'main')).toThrow()
   expect(() => audit('', 'main')).toThrow()
 })
-it('C03 · совместное появление в одной записи', () => {
+it('C03 · address co-disclosure in one record', () => {
   expect(codes(JSON.stringify([v.t1, z.unified]))).toContain('ADDRESS_COEXPOSURE')
   expect(codes('INFO ' + v.t1 + '\nINFO ' + z.unified)).toEqual(['LOG_METADATA'])
 })
-it('C04 · метаданные', () => {
+it('C04 · metadata', () => {
   expect(codes('INFO https://example.invalid/?memo=YQ txid=' + 'a'.repeat(64))).toEqual(['LOG_METADATA'])
   expect(status('INFO cleaned')).toBe('PASS')
 })
-it('C05 · целые затоши', () => {
+it('C05 · integer zatoshis', () => {
   for (const [s, n] of [
     ['050', 5000000000n],
     ['0.0005', 50000n],
@@ -70,7 +70,7 @@ it('C05 · целые затоши', () => {
   }
   expect(status('zcash:' + v.t1)).toBe('PASS')
 })
-it('C06 · суммы без округления', () => {
+it('C06 · amount validation without rounding', () => {
   for (const a of ['.5', '50.', '-2', '0.123456789', '21000000.00000001', '1&req-asset=b', '1&amount=1'])
     expect(codes('zcash:' + v.t1 + '?amount=' + a)).toContain('INVALID_URI')
   expect(status(link)).toBe('BLOCK')
@@ -82,26 +82,26 @@ it('C07 · memo', () => {
     expect(codes('zcash:' + z.unified + '?memo=' + x)).toContain('INVALID_MEMO')
   expect(status('zcash:' + v.t1 + '?memo=YQ')).toBe('BLOCK')
 })
-it('C08 · расширения', () => {
+it('C08 · URI extensions', () => {
   expect(status('zcash:' + v.t1 + '?req-new=1')).toBe('BLOCK')
   expect(status('zcash:' + v.t1 + '?new=1')).toBe('PASS')
   expect(status('zcash:' + v.t1 + '?address.1=' + v.t1)).toBe('UNKNOWN')
 })
-it('C09 · обе сети TEX', () => {
+it('C09 · TEX on both networks', () => {
   expect(codes(v.tex)).toEqual(['TRANSPARENT_INPUTS_REQUIRED'])
   expect(status(v.synthetic.textest, 'test')).toBe('WARN')
 })
-it('C10 · контрольная сумма и сеть', () => {
+it('C10 · checksum and network', () => {
   expect(codes(v.tex.slice(0, -1) + 'a')).toEqual(['INVALID_BECH32M'])
   expect(status(v.tex.slice(0, -8))).toBe('BLOCK')
   expect(codes(v.tex, 'test')).toEqual(['WRONG_NETWORK'])
 })
-it('C11 · типы адресов', () => {
+it('C11 · address formats', () => {
   for (const a of [v.t1, v.synthetic.t3, z.unified]) expect(status(a)).toBe('PASS')
   expect(status(z.unified + 'a')).toBe('BLOCK')
   expect(status('unrecognized')).toBe('UNKNOWN')
 })
-it('C12 · Sapling до и после NU8', () => {
+it('C12 · Sapling before and after NU8', () => {
   for (const [s, n, h] of [
     [z.sapling, 'test', 4726000],
     [v.synthetic.zs, 'main', 3685000],
@@ -112,7 +112,7 @@ it('C12 · Sapling до и после NU8', () => {
 })
 const ref = { height: 3685100, at: 100000, chain: 'main', branch: '42e13092', hash: 'a'.repeat(64) }
 const pair = [ref, { ...ref, height: ref.height + 2 }]
-it('C13 · сверка двух профилей и конфликтов', () => {
+it('C13 · network profile comparison and conflicts', () => {
   for (const step of [10, 11])
     expect(compare('main', { ...ref, height: ref.height - step }, pair, ref.at)).toBe(
       step === 10 ? undefined : 'LAGGING',
@@ -126,7 +126,7 @@ it('C13 · сверка двух профилей и конфликтов', () =
   ])
     expect(compare('main', { ...ref, [field]: val }, pair, ref.at)).toBe(reason)
 })
-it('C14 · недостаток данных', () => {
+it('C14 · insufficient observations', () => {
   expect(compare('main', ref, pair, ref.at + 60000)).toBeUndefined()
   for (const value of [{ height: 0 }, { branch: '' }, { at: ref.at - 61000 }])
     expect(compare('main', { ...ref, ...value }, pair, ref.at)).toBe('INSUFFICIENT_DATA')
@@ -144,7 +144,7 @@ const post = (payload: unknown, cookie = '', site = origin) =>
     headers: { 'content-type': 'application/json', origin: site, cookie },
     body: JSON.stringify(payload),
   })
-it('C15 · приоритет, статусы и границы RPC', async () => {
+it('C15 · RPC priority, status, and boundaries', async () => {
   expect(verdict([{ code: 'RPC_TIMEOUT' }, { code: 'SECRET_PATTERN' }])).toBe('BLOCK')
   expect(verdict([{ code: 'RPC_ERROR' }])).toBe('UNKNOWN')
   for (const s of [
@@ -200,7 +200,7 @@ function config() {
   }))
     vi.stubEnv(k, v)
 }
-it('C16a · закрытый контракт и Origin', async () => {
+it('C16a · strict contract, Origin, and prompt version', async () => {
   config()
   const spy = vi.fn()
   vi.stubGlobal('fetch', spy)
@@ -213,14 +213,19 @@ it('C16a · закрытый контракт и Origin', async () => {
     expect((await endpoint.fetch(post(val))).status).toBe(400)
   expect((await endpoint.fetch(post(creation, '', 'https://other.example'))).status).toBe(400)
   expect(spy).not.toHaveBeenCalled()
-  expect(requestFor(t).body).not.toContain(t.address)
+  const legacy = requestFor(t)
+  const english = requestFor({ ...t, v: 2 })
+  expect(legacy.body).not.toContain(t.address)
+  expect(legacy.body).toContain('In Russian,')
+  expect(english.body).toBe(legacy.body.replace('In Russian,', 'In English,'))
+  expect(english.key).toBe(legacy.key)
 })
-it('C16b · QR и сумма Testnet', async () => {
+it('C16b · Testnet QR and amount', async () => {
   expect(paymentURI(z.test)).toBe('zcash:' + z.test + '?amount=0.0005')
   expect(await qr(z.test)).toMatch(/^data:image\/png/)
   expect(() => paymentURI(v.t1)).toThrow()
 })
-it('C16c · подтверждения и недоплата', () => {
+it('C16c · confirmations and underpayment', () => {
   expect(evaluate(t, paid, 3)).toBe('PAID')
   expect(evaluate(t, paid, 4)).toBe('PENDING')
   expect(evaluate(t, { ...paid, network: 'main' }, 3)).toBe('REVIEW')
@@ -228,7 +233,7 @@ it('C16c · подтверждения и недоплата', () => {
   expect(evaluate(t, { ...paid, outputs: [] }, 3, t.expires + 1)).toBe('EXPIRED')
   expect(evaluate(t, { ...paid, outputs: [{ ...output, exclusive: false }] }, 3)).toBe('REVIEW')
 })
-it('C16d · повторяется только один ключ для конкурентных запросов', async () => {
+it('C16d · concurrent requests reuse one order key', async () => {
   config()
   const cookie = sign(t)
   expect(() => receipt(cookie.replace('dg=', 'dg=x'))).toThrow()
@@ -248,7 +253,7 @@ it('C16d · повторяется только один ключ для кон�
   expect(keys.size).toBe(1)
   expect(evaluate({ ...t, invoice: 'other' }, paid, 3)).toBe('REVIEW')
 })
-it('C16e · повтор, сверка и срок сессии', async () => {
+it('C16e · retry, review, and session lifetime', async () => {
   config()
   for (const status of [409, 422]) {
     vi.stubGlobal('fetch', async (url: string) =>
@@ -260,11 +265,11 @@ it('C16e · повтор, сверка и срок сессии', async () => {
   }
   expect(() => receipt(sign({ ...t, issued: start - 43200000 }))).toThrow()
 })
-it('C16f · квитанция и приоритеты', async () => {
+it('C16f · receipt and priorities', async () => {
   config()
   for (const priority of ['P0', 'P2']) {
     const description = JSON.stringify([
-      { ...flags[0], priority, impact: 'Риск', fix: 'Скрыть', test: 'Повторить' },
+      { ...flags[0], priority, impact: 'Risk', fix: 'Redact', test: 'Rerun' },
     ])
     vi.stubGlobal('fetch', async () =>
       Response.json({ data: { id: 'order-A', fulfillment_status: 'delivered',
@@ -278,7 +283,7 @@ it('C16f · квитанция и приоритеты', async () => {
   }
 })
 import { economics } from '../lib/economics'
-it('C16f · точная сумма затрат и отсутствие маржи для TAZ', () => {
+it('C16f · exact inference cost and no Testnet revenue', () => {
   expect(economics(['0.015', '0.005'], { zecUnits: 50000n, rateUsd: '200' })).toEqual({
     cost: '0.02',
     revenue: '0.10',
@@ -289,7 +294,7 @@ it('C16f · точная сумма затрат и отсутствие мар�
   expect(economics([undefined])).toEqual({})
 })
 import * as grpc from '../lib/grpc'
-it('C15 · отказ gRPC, резервная высота и запрет передачи txid резерву', async () => {
+it('C15 · gRPC failure, fallback height, and fallback txid exclusion', async () => {
   config()
   vi.stubEnv('TEST_HEIGHT_URL', 'https://height.invalid')
   vi.spyOn(grpc, 'rpc').mockRejectedValue(Error('timeout'))
@@ -306,7 +311,7 @@ it('C15 · отказ gRPC, резервная высота и запрет пе
   expect(await (await network.fetch(post(payload))).json()).toMatchObject({ tx: 'UNKNOWN' })
   expect(fallback).toHaveBeenCalledTimes(1)
 })
-it('C15 · справочный txid передаётся ровно одной цели в wire-порядке', async () => {
+it('C15 · txid lookup sends one request in wire byte order', async () => {
   config()
   const rpc = vi.spyOn(grpc, 'rpc').mockImplementation(async (_, method) => {
     if (method === 'GetLightdInfo')
@@ -327,7 +332,7 @@ it('C15 · справочный txid передаётся ровно одной 
   expect(calls[0][0]).toBe('testnet.zec.rocks')
   expect(calls[0][2]).toEqual(Buffer.concat([Buffer.of(26, 32), Buffer.alloc(31), Buffer.of(1)]))
 })
-it('C16 · счёт → подтверждение → заказ → повторное чтение у поставщика', async () => {
+it('C16 · invoice, confirmation, provider order, and repeat read', async () => {
   config()
   let charges = 0
   const responses = vi.fn(async (url: string, init: RequestInit) => {
@@ -343,7 +348,7 @@ it('C16 · счёт → подтверждение → заказ → повто
       delivered_content: JSON.stringify({
         usage: { cost: '0.013' },
         description: JSON.stringify([
-          { ...flags[0], impact: 'Риск раскрытия', fix: 'Скрыть ключ', test: 'Проверить копию' },
+          { ...flags[0], impact: 'Exposure risk', fix: 'Redact key', test: 'Check copy' },
         ]),
       }),
     })
@@ -402,7 +407,7 @@ it('C16 Mainnet · explicit network, signed receipt and independent confirmation
   expect(paymentURI(ticket.address, 'main')).toBe('zcash:' + v.t1 + '?amount=0.0005')
 })
 
-it('C16 · zecd восстанавливает Testnet-счёт и отклоняет смену цепи и подмену ID', async () => {
+it('C16 · zecd restores Testnet invoices and rejects changed chains and IDs', async () => {
   const key = 'synthetic-gateway-token'.repeat(2)
   vi.stubEnv('PAYMENT_API_KEY', key)
   vi.stubEnv('ZECD_INVOICE_SIGNING_KEY', 'synthetic-signing-key'.repeat(2))

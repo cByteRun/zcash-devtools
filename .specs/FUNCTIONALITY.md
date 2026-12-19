@@ -1,43 +1,26 @@
-# Functionality · 30% и Use of Zcash · 25%
+# Functionality · 30% and Use of Zcash · 25%
 
-F1 доступна локально. F1.5 и F2 реализованы до границы внешних сервисов. Платёжный адаптер тестируется на заглушке. Без настроек покупка недоступна. Ни один живой платёж не подтверждён. [Матрица правил и файлов](TRACEABILITY.md) · [Вычисления](MATH-SPEC.md) · [Интеграции](ARCHITECTURE.md).
-
-| Функция | Вход и правила | Видимый результат | Проверка |
-|---|---|---|---|
-| **F1 · Preflight** | Лог, JSON, фрагмент .env, адрес или ZIP-321. Локальные F1.1–F1.4 и опциональная сеть F1.5 | Статус, причина, действие и повторная проверка. Ошибка сети не скрывает найденный секрет | [C01–C15](capacity-tests.md), [FT01](forward-tests.md#ft01) |
-| **F2 · AI Incident Report** | F2.1 принимает согласованные коды F1, создаёт счёт в Zcash и после проверки оплаты вызывает Overpay | QR, статус оплаты, отчёт с приоритетами P0/P1/P2, последствиями и шагами проверки, стоимость AI | [C16](capacity-tests.md#c16), [FT02](forward-tests.md#ft02) |
-
-## F1 · Проверка до публикации
-
-1. **F1.1 и F1.2.** Найти секреты, скрыть их в копии и отдельно предупредить о метаданных. Не показывать найденный ключ. После маскирования сохранить предупреждения о других проблемах.
-2. **F1.3 и F1.4.** Проверить URI и адрес. Ошибки суммы и memo объяснить отдельно от ограничений сети. INVALID_BECH32M блокирует повреждённый TEX. NU8_SAPLING_DEPRECATED предупреждает о запрете чистого притока в Sapling. Для отдельного URI со статусом PASS можно локально создать QR с исходной строкой. Не менять реквизиты. QR раскрывает содержимое ссылки.
-3. **F1.5.** Только по запросу показать доступность, задержку, высоту, сверку хеша и ветви. RPC_TIMEOUT даёт UNAVAILABLE, некорректные или неполные наблюдения — INSUFFICIENT_DATA. Статус узла независим от локального вердикта. При отказе gRPC отдельная высота из HTTPS-источника не снимает UNKNOWN. Без запроса выводить «Сеть не проверялась». По отдельному согласию показать справочный статус вручную введённого txid на выбранном узле. Не извлекать его из лога для передачи. Статус транзакции не участвует в решении о приватности или оплате F2.
-
-| Приоритет | Статус | Действие |
+| Feature | Input and user action | Observable outcome |
 |---|---|---|
-| 1 | BLOCK · Стоп, красный | Убрать секрет из копии или исправить доказанную ошибку |
-| 2 | UNKNOWN · Недостаточно данных, серый | Проверить неподдержанный формат или повторить запрос |
-| 3 | WARN · Проверьте, жёлтый | Сверить метаданные, источник средств или отставание |
-| 4 | PASS · Проверки пройдены, зелёный | Продолжить с учётом перечисленных границ |
+| F1 · Preflight | Paste a log, address, or payment URI and choose a diagnostic network. | The browser shows a deterministic status, one reason, and one next action. Optional network observations have a separate result. |
+| F2 · AI Incident Report | Review the selected codes, consent, and pay the server-issued invoice. | After verified payment, receive prioritized consequences, fixes, regression checks, and inference cost. Reopen the report in the active session. |
 
-[Правило приоритета M00](MATH-SPEC.md#m00) выбирает одно главное действие и сохраняет все причины. Цель p95 локального ответа ≤ 3 с. При сбое сети или AI локальный результат остаётся доступным. Краткую причину и первое действие формирует F1. Время подтверждения платежа и генерации F2 измерять отдельно.
+## F1 · Preflight before publication
 
-## F2 · Счёт и восстановление
-
-Сначала показать бесплатное действие. При открытии панели запросить сеть без находок. Для заказа нужны явное согласие и локальные находки. Показать коды, приоритеты, сеть и цену 0,0005 TAZ или 0,0005 ZEC. В рабочей сборке нет демонстрационной оплаты.
-
-| Событие | Переход и видимый результат |
+| Flow | Expected behavior |
 |---|---|
-| Создан счёт | PENDING, показываем сумму, срок и сеть |
-| Недоплата или мало подтверждений | PENDING с причиной. Без поступления в срок EXPIRED. Для своевременного выхода дождаться подтверждений, спорные оплаты на сверку |
-| Совпали сеть, получатель, сумма, срок и порог подтверждений | PAID, один заказ получает право на один отчёт |
-| Overpay принял заказ | GENERATING, повторный запрос читает тот же статус |
-| Валидный результат | COMPLETE, повторно вернуть тот же отчёт в активной сессии при доступности результата у провайдера |
-| Временная ошибка транспорта при действующей сессии | RETRYABLE, повторить тот же запрос с тем же ключом либо чтение результата |
-| Окончательный отказ модели, небезопасный повтор, потеря сессии, нехватка бюджета или спорный платёж | REVIEW, сверить вручную до повторного расхода. Сохранить требование по оплаченному заказу |
+| F1.1 | Detect supported secret patterns and create a redacted copy. Preserve the original and repeat the audit on the copy. |
+| F1.2 | Flag addresses, transaction IDs, memo, and other supported metadata in logs. Flag transparent and Unified Addresses that occur in one record as possible co-disclosure. |
+| F1.3 | Check ZIP-321 parameters, sums, memo, and network. Keep amount and recipient decisions with the user. Unsupported scope yields UNKNOWN. |
+| F1.4 | Check the address structure, network, and applicable TEX or NU8 restriction. Address validity cannot determine transaction inputs. |
+| F1.5 | Ask for network-check consent. Show verified agreement, a proven conflict, or insufficient observations separately from the local result. Request transaction status only for an independently consented, manually entered transaction ID. |
 
-После COMPLETE пользователь может сохранить результат и явно завершить заказ. Для EXPIRED можно закрыть неоплаченный счёт. Операция close повторно проверяет состояние и удаляет cookie, позволяя создать следующий счёт. Активную оплату так закрыть нельзя.
+The local verdict precedence is BLOCK, UNKNOWN, WARN, then PASS. A secret takes priority over an invalid URI. Redacting a secret does not fix a duplicate amount. Errors, size limits, and unsupported data must remain visible. [M00–M05](MATH-SPEC.md)
 
-### Что показать в отчёте
+## F2 · Invoice and Recovery
 
-Начать с двух коротких предложений простым языком о последствиях и первом действии. Сохранить заданные правилами приоритеты, показать причину, конкретную правку и способ проверить её. Вывести сеть, факт оплаты и фактическую стоимость всех попыток по [M06–M07](MATH-SPEC.md#m06). При TAZ или отсутствии курса не показывать маржу. Операция read не вызывает модель. Проектное окно сессии — 12 часов от выставления счёта. После его закрытия автоматическое восстановление не обещаем. При отказе AI после оплаты сохранить право пользователя, исключить повторное списание и показать дальнейшее действие.
+1. Preview the exact codes and priorities, server-selected network, price, and session terms. Get explicit consent before sending codes.
+2. Display the provider-issued invoice as a checked ZIP-321 URI and QR. Wait for an independently confirmed payment. Expired or disputed orders require the corresponding status and recovery path.
+3. Generate once per confirmed invoice under the provider’s idempotency contract. Keep local findings intact when AI fails. A retry must safely reuse the same order.
+4. Show each finding’s assigned priority, impact, fix, and regression test. Show the payment network, amount, and provider usage cost. The user applies and verifies any advice.
+5. Allow free repeat reading in the active session. Closing an order clears browser access. If a paid session is lost, direct the user to reconciliation before making another payment. [M06–M07](MATH-SPEC.md#m06) · [C16](capacity-tests.md) · [FT02](forward-tests.md#ft02)

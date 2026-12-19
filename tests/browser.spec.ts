@@ -4,9 +4,9 @@ import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 async function check(page: Page, i: number) {
   await page.locator('textarea').fill(examples[i][1])
-  await page.getByRole('button', { name: 'Проверить', exact: true }).click()
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
 }
-test('C01 · автономная маска, повтор и исправление', async ({ page, context }) => {
+test('C01 · offline redaction, rerun, and correction', async ({ page, context }) => {
   await page.goto('/')
   const icon = new URL('/guard.svg', page.url()).href
   const sent: string[] = []
@@ -15,35 +15,35 @@ test('C01 · автономная маска, повтор и исправлен
   })
   await context.setOffline(true)
   await check(page, 2)
-  await expect(page.getByText('Стоп. Не публикуйте лог')).toBeVisible()
-  await page.getByText('Создать копию с маской').click()
-  await expect(page.getByText('Ключ скрыт в копии')).toBeVisible()
+  await expect(page.getByText('Stop. Keep this log private')).toBeVisible()
+  await page.getByText('Create redacted copy').click()
+  await expect(page.getByText('Key redacted in the copy')).toBeVisible()
   const field = page.locator('textarea')
   expect(await field.inputValue()).not.toContain('DEMO_NOT')
-  await expect(page.getByRole('heading', { name: 'Стоп. Сумма указана дважды' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Stop. Duplicate amount' })).toBeVisible()
   await field.fill('zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.02')
-  await page.getByRole('button', { name: 'Проверить копию' }).click()
-  await expect(page.getByText('Проверки пройдены')).toBeVisible()
-  await page.getByText('Создать QR локально').click()
-  await expect(page.getByAltText('QR проверенной платёжной ссылки')).toBeVisible()
+  await page.getByRole('button', { name: 'Check copy' }).click()
+  await expect(page.getByText('Checks passed')).toBeVisible()
+  await page.getByText('Create QR code locally').click()
+  await expect(page.getByAltText('QR code for the validated payment URI')).toBeVisible()
   await context.setOffline(false)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   expect(sent).toEqual([])
 })
-test('C15 · тайм-аут не скрывает утечку', async ({ page }) => {
+test('C15 · network timeout preserves the leak finding', async ({ page }) => {
   await page.route('**/api/network**', (route) =>
     route.fulfill({ json: { source: 'zec.rocks', latency: 3000, code: 'RPC_TIMEOUT' } }),
   )
   await page.goto('/')
   await check(page, 0)
-  await expect(page.getByText('Стоп. Не публикуйте лог')).toBeVisible()
-  await page.getByText('Проверить сеть').click()
-  await page.getByText('Разрешить проверку сервера').click()
-  await expect(page.getByText('Сервер не ответил вовремя')).toBeVisible()
-  await page.getByText('К результату').click()
-  await expect(page.getByText('Стоп. Не публикуйте лог')).toBeVisible()
+  await expect(page.getByText('Stop. Keep this log private')).toBeVisible()
+  await page.getByText('Check network').click()
+  await page.getByText('Allow server check').click()
+  await expect(page.getByText('Server timed out')).toBeVisible()
+  await page.getByText('Back to results').click()
+  await expect(page.getByText('Stop. Keep this log private')).toBeVisible()
 })
-test('C16a · только согласованные коды', async ({ page }) => {
+test('C16a · only consented codes', async ({ page }) => {
   let body: Record<string, unknown> | undefined
   await page.route('**/api/ai-report', (route) => {
     if (route.request().method() === 'GET') return route.fulfill({ json: { network: 'test' } })
@@ -52,11 +52,11 @@ test('C16a · только согласованные коды', async ({ page }
   })
   await page.goto('/')
   await check(page, 0)
-  await page.getByText('Разбор от Overpay AI').click()
+  await page.getByText('Overpay AI analysis').click()
   expect(body).toBeUndefined()
   await page.getByRole('checkbox').check()
-  await page.getByText('Показать счёт · Testnet').click()
-  await expect(page.getByText(/Покупка отключена/)).toBeVisible()
+  await page.getByText('Show invoice · Testnet').click()
+  await expect(page.getByText(/Purchases are disabled/)).toBeVisible()
   expect(body).toEqual({
     action: 'create',
     version: 'v1',
@@ -65,8 +65,8 @@ test('C16a · только согласованные коды', async ({ page }
     flags: [{ code: 'SECRET_PATTERN', priority: 'P0' }],
   })
 })
-test('Сборка для открытия с диска', async ({ page }) => {
+test('Standalone file build', async ({ page }) => {
   await page.goto(pathToFileURL(resolve('DevGuard.html')).href)
   await check(page, 1)
-  await expect(page.getByRole('heading', { name: 'Стоп. Сумма указана дважды' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Stop. Duplicate amount' })).toBeVisible()
 })

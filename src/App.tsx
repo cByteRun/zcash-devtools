@@ -92,8 +92,8 @@ export default function App() {
     if (!value.trim() || new TextEncoder().encode(value).length > MAX) {
       setError(
         value.trim()
-          ? 'Предел — 256 КиБ. Вставьте меньший фрагмент.'
-          : 'Вставьте лог, адрес или платёжную ссылку.',
+          ? 'The limit is 256 KiB. Paste a smaller excerpt.'
+          : 'Paste a log, address, or payment URI.',
       )
       return
     }
@@ -112,7 +112,7 @@ export default function App() {
       setAudit(
         data
           ? { ...data, elapsed: Math.ceil(performance.now() - start) }
-          : { issues: [{ code: 'WORKER_ERROR' }], kind: 'Ошибка', masked: 0, copy: '', elapsed: 0 },
+          : { issues: [{ code: 'WORKER_ERROR' }], kind: 'Error', masked: 0, copy: '', elapsed: 0 },
       )
       open('result')
     }
@@ -133,7 +133,7 @@ export default function App() {
     execute(audit.copy, net)
   }
   function edit(line = 1) {
-    if (audit?.kind === 'Ошибка') {
+    if (audit?.kind === 'Error') {
       reset('')
       return
     }
@@ -160,11 +160,11 @@ export default function App() {
           </div>
           <span className={c.subtitle}>Privacy CI for Zcash Payments</span>
           <span className={c.private}>
-            <LockKeyhole size={19} />В браузере
+            <LockKeyhole size={19} />In your browser
           </span>
-          <button onClick={() => open('rules')} aria-label="Правила проверки">
+          <button onClick={() => open('rules')} aria-label="Validation rules">
             <FileText size={21} />
-            <span>Правила проверки</span>
+            <span>Validation rules</span>
             <ChevronRight size={18} />
           </button>
         </div>
@@ -172,10 +172,9 @@ export default function App() {
       <main className={c.wrap}>
         <div className={c.hero}>
           <div>
-            <h1>Проверка платежей Zcash</h1>
+            <h1>Zcash Payment Preflight</h1>
             <p>
-              Проверьте лог, адрес или платёжную ссылку до выпуска приложения. Данные анализируются
-              локально.
+              Check a log, address, or payment URI before releasing your application. Analysis runs in your browser.
             </p>
           </div>
           <Layers />
@@ -208,14 +207,14 @@ export default function App() {
             className={c.card}
             tabIndex={-1}
             ref={right}
-            aria-label="Результаты и дополнительные проверки"
+            aria-label="Results and optional checks"
           >
             {panel !== 'result' && (
               <div className={c.nav}>
                 <button onClick={() => open('result')}>
-                  <ArrowLeft size={20} />К результату
+                  <ArrowLeft size={20} />Back to results
                 </button>
-                <button aria-label="Закрыть" onClick={() => open('result')}>
+                <button aria-label="Close" onClick={() => open('result')}>
                   <X />
                 </button>
               </div>
@@ -223,7 +222,7 @@ export default function App() {
             {panel === 'result' &&
               (busy ? (
                 <div role="status" className={c.empty}>
-                  Проверяем локально…
+                  Running local checks…
                 </div>
               ) : audit ? (
                 <VerdictTrafficLight
@@ -256,24 +255,20 @@ export default function App() {
             )}
             {panel === 'rules' && (
               <div className={c.stack}>
-                <h2>Правила проверки · v1</h2>
+                <h2>Validation rules · v1</h2>
                 <p>
-                  Сначала устраняйте риск раскрытия секрета. Затем исправьте ссылку и повторите проверку.
-                  Копия с маской может по-прежнему содержать адреса.
+                  Remove exposed secrets first. Then fix the URI and rerun the check. The redacted copy may still contain addresses.
                 </p>
                 <details open>
-                  <summary>Приватность · C01–C04</summary>
+                  <summary>Privacy · C01–C04</summary>
                   <p>
-                    Ищем известные форматы ключей, поля с секретами и метаданные. Совместное появление
-                    адресов не доказывает общего владельца. Неизвестные форматы можно пропустить.
+                    Checks cover recognized key formats, secret fields, and metadata. Addresses in the same record may belong to different people. Unrecognized formats may go undetected.
                   </p>
                 </details>
                 <details>
-                  <summary>Платежи · C05–C12</summary>
+                  <summary>Payments · C05–C12</summary>
                   <p>
-                    ZIP-320 относится к TEX. ZIP-321 не скрывает реквизиты. Один получатель, до 8 знаков
-                    суммы, memo до 512 байт. Проверяем структуру адреса и сеть. После NU8 нельзя
-                    увеличивать суммарный баланс Sapling. По адресу неизвестны входы платежа.
+                    ZIP-320 defines TEX. ZIP-321 exposes the payment details. Checks cover one recipient, up to eight decimal places, memos up to 512 bytes, address format, and network. NU8 prohibits net inflows into Sapling. Transaction inputs cannot be inferred from the recipient address.
                   </p>
                   {[320, 321, 316, 219].map((n) => (
                     <a key={n} href={'https://zips.z.cash/zip-0' + n} target="_blank" rel="noreferrer">
@@ -282,27 +277,23 @@ export default function App() {
                   ))}
                 </details>
                 <details>
-                  <summary>Сеть и отчёт · C13–C16</summary>
+                  <summary>Network and report · C13–C16</summary>
                   <p>
-                    Сверка сети показана отдельно и не меняет локальное решение. Для неё нужны два
-                    независимых эталона. Статус txid запрашивается отдельно. Доступ к отчёту зависит от
-                    платёжного сервиса и сессии (до 12 часов). Данные заказа могут сохраняться у
-                    поставщиков.
+                    Network verification uses two independent references and has its own result. Transaction status requires a separate request. Report access depends on the payment provider and a browser session of up to 12 hours. Providers may retain order data.
                   </p>
                 </details>
                 <p>
-                  Источники тестов и границы измерений описаны в документации проекта. Проверка не
-                  гарантирует анонимность.
+                  See the project documentation for test sources and measurement limits.
                 </p>
               </div>
             )}
           </section>
         </div>
         <footer>
-          <span>ZecShield Guard · {offline ? 'Автономная версия' : 'Правила v1'}</span>
+          <span>ZecShield Guard · {offline ? 'Offline edition' : 'Rules v1'}</span>
           {!offline && (
             <button onClick={() => open('report')}>
-              Мой отчёт Overpay <ChevronRight size={16} />
+              My Overpay report <ChevronRight size={16} />
             </button>
           )}
         </footer>

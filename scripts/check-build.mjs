@@ -7,7 +7,7 @@ import { once } from 'node:events'
 import { createHash } from 'node:crypto'
 const html = fs.readFileSync('DevGuard.html', 'utf8')
 assert(
-  !/DEMO_NOT_A_REAL_KEY|Две проблемы|Пример без оплаты|OVERPAY_API_KEY|PAYMENT_API_KEY|RECEIPT_SIGNING_KEY|authorization_cents|api\/v1\/orders/.test(
+  !/DEMO_NOT_A_REAL_KEY|Two findings|Unpaid example|OVERPAY_API_KEY|PAYMENT_API_KEY|RECEIPT_SIGNING_KEY|authorization_cents|api\/v1\/orders/.test(
     html,
   ),
 )

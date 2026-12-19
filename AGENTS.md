@@ -1,146 +1,63 @@
-# ZecShield Guard — Privacy CI for Zcash Payments
+# ZecShield Guard · Privacy CI for Zcash Payments
 
-**Намерение организаторов.** [Регламент](.specs/BRIEF.md) поощряет небольшой работающий вклад в Zcash, который жюри может повторить и проверить при сбоях. В Category VI мы решаем проблему совместимости кошельков и утечек вне блокчейна. Для Overpay показываем полезный платный AI-разбор с проверяемым платежом и реальным расходом. Это наша интерпретация приоритетов, официальная шкала хранится отдельно.
+Help developers see what a log exposes, why a Zcash payment request fails, and what to fix first. Category VI focuses on wallet compatibility and off-chain leaks. Overpay adds a paid incident report with a verified payment and measured inference cost. The official rubric and submission requirements are in the event brief. [BRIEF](.specs/BRIEF.md)
 
-**Продукт.** До публикации лога или выпуска интеграции разработчик должен понять, что раскрывается, что несовместимо и какое действие выполнить первым. Пример — замаскировать ключ просмотра и увидеть, что дубликат суммы в платёжной ссылке всё ещё требует исправления.
+## Implementation contract
 
-## Сквозной контракт
+Read README and TRACEABILITY before changing a rule. Select one of F1.1–F1.5 or F2.1. Follow its input through M00–M07, the client and API boundary, I01–I08, C01–C16, and FT01 or FT02. Reuse stable IDs, update the formulas and thresholds in MATH-SPEC, paths and interfaces in ARCHITECTURE and TRACEABILITY, and expected outcomes in the test plans. Keep plans, implementation, and observed evidence distinct. [TRACEABILITY](.specs/TRACEABILITY.md)
 
-Перед изменением открыть [TRACEABILITY](.specs/TRACEABILITY.md). Выбрать одну из шести строк F1.1–F1.5 или F2.1. Проследить вход → [M00–M07](.specs/MATH-SPEC.md) → клиент и границу API → I01–I08 → C01–C16 → FT01 или FT02. Если backend не участвует, сохранить локальность. Формулы и пороги менять в MATH SPEC, пути в архитектуре и матрице, ожидаемые результаты в тестовых планах. Не переносить исходный ввод в API ради совпадения имён файлов.
+- Use one React, TypeScript, and Vite project with exactly two Node handlers in `api/`. Server internals live in `lib/` outside the client dependency graph.
+- F1.1–F1.4 run in the browser after assets load. Keep original input, the redacted copy, and any hash local. The deterministic result describes the output of supported rules.
+- F1.5 sends public network context to GET `/api/network`. POST on the same path accepts a manually entered transaction ID only with separate consent. Keep it out of URLs, fallback providers, and F2. Use allowed targets. Preserve the original gRPC failure and HTTPS fallback source. Incomplete observations cannot establish PASS.
+- F2 sends only approved codes and priorities after consent. POST `/api/ai-report` supports create, check, read, and close. Validate Origin, session, codes, and payment on the server. GET exposes availability and the single configured payment network. Keep server secrets out of `VITE_*`, client assets, and logs.
+- Keep the prototype stateless. Use the external provider for exclusive payment allocation and validate recovery on a fresh instance. Leave invoicing disabled until the provider is verified. Default to Testnet. Enable Mainnet only after readiness is established.
 
-Карта v1 заменяет черновую нумерацию до появления прогонов. В дальнейшем не переиспользовать существующие ID. Сохранять связи при переименовании и разделять план, работающий код и доказательства прогона. Перед сдачей сверять относительные ссылки и покрытие всех строк.
+## Product scope
 
-## Границы реализации на Vercel
+1. **F1 · Preflight.** Find and redact known secrets in a copy, then verify ZIP-321 and TEX. Offer a separate lightwalletd and NU8 check. Provide the same local rules in the browser, SDK, CLI, and CI.
+2. **F2 · AI Incident Report.** Show price, payment network, and outgoing codes before consent. After verified payment, show P0/P1/P2 guidance, consequences, regression steps, and actual inference cost. Preserve the local verdict and payment entitlement across AI failures.
 
-- Один проект React + TypeScript + Vite, ровно два обработчика Node.js в api/. Общие серверные модули живут в lib/ и не импортируются клиентом. [Карта файлов](.specs/ARCHITECTURE.md) и [модель угроз](.specs/PRIVACY-AND-SECURITY.md) обновляются вместе.
-- F1.1–F1.4 выполняются внутри вкладки. После загрузки приложения они работают без сети. Не передавать даже маскированную копию или хеш ввода. Не называть локальную обработку zero-knowledge.
-- F1.5 вызывает GET /api/network для состояния узла. Проверка статуса транзакции использует POST на том же пути только по отдельному согласию и вручную введённому txid. Не извлекать его для отправки из лога или URI. Не передавать txid в F2, резервным источникам или через URL. Использовать только разрешённые цели. При резервном HTTPS-ответе сохранить исходный сбой gRPC и источник данных. Не выдавать PASS за неполное наблюдение.
-- F2.1 использует POST /api/ai-report с операциями create, check, read и close. Проверять Origin, сессию, коды и платёж независимо от клиента. Не допускать ключи в VITE_*, клиентские ресурсы или журналы. GET возвращает доступность и сеть без данных проверки. Платёжная сеть определяется сервером, ровно одна на окружение.
-- Не вводить отдельный демон и собственную БД для прототипа. Уникальный зачёт выхода должен обеспечивать внешний поставщик. Не полагаться на память экземпляра. До проверки поставщика не представлять оплату как готовую. Проверять повтор на новом экземпляре по C16d–e.
+Use a single screen with an input block and a result block. Show the status in words and color, one leading reason, one primary action, and expandable details. Keep examples, simulated payments, and AI templates out of the live interface. Test browser p95 against three seconds. Support a local redacted copy and explicit rechecking. A payment QR for the F2 invoice is required. Any F1 QR shares the validated URI as entered and requires a recipient and amount review. Wallet-specific support requires versioned wallet evidence. Co-occurring addresses establish possible disclosure only. Future analysis of timing and amounts requires authorized observations and a privacy review.
 
-## Ровно две функции
+## Evaluation
 
-1. **F1 · Preflight.** Бесплатная локальная проверка. Сначала найти и скрыть секреты в копии, затем проверить ZIP-321 и TEX по ZIP-320. Опциональную сверку lightwalletd и NU8 держать внутри F1. Детерминированные правила определяют статус. Неизвестное явно обозначать.
-2. **F2 · AI Incident Report.** После согласия и подтверждения оплаты дать через Overpay приоритеты P0/P1/P2, последствия и шаги повторного теста. Сбой AI не меняет F1 и не аннулирует оплату. Отдельно учитывать реальную стоимость каждой попытки.
-
-Один экран и два блока. В рабочем интерфейсе нет примеров, симуляции оплаты и шаблонов AI. Показывать одну причину, статус словами и цветом, одно основное действие. Локальный p95 до трёх секунд проверять в браузере. CLI, SDK и CI используют то же ядро F1. Сверку RPC показывать отдельно. Не отправлять её результат модели.
-
-## 1. Как читаем задачу жюри
-
-**Рабочая гипотеза команды.** До выпуска интеграции дать разработчику ответ на три вопроса. Что раскрывается? Что не будет работать? Как убедиться, что исправление помогло? Приоритет имеют действия до публикации лога, передачи ссылки, подключения сервера или деплоя. Официальные формулировки и условия участия сверять с [BRIEF](.specs/BRIEF.md). Намерения отдельных судей неизвестны.
-
-| Сигнал из Category VI | Риск для разработчика | Ответ ZecShield Guard и граница вывода |
+| ID | Decision criterion | Evidence |
 |---|---|---|
-| Privacy diagnostics и Secret detection | Ключ расходования, ключ просмотра, адреса, memo и метаданные попадают в поддержку или отладочный вывод | F1 сканирует вставленный текст, включая фрагменты сетевых запросов. Наличие рядом t- и u-адресов требует проверки перед публикацией, но не доказывает общего владельца |
-| Payment request compatibility и TEX | Приложение формирует некорректный запрос или не учитывает источник средств для TEX | F1 проверяет ZIP-321 и ZIP-320. Поддержку конкретным кошельком подтверждать отдельно на указанной версии |
-| Infrastructure monitoring и Network upgrades | Сервер отвечает, но отстаёт, работает с другой сетью или даёт противоречивые данные | По согласию в F1 сверяем lightwalletd и профиль NU8. Различаем подтверждённый конфликт и нехватку данных |
-| Overpay Open for Business | Бесплатный статус оставил разработчику вопрос о порядке действий | F2 продаёт разбор причин, последовательность исправлений и регрессионные проверки. Пользу показываем на том же инциденте |
+| V1 | Combined privacy and payment diagnosis | Compare time and completeness against a manual editor and ZIP check. |
+| V2 | Relevance | Trace each rule to an integration failure, specification, and regression case. |
+| V3 | Distribution | Compare golden SDK, CLI, CI, and browser outcomes without disclosing inputs in outputs. |
+| V4 | Trust and validation | Record rule versions, independent cases, misses, false alarms, and the forward-test SHA and digest. |
+| V5 | Loss avoidance | Count missed exposures, incorrect PASS outcomes, and duplicate payment allocations. |
+| V6 | Prevention before publication | Mask a copy, reveal the remaining defect, and rerun after correction. |
+| V7 | Decision clarity | Ask a new user to identify the next action without a protocol explanation or purchase. |
 
-## 2. С чем сравниваем
+Keep V1–V7 terms in AGENTS. Public material should describe the task, observed behavior, and result. Check overlap with Wallet Devtools before claiming originality. [Wallet Devtools proposal](https://forum.zcashcommunity.com/t/59218)
 
-Это варианты решения задачи, без прогноза о доле участников или их качестве. Сильнейшая близкая идея — [предложение Wallet Devtools](https://forum.zcashcommunity.com/t/59218). До заявления об уникальности проверить пересечение возможностей и доступность реализации.
+For a three-minute demo, use synthetic fixtures outside the app. First show both findings, then mask the key and fix the duplicate amount. Show an unknown network result separately. Next show the consent, actual Testnet payment and Overpay result, including measured cost. If confirmation requires a pre-confirmed order, identify it. Finish by reopening the report and showing recovery evidence. Present only working paths.
 
-| Аспект | Базовый вариант | Что должен доказать ZecShield Guard |
-|---|---|---|
-| Продукт | Генератор ZIP-321 QR, редактор лога или монитор узлов | После устранения первой проблемы остаётся видна вторая. Обе можно перепроверить |
-| Данные | JSON RPC, статус доступности или декодированная строка | Код правила, наблюдение, граница уверенности и выводимое из них действие |
-| Интерфейс | Несколько инструментов и ручное сопоставление | Одна вставка, понятный приоритет и повторная проверка. Сравниваем время и ошибки |
-| Оплата | Бесплатная диагностика | Бесплатный результат полезен сам по себе. Оплаченный разбор даёт дополнительное проверяемое действие |
+For economics, record final Overpay usage for every attempt and include charged retries. Treat credits as operating funds and TAZ as a test payment. For verified Mainnet sales, report ZEC, the USD rate and timestamp, inference cost, and proceeds after inference. Leave unknown costs explicit. Treat forecasts of revenue, margin, and sustainability as hypotheses until supported by repeated observations. [Overpay inference documentation](https://overpay.com/docs/services/inference)
 
-## 3. Внутренние критерии выбора решений
+## Work and verification
 
-Термины этой таблицы оставлять в AGENTS. Для README, интерфейса, демо и документа о пользе описывать конкретную задачу, наблюдаемое поведение и результат. AGENTS в открытом репозитории читается всеми.
+1. Read README and the relevant specification. Verify organizer changes against primary sources and record the date.
+2. Record expected behavior and failure cases before editing. For new data, record recipient, consent, retention, and how deletion can be verified.
+3. Update implementation and relevant tests. Use synthetic secrets only. Keep simulations, Testnet, and Mainnet distinct.
+4. On Node 24, run `pnpm test`, `pnpm run build`, `pnpm run test:bundle`, and `pnpm run test:browser` when Chrome and a local port are available. Record commands, versions, actual outcomes, limitations, and the submission SHA. Do not mark unrun cases as passed. API changes also require checking `.env.example` and source references.
+5. Update linked documentation. Before submission, verify all seven README sections, team names and roles, licenses, pre-event work, AI usage, demo, and build SHA.
 
-| ID | Критерий | Проектное решение | Что измерить или опровергнуть |
-|---|---|---|---|
-| V1 | Монопольная ценность | В одном проходе связать риск публикации и причину сбоя платежа, затем перепроверить копию | Сравнить полноту и время с редактором и ручной проверкой URI. Преимущество пока гипотеза |
-| V2 | Релевантность | Каждое правило отвечает за конкретный сбой в работе приложения Zcash | Привязать случай к направлению трека, спецификации и тесту до и после исправления |
-| V3 | Дистрибуция | Веб без регистрации, CLI через stdin, SDK и проверка в CI | Прогнать golden.json в трёх режимах, сверить коды и отсутствие исходника в выводе |
-| V4 | Доверие · Trust & Validation | Версии правил, независимые примеры ZIP, отрицательные случаи и форвард-тест после фиксации SHA | Показать происхождение векторов, пропуски, ложные тревоги и SHA-256 отчёта. Хеш удостоверяет неизменность |
-| V5 | Неприятие потерь и риска · Loss Aversion | Сначала остановить раскрытие ключа и ошибочный платёж. Не обещать анонимность и не брать оплату дважды | Считать опасные пропуски, неверные PASS и повторные зачёты платежа |
-| V6 | Избегание предвосхищаемого сожаления · Anticipated Regret | Предупредить до необратимого действия. Оригинал сохранить, дать копию и повторный тест | После маскирования пользователь видит оставшийся дефект и проверяет его исправление |
-| V7 | Избегание решений · Decision Avoidance | Показать статус словами и цветом, одну причину и одну главную кнопку, детали раскрывать по запросу | Попросить новичка назвать следующий шаг без знания ZIP и покупки отчёта |
+Write project documentation and the interface in English. Preserve official terminology, rubric wording, and stable identifiers. Keep historical observations tied to their source build. Add new evidence by UTC date and SHA.
 
-## 4. От исходных данных к решению
-
-**F1.** Ввод → локальная проверка в Worker → признаки и коды правил → приоритет по [контракту](.specs/FUNCTIONALITY.md) → действие → повторный тест. Публичные RPC добавляют только запрошенные признаки состояния сети. Локальный ответ не ждёт сеть, оплату или LLM.
-
-**F2.** Выбранные коды F1 → согласие → счёт и подтверждение оплаты → Overpay Inference API → проверенный отчёт → повторное открытие. Ценность ответа проверять вопросами «Почему это важно? Что исправить первым? Как проверить?». AI не получает ввод, не меняет статус, не выполняет исправления и не управляет средствами.
-
-### Пять направлений диагностики из исследования
-
-| Проверка | Что входит в текущий прототип | Ограничение или условие расширения |
-|---|---|---|
-| Адреса и приватность | В логе отмечать адресные данные, в URI разбирать сеть и поддерживаемые форматы. Отдельный ввод поддерживаемых адресов | t1, zs, u1, tex1 — примеры признаков. Префикса недостаточно. Не делать вывод о выбранном Orchard, Sapling или прозрачном получателе только по Unified Address. Формат вне покрытия даёт UNKNOWN |
-| Корреляция сумм и времени · Round-trip | txid в логе считать метаданными. Автоматический поиск по txid выключен | Будущая исследовательская эвристика только на разрешённых наблюдениях с известными суммами и временем. Совпадение не доказывает связь или личность. Нужны контроль ложных совпадений и пересмотр приватности |
-| Платёжная ссылка | ZIP-321, сумма, сеть, дубликаты, обязательные параметры, допустимость memo. Содержимое memo в логе требует внимания | Нельзя автоматически удалить memo, выбрать одну из двух сумм или заменить адрес. QR для исправленного запроса возможен после явного подтверждения и обратной проверки реквизитов |
-| TEX | ZIP-320, кодировка, длина, контрольная сумма, сеть и требование прозрачных входов | Не считать TEX универсальным требованием бирж. Проверяем отдельно формат и применимость платежа |
-| Секреты | Признаки spending и viewing keys, локальная маска в копии, повторный поиск | Варианты secret-extended-key и zxviews сверять с форматом и сетью. Не просить реальные ключи. Маска не устраняет прошлое раскрытие |
-
-**Решения по оставшимся гипотезам.** Privacy & Leak Score пока представлен объяснимыми состояниями BLOCK, WARN, PASS и отдельным UNKNOWN при неполных данных. Для числа вроде 88/100 нужны калибровка и проверка на независимой выборке. Автоисправление в первой версии ограничено созданием локальной копии с маской. Анализ истории, выпуск QR для исправленного пользовательского URI, CLI и платный внешний API не входят в критерии сдачи. В F2 обязателен QR собственного счёта ZIP-321. По умолчанию использовать Testnet. Оплата в Mainnet отключена до подтверждения готовности.
-
-### Источники и экономика
-
-Рабочие интерфейсы, форматы, стек, кэш, статусы подключения и карта файлов ведутся в [ARCHITECTURE](.specs/ARCHITECTURE.md). zec.rocks и testnet.zec.rocks — цели FT01c, доступность проверить на живом окне. CipherScan и SoChain рассматривались для истории, ZNS для имён. Их доступность, тарифы, покрытие сетей и условия обработки данных требуют проверки до подключения. Не отправлять им пользовательские данные.
-
-| Вопрос | Правило |
+| Document | Scope |
 |---|---|
-| За что берём оплату | Один расширенный отчёт. До счёта показать цену, сеть, коды и условия повторного получения |
-| Что оценивали в исследовании | Для Testnet установлен проектный тариф 0,0005 TAZ. 0,0005 ZEC за отчёт в Mainnet, около 150 выходных токенов, $0,001–0,002 за вызов и выручка в 5–10 раз выше расхода — отдельные гипотезы. Вторая модель — $0,10 выручки и $0,02 затрат. Не считать их измерениями или установленным тарифом |
-| Что измеряем | По [документации Overpay](https://overpay.com/docs/services/inference) брать итоговый cost в usage каждой попытки. Суммировать расходы, включая оплаченные повторы. Стартовые $50 кредитов участника не являются выручкой |
-| Что показываем | При подтверждённом Mainnet-платеже — ZEC, курс и время, эквивалент USD, стоимость вызовов и остаток до прочих расходов. Отношение выручки к расходам считать только при известных положительных затратах. При TAZ показать тестовый платёж и фактическую стоимость AI отдельно |
-| Что доказывает автономность | Серия подтверждённых поступлений покрывает расходы инференса и поддерживает дальнейшую работу. Фиксировать период и остаток кредитов. Не обещать бонус или прибыль на основании одной продажи |
-| Что при сбое | Недоплата блокирует вызов. При подтверждённой оплате сохранять право на отчёт. Повторное чтение бесплатно. Неизвестный исход внешнего вызова требует сверки до нового расхода |
-
-## 5. Один экран и трёхминутная демонстрация
-
-| Блок | Содержание | Проверка понятности |
-|---|---|---|
-| Ввод | Одно поле и выбор сети. Для демонстрации брать подготовленные синтетические данные из tests/fixtures вне приложения | Пользователь понимает, что вводить, без подсказки команды |
-| Результат | Статус, короткое объяснение, одно первичное действие. Подробности проверок, платный разбор и фактические расходы раскрываются здесь же | Пример «Стоп. В логе виден ключ просмотра». Действие «Создать копию с маской». Красный, жёлтый и зелёный дублируются текстом. Серый показывает нехватку данных |
-
-- **0:00–0:45** — запустить смешанный пример. Показать локальную обработку и две причины. Цель p95 до 3 секунд подтверждается измерением C02.
-- **0:45–1:20** — замаскировать ключ, увидеть оставшуюся ошибку суммы, исправить генератор и повторить проверку. Кратко показать UNKNOWN при отказе сети.
-- **1:20–2:30** — вернуться к примеру с находками, показать разрешённые коды, оплату, действительный ответ Overpay и итоговую стоимость. Если подтверждение долгое, явно обозначить переход к заранее подтверждённому тестовому заказу.
-- **2:30–3:00** — открыть отчёт повторно без нового платежа и показать доказательство отказоустойчивости. В видео включать только работающие сценарии.
-
-## Что предъявить по шкале 0–5
-
-| Критерий | Цель для верхнего уровня | Где проверять |
-|---|---|---|
-| Functionality · 30% | Обе цепочки от начала до результата, отказ и восстановление | F1/F2, C01–C16 |
-| Use of Zcash · 25% | Доказанные проверки форматов, сети и оплаты, ясный вклад в кошельки | C05–C16, FT01b–FT01c, FT02 |
-| Usefulness and creativity · 20% | Сравнение на одной задаче и наблюдения пользователей | Исследование пользы, FT01a |
-| Privacy and security · 15% | Проверенные границы доступа и раскрытые остаточные риски | C01–C04, C15, C16, FT02 |
-| Code and documentation · 10% | Чистая установка и повторяемые тесты по README на сдаваемом SHA | Проверка независимым участником |
-
-## Порядок работы
-
-1. Прочитать README и профильный документ. При изменении правил мероприятия проверить первоисточник и дату. Не выдавать продуктовые решения за требования жюри.
-2. До кода записать наблюдаемый результат и отказ в рамках F1 или F2. Для новых данных описать получателя, согласие, срок хранения и способ проверки удаления.
-3. Изменить реализацию и тесты вместе. Не использовать реальные секреты. Не выносить данные из вкладки ради удобства отладки. Отделять симуляцию, Testnet и Mainnet.
-4. Повторить затронутые проверки. Записать фактическую команду, версию, результат и ограничения. Не ставить «пройдено» при отсутствии запуска. При изменении правил начать новое окно форвард-тестов.
-5. В том же изменении синхронизировать документы и относительные ссылки. Перед сдачей сверить все семь разделов README, имена, роли, лицензии, вклад до события, использование ИИ, демо и SHA с BRIEF.
-
-### Проверка реализации
-
-На Node 24 выполнить `npm test`, `npm run build`, `npm run test:bundle` и, при наличии Chromium и локального порта, `npm run test:browser`. Разделять проверку Worker, браузерный сценарий и живое окно. При изменении API сверить .env.example и источники в TRACEABILITY. Подключаемый Testnet-адаптер выключен по умолчанию. Не помещать значения ключей и пользовательские данные в evidence. Перед сдачей зафиксировать конкретную ревизию сборки.
-
-## Карта документов и правила роста
-
-Писать по-русски, сохранять официальные названия, идентификаторы и оригинал шкалы. Один факт подробно описывать в одном месте, из остальных ссылаться. Новые сценарии получают постоянные ID. При росте выносить протоколы прогонов в evidence с датой UTC и SHA, оставлять в основном файле краткую сводку и ссылку. Не перезаписывать историю.
-
-| Файл | Как оформлять и расширять | Когда обновлять |
-|---|---|---|
-| [README.md](README.md) | Ценность, категория, семь разделов организатора. Только проверенные команды и явные пробелы | Смена сценария, состава, зависимостей, запуска, результатов, перед подачей |
-| [AGENTS.md](AGENTS.md) | В начале цель и две функции, далее правила решений, в конце эта таблица. Добавлять строку для каждой новой основной доки | Меняются границы продукта, процесс, критерии или карта файлов |
-| [BRIEF.md](.specs/BRIEF.md) | Только событие. Дата сверки, первоисточники, FAQ, шкала, отдельные ресурсы трека, условия челленджа и расхождения | Новость организаторов, изменение формы или срока, контроль перед отправкой |
-| [ARCHITECTURE.md](.specs/ARCHITECTURE.md) | Стек, модули, экран, карта файлов со статусами, потоки, интеграции и кэш, API, защита и хранение. Разделять план и реализацию | Новый модуль, зависимость, API, профиль сети, контракт внешнего хранения или граница доверия |
-| [TRACEABILITY.md](.specs/TRACEABILITY.md) | Строка на каждое правило, M, I, пути, C и FT. Не создавать ссылок на отсутствующий код | Добавление правила, перенос файла, изменение границы или теста |
-| [MATH-SPEC.md](.specs/MATH-SPEC.md) | Входы, единицы, формула, исключения, граничный пример и источник. Различать нормы ZIP и проектные пороги | Изменение алгоритма, калибровка, профиль сети, биллинг или новая версия ZIP |
-| [FUNCTIONALITY.md](.specs/FUNCTIONALITY.md) | Ровно две строки F1/F2. Варианты и отказы добавлять под соответствующей строкой, связывать с ID тестов | Меняется ввод, правило, статус, действие, оплата или восстановление |
-| [USEFULNESS-AND-CREATIVITY.md](.specs/USEFULNESS-AND-CREATIVITY.md) | Публичный сценарий и сравнение, метод и размер выборки. Не переносить термины V1–V7 | Новый аналог, интервью, эксперимент или изменение позиционирования |
-| [USE-CASES.md](.specs/USE-CASES.md) | Постоянный UC ID, шаг пользователя, критерий и фактический результат | Новый сценарий или прогон браузерной приёмки |
-| [PRIVACY-AND-SECURITY.md](.specs/PRIVACY-AND-SECURITY.md) | Данные, доступ, защита, негативный тест и остаточный риск | Новый получатель, хранилище, SDK, логирование, инцидент или изменение защиты |
-| [capacity-tests.md](.specs/capacity-tests.md) | Независимые случаи C01–C16, эталон, вход, ожидаемое, пределы и ссылки на фактические прогоны | Новое правило, дефект, вектор, лимит или прогон |
-| [forward-tests.md](.specs/forward-tests.md) | Серии FT01–FT02, замороженный план до старта, отдельная сводка после окна | До сбора новых данных, по завершении окна и при смене версии |
+| [README](README.md) | Project value and the seven submission sections |
+| [AGENTS](AGENTS.md) | Product boundaries, evaluation, and contributor workflow |
+| [BRIEF](.specs/BRIEF.md) | Event rules, references, and official rubric |
+| [ARCHITECTURE](.specs/ARCHITECTURE.md) | Stack, module map, dependencies, boundaries, state, and API |
+| [TRACEABILITY](.specs/TRACEABILITY.md) | Feature, rule, invariant, implementation, capacity, and forward-test mapping |
+| [MATH-SPEC](.specs/MATH-SPEC.md) | Formulas, units, exceptions, and limits |
+| [FUNCTIONALITY](.specs/FUNCTIONALITY.md) | F1 and F2 outcomes and failure paths |
+| [USEFULNESS-AND-CREATIVITY](.specs/USEFULNESS-AND-CREATIVITY.md) | User task, baseline, sample, and measurements |
+| [PRIVACY-AND-SECURITY](.specs/PRIVACY-AND-SECURITY.md) | Data flow, access, validation, retention, and residual risks |
+| [capacity-tests](.specs/capacity-tests.md) | C01–C16 inputs, expected results, and observed evidence |
+| [forward-tests](.specs/forward-tests.md) | Frozen FT01–FT02 plans and separate outcome summaries |
+| [USE CASES](.specs/USE-CASES.md) | Stable acceptance scenarios, evidence, and jury rubric assessment |

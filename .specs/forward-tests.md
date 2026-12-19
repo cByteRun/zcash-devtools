@@ -1,47 +1,30 @@
-# Форвард-тесты · FT01 и FT02
+# Forward Tests · FT01 and FT02
 
-План v1 ещё не заморожен. Результатов нет. [Карта правил](TRACEABILITY.md) · [Независимые случаи](capacity-tests.md) · [Вычисления](MATH-SPEC.md). Проверяем версию на новых данных после фиксации ожиданий.
+The complete forward window remains open. Freeze expectations before collecting new observations. [Traceability](TRACEABILITY.md) · [Capacity tests](capacity-tests.md)
 
-## До первого наблюдения
+## Before collection
 
-Сохранить в evidence план с интервалом UTC, полным SHA сборки, версиями карты, профилей и protobuf, целями, операторами эталонов, k подтверждений, моделью и бюджетом. Зафиксировать SHA-256 точных байтов плана до сбора в отдельном файле. Независимый проверяющий размечает новые примеры до просмотра результатов. Использовать собственные тестовые данные. Не собирать логи посетителей.
-
-Для обеих серий указать идентификатор сборки Preview, режим интеграций и статус предварительных проверок. До первой живой серии убедиться, что маршруты /api/network и /api/ai-report не возвращают HTML страницы, клиентская сборка не содержит секретов, а доступ к платной операции ограничен. Не публиковать токены Preview.
+Record UTC interval, full build SHA, map and profile versions, protobuf versions, endpoints, reference operators, confirmation threshold k, model, budget, and Preview build ID. Hash the frozen plan before the window. An independent reviewer labels the new synthetic inputs before viewing results. Verify that both API paths return API responses, that client assets contain no server secrets, and that paid operations are restricted. Keep Preview tokens and visitor logs out of evidence.
 
 ## FT01
 
-**F1.1–F1.5 · I01–I05.** Все три ветви отчитываются отдельно. Включить неудачные запросы в знаменатель.
-
-| Ветвь | Данные после фиксации | С чем сравнить и что считать успехом |
+| Series | New observations | Acceptance |
 |---|---|---|
-| FT01a | 20 новых синтетических логов, 10 с маркерами секретов. Включить пары адресов в одной и разных записях | Сверить с независимой разметкой. Ноль пропущенных размеченных секретов и значений вне вкладки. Показать ложные блокировки и точность предупреждений о метаданных |
-| FT01b | 10 новых примеров URI и адресов двух сетей с допустимыми и недопустимыми вариантами | Независимый разбор по ZIP. Зафиксировать совпадения и отклонения. Не смешивать отказ конкретной версии кошелька с ошибкой спецификации |
-| FT01c | В течение часа 12 снимков каждые 5 минут для каждой цели zec.rocks:443 и testnet.zec.rocks:443 с двумя независимыми эталонами той же сети | Проверить живую доступность без кэша, независимо пересчитать M05 по сохранённым публичным полям. 24 плановых сверки. Ноль PASS при недостатке или конфликте данных. Показать число завершённых сверок по сетям |
+| FT01a | Twenty synthetic logs, ten with secret markers, including addresses in the same and separate records | Compare against independent labels. Require zero missed labeled secrets and zero disclosures outside the browser. Report false blocks and metadata warning accuracy. |
+| FT01b | Ten new valid and invalid address and URI cases on both networks | Compare with independent ZIP interpretation. Record wallet-version behavior separately. |
+| FT01c | Twelve uncached observations at five-minute intervals per target for `zec.rocks:443` and `testnet.zec.rocks:443`, with two independent same-network references each | Recompute M05 from public fields. Expect 24 scheduled checks, zero incomplete or conflicting PASS outcomes, and counts of completed checks per network. |
 
-Для FT01c проверить запуск gRPC в Node.js на Vercel и загрузку обоих proto. Отметить отдельно прямой RPC и резервный источник HTTPS. Высота из резервного источника не засчитывается как успешный RPC цели. Фиксировать UTC, время RPC, сеть, высоты, возраст, branch ID, версию сервиса, хеши на общей высоте, lag, причину и итог. Если эталоны не подтверждены, можно зафиксировать доступность, но готовность сети останется неподтверждённой. Все UNKNOWN не доказывают работоспособность.
-
-Отдельно в FT01c после согласия выполнить один POST /api/network для заранее опубликованного контрольного Testnet txid. Сверить высоту с независимым эталоном и проверить отсутствие пересылки другим узлам. Этот случай считать отдельно от 24 сверок сети. Не использовать платёж F2 и не сохранять полный идентификатор в отчёте.
+Include failures in the denominator. Verify Vercel gRPC packaging and both protobuf files for FT01c. Record UTC, RPC timing, network, heights, observation age, branch, service version, common-height hash, lag, reason, and status. Record fallback results separately. Availability alone cannot establish readiness. Run one separately consented POST for a previously published control Testnet txid and verify the reported height and destination. Omit the full identifier from evidence.
 
 ## FT02
 
-**F2.1 · I06–I08.** Запускать с отдельным тестовым кошельком, проверенным внешним поставщиком счетов и ограниченным бюджетом провайдера.
+1. Use a dedicated Testnet wallet, verified invoice provider, and restricted inference budget. Compare the generated QR against the invoice with an independent decoder.
+2. Pay in TAZ, record confirmation time and provider allocation, and verify that no inference request precedes confirmation.
+3. Request a real Overpay report for synthetic findings. Verify I07 fields, expected codes and priorities, recommendations, and billed usage for each attempt. Record inference time separately.
+4. Reload and read the report in the active session. Verify recovery on a separate instance under C16d. Require a single allocation and repeat reading without further inference charges. Treat the series as unconfirmed until payment and real provider behavior are observed.
 
-1. Получить новый счёт Testnet, сверить QR независимым декодером с адресом и суммой. Никакие реальные ZEC не требуются.
-2. Выполнить тестовую оплату TAZ, дождаться подтверждений и сверить зачёт с поставщиком счёта. До оплаты запросов на генерацию быть не должно.
-3. Через реальный Overpay получить разбор синтетического инцидента. Сверить выходящие поля с I07, приоритеты и рекомендации с разметкой. Сопоставить стоимость всех попыток с квитанциями. Раздельно записать время подтверждения TAZ и ожидания AI. Проверить, что краткий ответ понятен без терминов протокола и согласуется с F1.
-4. Выполнить read в активной сессии после перезагрузки страницы. Зафиксировать возможность чтения заказа у Overpay. Переход на другой экземпляр отдельно воспроизвести на стенде C16d. Критерий — один зачёт и один доступный отчёт без повторного расхода при чтении. TAZ не учитывать как доход. Без реального вызова или наблюдаемого платежа серию считать неподтверждённой. Не заменять TAZ демонстрационным токеном.
+## Report and automated collection
 
-## После окна
+Set `BUILD_SHA` to the full submission SHA, `FORWARD_ORIGIN` to the matching HTTPS origin without a trailing slash, and `FORWARD_START` to a future UTC ISO timestamp. Run `pnpm run test:forward freeze`. Prepare the independently labeled sample outside the repository as objects with `net`, `text`, and ordered `expected` codes. Then run `pnpm run test:forward collect PLAN_DIR SAMPLE.json` before the window. The script verifies plan, profile, and service.proto hashes, waits for the start, compares local cases, and records twelve response pairs at five-minute intervals. Collect reference-node snapshots, browser timings, consented txid, and FT02 evidence separately.
 
-Скрипт tests/forward-runner.ts сохраняет очищенный JSON в evidence по UTC и SHA. Записать ID серий и правил, хеш плана, режим интеграций, плановое и фактическое число случаев, ожидаемое и фактическое, расходы и исключения. После удаления чувствительных данных вычислить SHA-256 итогового файла и записать отдельно. Перед публикацией проверить отсутствие ключей, полных платёжных идентификаторов и токенов.
-
-Для каждой ветви выбрать «пройдено», «ошибка» или «не подтверждено». Не редактировать старый результат. Дефект перенести в независимый набор, исправление проверять на новом SHA и в следующем окне. В README приводить факты только для сдаваемой версии.
-
-## Как запускать автоматическую часть
-
-1. В чистой рабочей копии задать BUILD_SHA (40 hex-символов сдаваемого коммита), FORWARD_ORIGIN (HTTPS origin без завершающего слеша) и FORWARD_START (будущее время ISO UTC). Убедиться, что по этому адресу развёрнут именно этот коммит. Запустить `npm run test:forward -- freeze` и сохранить напечатанный каталог.
-2. До старта закрепить отдельно операторов эталонов, параметры FT02 и хеш независимой выборки. Вне репозитория подготовить JSON-массив из 20 синтетических логов и 10 адресов или URI. Поля каждой записи — net (main или test), text и expected (упорядоченные коды проблем, пустой массив для PASS).
-3. В том же окружении выполнить `npm run test:forward -- collect КАТАЛОГ ВЫБОРКА.json` до начала окна. Скрипт сверит хеш плана, профиль и service.proto, дождётся старта, запишет локальные сравнения и 12 пар ответов с интервалом пять минут. SHA-256 сохраняется рядом с каждым файлом. Неизвестные ответы учитывать явно.
-4. Записи не содержат полного независимого снимка узлов. Для пересчёта M05 собрать наблюдения эталонов отдельно. Браузерные измерения, согласованный txid и все действия FT02 выполнять отдельно. Скрипт не расходует кредиты и не инициирует платежи.
-
-Локальная проверка подключения zecd к публичному Testnet NU8 и отправки по F2.1 описана в [протоколе 19 декабря 2026 UTC](../evidence/2026-12-19-testnet-zecd.md). Это диагностический прогон на рабочем дереве. Сдаваемая ревизия и полное окно FT02 ведутся отдельно.
+Report each branch as passed, failed, or unconfirmed, with case counts, actual and expected outcomes, costs, exclusions, and evidence SHA-256. Remove secrets, complete payment IDs, and tokens before publishing. Retain earlier reports and verify corrections on a new SHA. [Prior local Testnet run](../evidence/2026-12-19-testnet-zecd.md)

@@ -25,7 +25,7 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
       current = false
     }
   }, [])
-  const price = net === 'main' ? '0,0005 ZEC' : '0,0005 TAZ'
+  const price = net === 'main' ? '0.0005 ZEC' : '0.0005 TAZ'
   const chain = net === 'main' ? 'Mainnet' : 'Testnet'
   async function run(action: 'create' | 'check' | 'read' | 'close') {
     setBusy(true)
@@ -70,14 +70,14 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
   if (!net)
     return (
       <div className={c.stack}>
-        <h2>Разбор от Overpay AI</h2>
+        <h2>Overpay AI analysis</h2>
         <p role="status">
           {net === null
-            ? 'Приём платежей недоступен. Коды проверки не отправлены.'
-            : 'Проверяем доступность сервиса…'}
+            ? 'Payments are unavailable. Validation codes stayed in your browser.'
+            : 'Checking service availability…'}
         </p>
         <button className={c.secondary} onClick={close}>
-          К локальному результату
+          Back to local results
         </button>
       </div>
     )
@@ -85,8 +85,8 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
   if (advice)
     return (
       <div className={c.stack}>
-        <h2>Отчёт Overpay AI</h2>
-        <p>Рекомендации модели требуют проверки. Локальное решение остаётся прежним.</p>
+        <h2>Overpay AI report</h2>
+        <p>Verify the model’s recommendations before applying them.</p>
         {advice.map((a) => (
           <div key={a.code} className={c.advice}>
             <strong>
@@ -99,39 +99,38 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
         {order && (
           <>
             <div className={c.row}>
-              Оплата · {chain}
+              Payment · {chain}
               <strong>{price}</strong>
             </div>
             <div className={c.row}>
-              Расход Overpay<strong>{order?.cost ? '$' + order.cost : 'Нет квитанции'}</strong>
+              Overpay cost<strong>{order?.cost ? '$' + order.cost : 'Receipt unavailable'}</strong>
             </div>
           </>
         )}
         <button className={c.secondary} onClick={close}>
-          К локальному результату
+          Back to local results
         </button>
         <details>
-          <summary>Завершить заказ</summary>
+          <summary>Finish order</summary>
           <p>
-            Сохраните отчёт. После удаления доступа в этом браузере повторное открытие будет недоступно.
-            Данные у поставщиков сохраняются.
+            Save your report before removing access from this browser. Providers retain their records.
           </p>
           <button className={c.link} disabled={busy} onClick={() => run('close')}>
-            Удалить доступ и разрешить новый заказ
+            Remove access and allow a new order
           </button>
         </details>
       </div>
     )
   return (
     <div className={c.stack}>
-      <h2>Разбор от Overpay AI</h2>
+      <h2>Overpay AI analysis</h2>
       {!state || state === 'EMPTY' || state === 'UNAVAILABLE' ? (
         <>
           {flags.length > 0 && (
             <>
               <p>
-                Получите порядок исправлений и способ проверить каждую правку. Модель получит только эти
-                коды и приоритеты.
+                Get prioritized fixes and a way to verify each change. The model receives only the listed codes
+                and priorities.
               </p>
               <div className={c.payload}>
                 {flags.map((f) => (
@@ -142,10 +141,10 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
               </div>
               <div className={c.local}>
                 <LockKeyhole size={19} />
-                Без лога, адреса, txid и ключей
+                This request excludes your log, addresses, transaction ID, and keys
               </div>
               <div className={c.row}>
-                Счёт · {chain}
+                Invoice · {chain}
                 <strong>{price}</strong>
               </div>
               {state !== 'UNAVAILABLE' && (
@@ -156,37 +155,36 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
                       checked={consent}
                       onChange={(e) => setConsent(e.target.checked)}
                     />
-                    Поставщик увидит платёж. Даже коды могут раскрыть тип ошибки. Разрешаю отправить
-                    перечисленные коды и приоритеты. После подтверждения оплаты запрос уйдёт в Overpay.
+                    The provider sees the payment. The codes may reveal the type of issue. I consent to sending
+                    the listed codes and priorities to Overpay after payment is confirmed.
                   </label>
                   <button
                     className={c.primary}
                     disabled={!consent || busy}
                     onClick={() => run('create')}
                   >
-                    Показать счёт · {chain}
+                    Show invoice · {chain}
                   </button>
                 </>
               )}
             </>
           )}
           {state === 'UNAVAILABLE' && (
-            <p className={c.info}>Покупка отключена. Бесплатная проверка доступна.</p>
+            <p className={c.info}>Purchases are disabled. Free preflight checks are available.</p>
           )}
           {state === 'EMPTY' && (
             <p>
-              Активная сессия не найдена. Если оплата уже прошла, не платите повторно. Проверьте историю
-              кошелька и обратитесь к оператору сервиса.
+              No active session found. If you already paid, check your wallet history and contact the service operator before trying again.
             </p>
           )}
           {!flags.length && !state && (
             <p>
-              Откройте отчёт по ранее созданному заказу в этом браузере. Новый платёж не потребуется.
+              Reopen an existing report in this browser at no additional cost.
             </p>
           )}
           {state !== 'UNAVAILABLE' && (
             <button disabled={busy} className={c.link} onClick={() => run('read')}>
-              Проверить существующий заказ
+              Check existing order
             </button>
           )}
         </>
@@ -194,11 +192,11 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
         <>
           {state === 'EXPIRED' && (
             <button className={c.secondary} disabled={busy} onClick={() => run('close')}>
-              Закрыть неоплаченный счёт
+              Close unpaid invoice
             </button>
           )}
           {order?.flags && (
-            <div className={c.payload}>Заказ · {order.flags.map((f) => f.code).join(', ')}</div>
+            <div className={c.payload}>Order · {order.flags.map((f) => f.code).join(', ')}</div>
           )}
           {state === 'PENDING' &&
             order?.address &&
@@ -207,12 +205,12 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
             order.expires! > Date.now() && (
               <>
                 <p>
-                  Только {chain} · {price}. Срок до {new Date(order.expires!).toLocaleTimeString('ru')}.
+                  Only {chain} · {price}. Expires at {new Date(order.expires!).toLocaleTimeString('en-US')}.{' '}
                   {net === 'main'
-                    ? 'Это реальный платёж ZEC. Проверьте адрес и сумму в кошельке.'
-                    : 'Не отправляйте реальные ZEC.'}
+                    ? 'This payment uses real ZEC. Check the address and amount in your wallet.'
+                    : 'Use Testnet funds only.'}
                 </p>
-                <img className={c.qr} src={image} alt="QR счёта ZIP-321" />
+                <img className={c.qr} src={image} alt="ZIP-321 invoice QR code" />
                 <code className={c.payload}>{paymentURI(order.address, net)}</code>
               </>
             )}
@@ -220,20 +218,20 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
             status={state === 'REVIEW' || state === 'RETRYABLE' ? 'WARN' : 'UNKNOWN'}
             title={
               {
-                COMPLETE: 'Отчёт готов',
-                PENDING: order?.reason === 'underpaid' ? 'Неполная оплата' : 'Ждём подтверждения',
-                PAID: 'Оплата подтверждена',
-                EXPIRED: 'Срок счёта истёк',
-                GENERATING: 'Готовим объяснение',
-                RETRYABLE: 'Ответ задерживается',
-                REVIEW: 'Нужна сверка',
+                COMPLETE: 'Report ready',
+                PENDING: order?.reason === 'underpaid' ? 'Underpayment' : 'Awaiting confirmation',
+                PAID: 'Payment confirmed',
+                EXPIRED: 'Invoice expired',
+                GENERATING: 'Generating report',
+                RETRYABLE: 'Response delayed',
+                REVIEW: 'Review required',
               }[state]
             }
           >
             {state === 'REVIEW'
-              ? 'Проверьте прежний заказ и сохраните данные платежа для оператора. '
+              ? 'Check the existing order and save the payment details for the operator. '
               : ''}
-            Если перевод уже сделан, не платите повторно. Сохраните сессию этого браузера.
+            If you already paid, keep this browser session and check the same order before taking further action.
           </Banner>
           <button
             className={c.primary}
@@ -242,7 +240,7 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
               run(state === 'REVIEW' || state === 'GENERATING' || state === 'EXPIRED' ? 'read' : 'check')
             }
           >
-            {busy ? 'Запрашиваем…' : 'Проверить тот же заказ'}
+            {busy ? 'Requesting…' : 'Check the same order'}
           </button>
         </>
       )}

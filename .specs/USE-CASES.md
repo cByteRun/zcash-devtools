@@ -1,48 +1,42 @@
-# USE CASES · браузерная приёмка ZecShield Guard
+# Use Cases · Browser Acceptance
 
-Прогон 19 декабря 2026 UTC на ревизии `57b50022484e03e293802d14101601d9b62e6ee3`. Node 24.21.0, Google Chrome 155.0.8059.39 headless, Playwright 1.64.0, production-сборка Vite на localhost. Размеры окна 1440 × 945 и 375 × 815. SHA-256 автономной сборки `de12fbdf20ed28c96b8799a5716d87f34ef0429b073a38ee0a2d39ff70bd5b2b`.
+The historical acceptance run used revision `57b50022484e03e293802d14101601d9b62e6ee3` on December 19, 2026 UTC. Node 24.21.0, Chrome 155.0.8059.39 headless, Playwright 1.64.0, and a local Vite production preview. Viewports were 1440 × 945 and 375 × 815. Standalone SHA-256 was `de12fbdf20ed28c96b8799a5716d87f34ef0429b073a38ee0a2d39ff70bd5b2b`.
 
-Новая строка получает постоянный UC ID и ссылку на C или FT. В шаге фиксируем действие пользователя, в критерии наблюдаемый результат, в прогоне среду и вердикт. При повторе добавляем дату, SHA и ссылку на протокол. Связи с M00–M07 и I01–I08 ведутся в [TRACEABILITY](TRACEABILITY.md).
+Add a stable UC ID and links to the applicable C and FT cases for each new scenario. Record the user action, observable acceptance, environment, and result. Append a dated evidence record when rerunning an existing case. [Traceability](TRACEABILITY.md)
 
-| ID · связь | Шаг пользователя | Критерий приёмки | Фактический результат |
+| ID | User action | Acceptance criterion | Historical result |
 |---|---|---|---|
-| UC01 · F1.1, F1.3 · C01, C06 | Открыть веб-сборку, отключить сеть, проверить смешанный лог, создать копию, исправить URI, повторить проверку | Секрет скрыт. Дубликат суммы по-прежнему блокирует. Исправленная ссылка получает PASS и локальный QR. После возврата сети исходник не отправляется | Пройдено в Chrome на двух размерах. Штатный тест зафиксировал ноль HTTP-запросов в проверяемом интервале за исключением запроса иконки, который исключён из счётчика |
-| UC02 · F1.1–F1.4 · C01–C12 | Проверить G01–G30 с указанной сетью, затем из замаскированного G30 вынести URI в отдельную проверку | Совпадают статус и набор кодов для всех эталонов. Отдельный URI сохраняет ошибку суммы. Страница не прокручивается горизонтально | 60/60 в Chrome, ноль обращений к API. Эталоны также совпали в SDK, CLI и собранном Worker по штатным тестам |
-| UC03 · F1.1 · C02 | Проверить 100 повторов синтетического ввода 256 КиБ на каждом размере окна | p95 от начала клика «Проверить» до наблюдаемого заголовка меньше 3 с | Пройдено. 163,5 мс на 1440 × 945 и 165,8 мс на 375 × 815 |
-| UC04 · F1.1, F1.3 · C01, C06 | Открыть DevGuard.html с диска и проверить URI с двумя суммами | Автономный Worker возвращает BLOCK с причиной | Пройдено на двух размерах Chrome |
-| UC05 · F1.5 · C13–C15 | Открыть сетевую панель, дать согласие, проверить тайм-аут с HTTPS-резервом и вернуться к локальному результату | До согласия запросов нет. GET передаёт только сеть и ID сервера. Видны исходный тайм-аут и источник резервной высоты. Локальный BLOCK остаётся | Пройдено на двух размерах с подменёнными ответами API. Согласованные и конфликтные снимки проверены отдельно в Vitest. Живая независимая сверка FT01c открыта |
-| UC06 · F1.5 · C15 | Вручную ввести неправильный, затем синтетический валидный txid. Подтвердить каждый запрос | Редактирование сбрасывает согласие. Один POST передаёт txid в теле. Видны четыре справочных статуса и вариант без ответа. После запроса поле очищается | Пройдено на двух размерах с подменёнными MINED, MEMPOOL, OFF_CHAIN, UNKNOWN и ответом без статуса |
-| UC07 · F2.1 · C16a | Открыть Overpay при выключенной оплате и при доступном Testnet. Проверить кнопку до согласия, затем согласиться | При выключенной оплате POST отсутствует. После согласия тело содержит версию, сеть и разрешённые коды с приоритетами. Исходник отсутствует | Пройдено на двух размерах с подменёнными ответами. Точное тело проверено штатным сценарием |
-| UC08 · F2.1 · C16b–c | Получить счёт, проверить ожидание, недоплату и истечение срока | Видны Testnet, цена 0,0005 TAZ и ZIP-321 URI. QR показан для действующего счёта. При недоплате QR скрыт. Просроченный счёт можно закрыть | Пройдено на двух размерах с подменёнными ответами. Проверены отображаемые реквизиты и наличие изображения. Независимое декодирование QR и платёж через кошелёк в этом прогоне открыты |
-| UC09 · F2.1 · C16c–f | Проверить подтверждение, задержку, генерацию, сверку и готовый отчёт | Пользователь проверяет тот же заказ. Отчёт показывает приоритет, последствие, исправление, повторный тест и расход. Возврат сохраняет BLOCK F1 | Пройдено на двух размерах с подменёнными ответами. Показанные в этом сценарии советы и расход заданы фикстурой |
-| UC10 · F2.1 · C16d–e | Вернуться к результату, открыть тот же отчёт, завершить заказ, снова запросить чтение | При повторном открытии только read. После закрытия пустая сессия объясняет, что при ранее проведённом переводе нужна сверка | Пройдено на двух размерах с подменёнными ответами. После закрытия сервер имитировал EMPTY |
-| UC11 · F2.1 · FT02 | Оплатить Testnet-счёт, дождаться отчёта, повторить чтение на новом экземпляре | Один зачтённый выход, восстановлен тот же заказ, отчёт и расход доступны повторно | Предыдущий живой серверный прогон зафиксировал 0,0005 TAZ и расход Overpay $0,00026. Браузерного подтверждения живой цепочки на указанном SHA и полного окна FT02 пока нет. [Протокол Testnet](../evidence/2026-12-19-testnet-zecd.md) |
-| UC12 · F1/F2 · FT01a, FT02 | Выполнить ту же задачу вручную и с Guard. Сравнить следующий шаг по F1 и F2 | Замерить время, пропуски и подсказки. В F2 назвать дополнительное проверяемое действие | Открыто. Синтетический прогон показывает, что после маскирования разработчик видит второй дефект. Размер преимущества и самостоятельная ценность платного отчёта требуют наблюдений. [Метод](USEFULNESS-AND-CREATIVITY.md#проверка-пользы) |
+| UC01 · C01, C06 | Open the app, disconnect, scan the mixed log, redact, correct the URI, and rerun. | Secret masked. Duplicate amount remains blocked. Corrected URI passes and generates a local QR. | Passed both viewports. No HTTP requests in the observed interval, excluding the icon asset. |
+| UC02 · C01–C12 | Check all 30 golden cases with their declared networks. Isolate the URI from redacted G30. | Exact statuses and finding codes, including the remaining duplicate amount. No horizontal page overflow. | 60/60 checks and zero API requests. The standalone Worker, SDK, and CLI matched the corpus. |
+| UC03 · C02 | Run 100 checks of 256 KiB synthetic input per viewport. | p95 from click to visible result below 3 s. | 163.5 ms desktop and 165.8 ms mobile. |
+| UC04 · C01, C06 | Open DevGuard.html from disk and scan a duplicate amount. | Offline Worker returns a specific BLOCK explanation. | Passed both viewports. |
+| UC05 · C13–C15 | Consent to network verification, observe a gRPC timeout with HTTPS fallback, and return to F1. | No request before consent. GET sends network and server ID. Preserve timeout, fallback source, and local BLOCK. | Passed with substituted API responses. Vitest exercised agreement and conflicts. Live FT01c remains open. |
+| UC06 · C15 | Enter invalid and valid manual txids, then provide consent. | Editing resets consent. One POST carries the txid in the body. Clear input after the request. | Passed both viewports with MINED, MEMPOOL, OFF_CHAIN, UNKNOWN, and missing status fixtures. |
+| UC07 · C16a | Open an unavailable payment panel, then inspect a Testnet panel and consent. | No order POST while unavailable. Valid POST includes approved codes, priorities, version, and network. | Passed both viewports with substituted responses. The standard Playwright test checks the exact body. |
+| UC08 · C16b–c | Request invoice, underpay, and close an expired invoice. | Render the Testnet QR and 0.0005 TAZ URI for a valid invoice. Hide the QR on underpayment. Allow eligible close. | Passed both viewports with substituted responses. Independent wallet decoding remains open. |
+| UC09 · C16c–f | Observe confirmation, delay, generation, review, and the completed report. | Continue checking the same order. Show priority, impact, fix, regression test, and cost. Preserve F1. | Passed both viewports with substituted responses, advice, and cost. |
+| UC10 · C16d–e | Leave the report, reopen it, close it, then try reading again. | Reopen through read. Clearing the session leads to EMPTY and payment reconciliation guidance. | Passed both viewports with substituted responses. |
+| UC11 · FT02 | Pay a real Testnet invoice, receive a report, then recover on a separate instance. | One confirmed output, same Overpay order, repeatable reading and cost. | A prior live API run paid 0.0005 TAZ and recorded $0.00026 in Overpay cost. A frozen browser-based FT02 window remains open. [Testnet evidence](../evidence/2026-12-19-testnet-zecd.md) |
+| UC12 · FT01a, FT02 | Compare manual and Guard workflows, then identify an additional action from the paid report. | Measure time, missed issues, prompts, and incremental paid value. | Open. The synthetic flow shows what remains to fix after redaction. Participant comparison has yet to be run. [Study method](USEFULNESS-AND-CREATIVITY.md#usefulness-study) |
 
-## Оценка по шкале жюри
+## Jury Rubric Assessment
 
-Рабочая самооценка по формулировкам [BRIEF](BRIEF.md#how-are-the-projects-scored). Балл присвоен по доказательствам, доступным для повторной проверки.
+Historical team assessment based on the demonstrated evidence. [Official scoring rubric](BRIEF.md#how-are-the-projects-scored)
 
-| Критерий | Балл | Что подтверждено | Чего не хватает для следующего уровня |
-|---|---:|---|---|
-| Functionality · 30% | 3/5 | F1 работает от смешанного ввода до повторной проверки. F2 прошла клиентские ветки и ранее дала живой результат через API | Повторяемый браузерный путь до отчёта на доступном жюри стенде и восстановление на зафиксированной ревизии |
-| Use of Zcash · 25% | 3/5 | ZIP-321, TEX, сети и контрольный Testnet-платёж участвуют в решении задачи | Независимое чтение QR кошельком, живое окно FT01c и воспроизводимая сверка FT02 |
-| Usefulness and creativity · 20% | 3/5 | На одном входе выявлены риск публикации и блокирующий дефект платежа. Последовательные проверки показывают эффект каждого исправления | Измерение против ручной работы и подтверждение, что F2 добавляет регрессионный тест, который разработчик может применить |
-| Privacy and security · 15% | 4/5 | Офлайн-проход, отдельное согласие на txid и отправку кодов, проверки доступа и повторов, описанные границы доверия | Свежий сквозной аудит на развёрнутом стенде, включая хранение и восстановление оплаченной сессии |
-| Code and documentation · 10% | 4/5 | Сборка и три штатных набора проверок воспроизводятся из рабочей копии | Независимый старт с чистой установки и воспроизводимый живой стенд |
+| Criterion | Score | Evidence and remaining gap |
+|---|---:|---|
+| Functionality · 30% | 3/5 | Local flow and substituted F2 branches passed. A repeatable live browser report on a judge-accessible build is pending. |
+| Use of Zcash · 25% | 3/5 | ZIP-321, TEX, networks, and a live Testnet payment are demonstrated. Independent wallet QR reading and live windows are pending. |
+| Usefulness and creativity · 20% | 3/5 | One input demonstrates the two defects and the effect of successive fixes. Comparative time and paid value remain unmeasured. |
+| Privacy and security · 15% | 4/5 | Offline behavior, scoped consent, API boundaries, and retry risks are tested. A deployment-level audit remains open. |
+| Code and documentation · 10% | 4/5 | Build and test commands are reproducible in the workspace. Independent clean installation and live Preview validation remain open. |
 
-Итого по формуле BRIEF — **65/100**. Это оценка представленных доказательств команды.
+Weighted assessment **65/100**.
 
-## Прогон и визуальные наблюдения
+## Verification Record
 
-| Команда | Итог |
-|---|---|
-| `npm run build` | Успешно |
-| `npm test` | 61/61 |
-| `npm run test:bundle` | 30/30 эталонов Worker |
-| `CHROME_PATH=/usr/bin/google-chrome npm run test:browser` | 8/8 |
-| Дополнительный Playwright поверх `npm run preview -- --host localhost --port 4173 --strictPort` | 60/60 сравнений статусов и кодов. Отдельные прогоны для C02, согласия на txid и веток F2. Первичная попытка открыть сетевую панель остановилась на точном текстовом локаторе. Повтор с ролью кнопки прошёл на обоих размерах |
+The historical run passed the build, 61 Vitest tests, 30 bundled Worker vectors, and eight Playwright cases. On mobile, the input precedes the result and report vertically. The completed report has two nearby ways to return. The initial supplemental txid test used an exact text selector that missed the network button. The rerun used the button role and passed on both viewports.
 
-В просмотренных снимках десктопа причина BLOCK и кнопка маскирования находятся рядом. На мобильном результате и отчёте нужно прокрутить страницу ниже ввода. В завершённом отчёте видны два действия возврата с близким смыслом. Цена тестового счёта показана в TAZ, расход отчёта в USD.
+The English localization was verified separately using Node 24.21.0 and Chrome 155.0.8059.39. The build passed, Vitest passed 61 cases, the Worker matched 30 vectors, and eight desktop and mobile Playwright checks passed. The English standalone build has SHA-256 `5d61b3c0e627025250c2b788cd53b4b4982dab9ab7c49641a6c6b1addc7e9052`. The historical p95 and payment results above apply to their original builds.
 
-Снимки F1 показывают [первый BLOCK](../evidence/2026-12-19-browser/1440-block.png) и [оставшуюся ошибку после маски](../evidence/2026-12-19-browser/1440-masked.png). Снимки F2 показывают [тестовый счёт](../evidence/2026-12-19-browser/375-invoice.png) и [отчёт](../evidence/2026-12-19-browser/375-report.png) с подменёнными ответами API.
+The English preflight, invoice, and report were also checked for horizontal overflow and Cyrillic text in both viewports. The invoice and report used synthetic API responses. They used local screenshots captured during the run.

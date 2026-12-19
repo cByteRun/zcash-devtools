@@ -14,12 +14,12 @@ export function audit(text: string, net: Network): Audit {
   const { copy, masked, first } = scanSecrets(text)
   const issues: Finding[] = []
   if (masked) issues.push({ code: 'SECRET_PATTERN', line: text.slice(0, first).split('\n').length })
-  let kind = 'Лог'
+  let kind = 'Log'
   if (/^zcash:/i.test(raw) && !raw.includes('\n')) {
     kind = 'ZIP-321'
     issues.push(...checkURI(raw, net))
   } else if (/^(?:t[13m2]|u(?:test)?1|zs1|ztestsapling1|tex(?:test)?1)[a-z0-9]+$/i.test(raw)) {
-    kind = 'Адрес'
+    kind = 'Address'
     issues.push(...checkAddress(raw, net))
   } else {
     const log = /^\s*(?:\[|\{|\d{2}[:\d]|(?:DEBUG|INFO|WARN|ERROR)\b)|\b[\w-]{1,80}["']?\s*[:=]/im.test(

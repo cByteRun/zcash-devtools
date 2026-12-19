@@ -42,7 +42,7 @@ export default {
             expires: inv.expires,
             issued,
             flags: data.flags,
-            v: 1,
+            v: 2,
             model: process.env.OVERPAY_MODEL!,
             budget: Math.round(Number(process.env.OVERPAY_BUDGET_USD) * 100),
           },

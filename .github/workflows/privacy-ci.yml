@@ -10,12 +10,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm ci --ignore-scripts
-      - run: npm test
-      - run: npm run build && npm run test:bundle
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm test
+      - run: pnpm run build && pnpm run test:bundle
       - name: Check payment artifacts with the same local engine
         shell: bash
         run: |
@@ -24,5 +26,5 @@ jobs:
           for input in payments/*.uri payments/*.log; do
             node scripts/privacy-ci.mjs --strict < "$input"
           done
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run test:browser

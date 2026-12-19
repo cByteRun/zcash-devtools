@@ -1,91 +1,72 @@
-# MATH SPEC · правила ZecShield Guard v1
+# MATH SPEC · ZecShield Guard Rules v1
 
-[Карта правил, модулей и доказательств](TRACEABILITY.md) · [Сценарии функций](FUNCTIONALITY.md). Пороговые значения времени и отставания — выбор команды. Нормативные ограничения форматов сопровождаются ссылками на ZIP. Примеры ниже задают ожидаемые результаты, замеры Worker опубликованы в [отчёте](../evidence/worker.json).
+Timing, lag, and freshness thresholds are project parameters. Formats are defined by the linked ZIPs. [Traceability](TRACEABILITY.md) · [Worker measurements](../evidence/worker.json)
 
 ## M00
 
-**Агрегация F1.** Пусть S — результаты локальных F1.1–F1.4. M05 показывать отдельно при любом исходе. Выбрать первый присутствующий статус в порядке BLOCK → UNKNOWN → WARN → PASS. Вывести все причины, включая незавершённые проверки. Внутри уровня приоритет по ID правила, затем по позиции совпадения. Секрет F1.1 имеет приоритет перед ошибкой URI. Изменение ввода инвалидирует старые ответы по ID запуска.
+Aggregate local F1.1–F1.4 in the order BLOCK → UNKNOWN → WARN → PASS. Include all reasons. Within a status, prioritize by rule, then source position. Secret exposure precedes a URI error. Input edits invalidate stale results by run ID. Blank input does not start a scan. Reject UTF-8 input larger than 262,144 bytes. Unrecognized input or Worker failure yields UNKNOWN. M05 is separate and never overrides the local verdict.
 
-Пустой ввод не запускает анализ. Более 262 144 байт UTF-8 отклонять целиком. Нераспознанный ввод, сбой Worker или пустое S дают UNKNOWN. Незапрошенная сеть исключена из S. До завершения запрошенного RPC показывать локальный результат и ожидание отдельно. PASS означает лишь завершение применимых проверок без замечаний.
-
-Для 100 локальных запусков одного размера p95 — элемент 95 отсортированного ряда с нумерацией от единицы. Цель ≤ 3 000 мс от нажатия до отрисовки результата. Не исключать ошибки из отчёта. Не смешивать с RPC, оплатой и AI.
+For 100 runs at a given input size, p95 is the 95th element of the sorted one-based series. Target ≤ 3,000 ms from click to rendered result. Keep failures in the evidence and measure RPC, payment, and inference separately.
 
 ## M01
 
-**F1.1 · I01.** Просканировать строку и допустимые текстовые поля JSON и .env локально. Проверять характерные форматы spending key, viewing key (включая secret-extended-key-main, zxviews, ufvk, uivk и сетевые варианты), WIF и контекст полей seed или mnemonic. Для WIF требуется проверка кодировки и префикса сети библиотекой. Использовать только синтетические образцы. Не восстанавливать кошелёк.
+**F1.1 · I01.** Scan logs, JSON text, and environment fragments locally for supported spending and viewing key formats, WIF, and seed or mnemonic fields. Use synthetic test inputs. A recognized sensitive pattern or populated secret field yields BLOCK / SECRET_PATTERN. For optional entropy analysis, H = −Σ pᵢ log₂ pᵢ, where pᵢ is the relative count of each observed byte. Empty input has H = 0. AAAA and ABAB yield 0 and 1 bit per byte. Entropy alone does not trigger BLOCK.
 
-1. Выделить кандидатов ограниченными шаблонами и контекстом. Для кандидата длины n байт вычислить частоты pᵢ = countᵢ / n и H = −Σ pᵢ log₂ pᵢ по встреченным байтам. Для пустой строки H = 0. Примеры AAAA → 0, ABAB → 1 бит на байт.
-Для memo до 512 байт дополнительно проверить декодированный текст на известные признаки секретов. При совпадении скрыть всё значение base64url. Бинарные и вложенные кодировки могут остаться нераспознаны.
-
-2. Энтропия — вспомогательный признак. До проверки на корпусе порог отключён. Высокая H сама по себе не означает наличие ключа. Явный чувствительный формат с полезной нагрузкой или заполненное секретное поле → BLOCK / SECRET_PATTERN даже при низкой H. Произвольные фразы без контекста могут быть пропущены.
-3. Объединить пересекающиеся диапазоны в координатах исходного текста, собрать копию слева направо с заменой на [REDACTED_ZEC_KEY] в копии. Не подставлять декодированные смещения напрямую в оригинал. При неоднозначном отображении скрыть поле целиком. Повторная маска идемпотентна. Маркер маски не считать новым секретом.
+Scan supported decoded memo text up to 512 bytes. Redact the whole encoded field if it contains a secret. Merge overlapping source spans and substitute `[REDACTED_ZEC_KEY]` from left to right in a copy. If mapping decoded offsets is ambiguous, redact the enclosing field. Redaction is idempotent. Unknown formats and nested or binary encodings may evade detection.
 
 ## M02
 
-**F1.2 · I02.** В пределах одной записи лога или объекта запроса выделить множества T прозрачных адресов и U Unified Addresses по декодеру M04. Если оба множества непусты, добавить WARN / ADDRESS_COEXPOSURE. Отдельные записи не объединять. Адрес, txid, непустой memo или чувствительные параметры URL в публикуемом логе дают WARN / LOG_METADATA. Самостоятельный адрес вне лога этим правилом не помечать. Проверка метаданных не отправляет поисковые запросы.
+**F1.2 · I02.** Build sets T and U of transparent and Unified Addresses per record. If both are nonempty, add WARN / ADDRESS_COEXPOSURE. Keep records separate. Address, txid, nonempty memo, or sensitive URL parameters in a log can yield WARN / LOG_METADATA. A standalone address is outside this metadata rule. Co-occurrence establishes possible disclosure only.
 
 ## M03
 
-**F1.3 · I03.** [ZIP-321](https://zips.z.cash/zip-0321). Сохранять пары параметров до проверки повторов. Проверить схему zcash, экранирование, индексы и адреса. Дубликат amount одного индекса, неизвестный обязательный req-* или одновременные req-asset и amount одного индекса → BLOCK / INVALID_URI. Неизвестные необязательные параметры сами по себе не блокируют проверку. Корректные несколько получателей или отдельный поддерживаемый спецификацией актив за пределами реализации → UNKNOWN / UNSUPPORTED_SCOPE.
+**F1.3 · I03.** Preserve parameter pairs for duplicate detection. Validate the scheme, escaping, indices, and addresses. Duplicate amount for one index, unknown required `req-*`, or `req-asset` and `amount` for one index yields BLOCK / INVALID_URI. Unknown optional fields are allowed. Valid multiple recipients or an unsupported asset yields UNKNOWN / UNSUPPORTED_SCOPE.
 
-- Для заданного amount требовать целую часть из цифр и опционально точку с 1–8 цифрами. Сумма в затоши = BigInt(целая часть) × 100 000 000 + BigInt(дробь с нулями справа до восьми знаков). Максимум 2 100 000 000 000 000 затоши. Не округлять. Отсутствие amount не равно нулю. Например, 0.0005 → 50 000, 0.123456789 → BLOCK.
-- Для memo требовать base64url без padding и не более 512 байт после декодирования. Получатель должен поддерживать memo. Проверять по тому же индексу. Нарушение → BLOCK / INVALID_MEMO.
-- Передать адрес и профиль в M04. Неподдержанный валидный формат отделять от повреждённого. Не выпускать автоматически исправленный платёжный запрос.
+- For a supplied amount, require integer digits and an optional fraction of one to eight digits. Zatoshis = BigInt(integer) × 100,000,000 + BigInt(fraction right-padded to eight digits). The maximum is 2,100,000,000,000,000 zatoshis. An omitted amount is distinct from zero. Example: 0.0005 is 50,000, while 0.123456789 is invalid.
+- Memo requires unpadded base64url, at most 512 decoded bytes, and a compatible recipient at the same index. Failure yields BLOCK / INVALID_MEMO.
+- Run M04 on the recipient. Keep unsupported and damaged encodings distinct. No automatic changes to the payment request. [ZIP-321](https://zips.z.cash/zip-0321)
 
 ## M04
 
-**F1.4 · I04.** Для отдельных адресов и получателей URI использовать проверенный локальный декодер. Префикс — только маршрутизация. Неверная сеть даёт BLOCK / WRONG_NETWORK.
+**F1.4 · I04.** Prefixes select a decoder. Verify the network independently. A mismatch yields BLOCK / WRONG_NETWORK.
 
-| Вход | Проверка и решение |
+| Format | Rule |
 |---|---|
-| TEX | [ZIP-320](https://zips.z.cash/zip-0320), Bech32m, HRP tex или textest, корректное преобразование битов и 20 байт полезной нагрузки. Повреждение → BLOCK / INVALID_BECH32M. Валидный TEX → WARN / TRANSPARENT_INPUTS_REQUIRED, так как входы неизвестны |
-| t1, t3 и сетевые аналоги | Проверка Base58Check и типа сети. Корректность адреса не подтверждает приватность платежа |
-| Sapling | Проверить Bech32 и сеть. Начиная с NU8, для прямого получателя Sapling → WARN / NU8_SAPLING_DEPRECATED. При неизвестной эпохе явно указать, что совместимость с эпохой не проверена |
-| Unified Address | Проверить [ZIP-316](https://zips.z.cash/zip-0316) библиотекой. Не выбирать пул по префиксу. Поддержка Orchard, Ironwood или Bonsai требует проверяемой версии декодера и примеров. Для форматов вне охвата → UNKNOWN |
+| TEX | Verify Bech32m, HRP `tex` or `textest`, bit conversion, and 20 payload bytes. Invalid encoding yields INVALID_BECH32M. Valid TEX yields WARN / TRANSPARENT_INPUTS_REQUIRED because the funding inputs are unknown. [ZIP-320](https://zips.z.cash/zip-0320) |
+| Transparent | Verify Base58Check and the network-specific type. |
+| Sapling | Verify Bech32 and network. At or after NU8, a direct Sapling recipient yields WARN / NU8_SAPLING_DEPRECATED. Show uncertainty when the epoch is unknown. |
+| Unified Address | Apply the supported ZIP-316 decoder. A prefix alone cannot determine the payment pool. Valid formats outside coverage yield UNKNOWN. [ZIP-316](https://zips.z.cash/zip-0316) |
 
-[ZIP-219](https://zips.z.cash/zip-0219) ограничивает чистый приток в Sapling. После активации должно выполняться Σ Sapling spends − Σ Sapling outputs ≥ 0. Перемещения внутри пула возможны. По одному адресу или URI этих сумм нет. F1 не проверяет целую транзакцию. Для офлайн-проверки указывать версию выбранного профиля эпохи, без заявления о текущей высоте.
+After activation, Σ Sapling spends − Σ Sapling outputs ≥ 0. An address or URI supplies neither total. Offline checks use a configured epoch profile. [ZIP-219](https://zips.z.cash/zip-0219)
 
 ## M05
 
-**F1.5 · I05.** Профиль [ZIP-280](https://zips.z.cash/zip-0280) на 19.12.2026 имеет статус Draft. До выпуска закрепить ревизию и сверить с реализацией сети. Для [NU7](https://zips.z.cash/zip-0259) в [профиле](../config/networks.json) задан 77190ad9 от высот 3543405 main и 4465026 test до NU8. До NU7 данных недостаточно. При новом обновлении пересмотреть профиль.
+**F1.5 · I05.** ZIP-280 was Draft in the December 19, 2026 snapshot. Pin the profile revision and compare with network implementation before release. The NU7 branch is `77190ad9` from Mainnet 3,543,405 and Testnet 4,465,026 to NU8. Earlier heights are outside the configured profile. [Network profile](../config/networks.json) · [ZIP-259](https://zips.z.cash/zip-0259) · [ZIP-280](https://zips.z.cash/zip-0280)
 
-| Сеть | chainName | Первая высота NU8 | Branch ID эпохи NU8 |
+| Network | chainName | First NU8 height | NU8 branch ID |
 |---|---|---:|---|
-| Mainnet | main | 3 685 000 | 42e13092 |
-| Testnet | test | 4 726 000 | 42e13092 |
+| Mainnet | main | 3,685,000 | 42e13092 |
+| Testnet | test | 4,726,000 | 42e13092 |
 
-1. Для цели и двух эталонов разных независимых операторов одной сети запросить GetLightdInfo и GetLatestBlock. Дедлайн каждого RPC 3 000 мс. Тайм-аут → UNAVAILABLE / RPC_TIMEOUT, отказ транспорта → UNAVAILABLE / RPC_ERROR. Оба дают UNKNOWN в M00. Пустые, неразбираемые или противоречивые поля → INSUFFICIENT_DATA и UNKNOWN. Не подставлять ноль вместо отсутствующей высоты.
-2. Проверенная другая сеть цели → BLOCK. Высоты должны быть положительными целыми. Снимки старше 60 с, неверная сеть эталона, отсутствие независимости или |h₁ − h₂| > 2 → UNKNOWN. Запросить GetBlock на min(h₁,h₂,hц). Если хеши эталонов не согласуются, вернуть UNKNOWN. Если согласуются и нормализованный хеш цели иной, вернуть BLOCK / HASH_MISMATCH.
-3. Нормализовать branch ID к восьми hex-цифрам без 0x. Сравнивать с расписанием на высоте, к которой относится поле конкретной реализации. При неопределённой семантике на границе активации или отсутствии профиля → UNKNOWN. Подтверждённое несоответствие → BLOCK / BRANCH_MISMATCH. Строка версии lightwalletd сама по себе ничего не доказывает о версии Zebra.
-4. lag = min(h₁,h₂) − hц. При lag > 10 → WARN / LAGGING. При hц > max(h₁,h₂) + 2 → UNKNOWN. Иначе PASS только при завершении остальных обязательных сверок. Пример для эталонов 100 и 102 — цель 90 проходит порог, цель 89 отстаёт. Это пример арифметики, без привязки к эпохе NU8.
+1. Fetch GetLightdInfo and GetLatestBlock from the target and two references run by independent operators. Each RPC has a 3,000 ms deadline. RPC_TIMEOUT and RPC_ERROR produce UNKNOWN. Reject missing or contradictory observations as INSUFFICIENT_DATA.
+2. A proven target-network mismatch yields BLOCK. Heights must be positive integers. Reference age over 60 s, wrong reference network, lack of independent operators, or absolute reference spread over two blocks yields UNKNOWN. Query GetBlock at the minimum height across the target and both references. Disagreeing reference hashes yield UNKNOWN. A target hash that differs from two agreeing references yields BLOCK / HASH_MISMATCH.
+3. Normalize branch IDs to eight hexadecimal digits without `0x`. Compare at the height applicable to the node’s reported field. Unknown activation semantics or an unconfigured profile yield UNKNOWN. A proven branch mismatch yields BLOCK / BRANCH_MISMATCH.
+4. Lag = minimum reference height − target height. Lag over 10 blocks yields WARN / LAGGING. A target more than two blocks ahead of both references yields UNKNOWN. PASS requires every other check to complete. With references at 100 and 102, the lag threshold accepts height 90 and warns at 89.
 
-**Резервный источник.** При недоступности gRPC указывать отдельно transport, source, observedAt, причину отказа и полноту данных. Резервная высота по HTTPS не заменяет hц. При отсутствии полной сверки целевого сервиса M05 возвращает UNKNOWN даже при свежих данных обозревателя. Локальный BLOCK при этом сохраняется.
+An HTTPS fallback supplies only a labeled observation. Keep transport, source, observation time, and original gRPC failure. A fallback height cannot replace the target height in the full check.
 
-**Дополнительный статус txid · I05.** Для POST /api/network принимать ровно 64 шестнадцатеричных символа в отдельном поле. Проверить длину и алфавит до RPC. Этот формат не удостоверяет назначение строки. Передавать 32 байта в TxFilter.hash, порядок байтов сверить с известным Testnet-примером. При неустановленной сети цели или ошибке валидации не выполнять поиск.
-
-| Ответ [GetTransaction](https://github.com/zcash/lightwallet-protocol/blob/main/walletrpc/service.proto) | Статус в блоке сети |
-|---|---|
-| Транзакция получена, height равен 0 | MEMPOOL · узел видит неподтверждённую транзакцию |
-| height равен 2⁶⁴ − 1 | OFF_CHAIN · узел сообщает о блоке вне основной цепи |
-| Положительная высота в пределах наблюдаемой вершины, без специального значения | MINED · узел сообщает о включении в блок |
-| Нет результата, данные противоречивы, ответ пуст или RPC недоступен | UNKNOWN · статус установить нельзя. Не утверждать, что транзакции нет |
-
-Это справочный статус одного узла. Не включать его в агрегат M00 и в отчёт AI. Сбой этой опции не меняет оценку исходного лога. Проверка оплаты M06 требует отдельного независимого сопоставления счёта.
+POST accepts an independently consented, manually entered 64-hex-character transaction ID. Validate it before sending 32 bytes in the protocol wire order to the selected node. For GetTransaction, height 0 means MEMPOOL, 2⁶⁴ − 1 means OFF_CHAIN, and a positive ordinary height within the observed tip means MINED. Empty, conflicting, or unavailable responses yield UNKNOWN. Treat this as one node’s observation. Keep it out of M00, F2, and payment verification. [GetTransaction](https://github.com/zcash/lightwallet-protocol/blob/main/walletrpc/service.proto)
 
 ## M06
 
-**F2.1 · I06–I07.** Функция api/ai-report.ts фиксирует сеть заказа независимо от выбранной для диагностики. Цена 0.0005 TAZ или 0.0005 ZEC = 50 000 минимальных единиц. Для каждого счёта уникальный получатель. Декодированный QR должен совпасть с выставленным ZIP-321 URI по сети адреса, получателю и сумме. При расхождении не показывать QR.
+**F2.1 · I06–I07.** The server selects the payment network independently of the diagnostic network. Price is 0.0005 TAZ or ZEC, equal to 50,000 zatoshis. Each invoice has a unique recipient. Display the QR only when its URI agrees with the approved network, recipient, and amount.
 
-Право на генерацию возникает, если внешний поставщик с уникальной привязкой выхода к счёту подтвердил сеть, получателя, точную сумму одного выхода, первое включение до истечения счёта и число подтверждений ≥ k для активного профиля. Для высоты включения b в активной цепи и текущей высоты h ≥ b подтверждений h − b + 1. k — положительная настройка приёмника, не задана → выставление счетов отключено. Повторное использование одного выхода запрещено. Для нескольких частичных выходов, переплаты или реорганизации после зачёта нужна сверка REVIEW.
+The provider must establish one exclusive, active output for the exact amount, attributed to the invoice network and recipient, first included before expiry, with at least k confirmations. With inclusion height b and active tip h ≥ b, confirmations = h − b + 1. k is a positive provider setting. Handle overpayment, multiple partial outputs, and conflicting or reorg observations through REVIEW. Underpayment never authorizes inference.
 
-Модель получает только фиксированную инструкцию и уникальные пары из справочника кодов и приоритетов. BLOCK → P0, WARN → P1, UNKNOWN → P2, PASS не отправлять. Не включать текст, позиции, значения, хеши ввода, данные оплаты или ID клиента. Запретить дополнительные поля до платного вызова. Результат обязан содержать код, заданный приоритет, последствие, инструкцию и повторный тест. Неизвестные коды, изменение приоритетов или пропуск обязательной находки → отклонить ответ. Модель не исполняет патч.
+Send unique allowed code/priority pairs with a fixed instruction. BLOCK maps to P0, WARN to P1, UNKNOWN to P2. Pass outcomes, input, positions, hashes, payment data, and client identifiers are excluded. The response must reproduce each code and priority and contain impact, fix, and regression test.
 
-**Сессия без собственной БД.** Для create сервер связывает один неизменяемый набор кодов, версию инструкции и модели, сеть и сумму с уникальным ID счёта. Повторная выдача того же счёта с другим набором запрещена. Подписанную cookie проверять на сервере при каждом check и read. Время окончания сессии = время создания + 12 часов, без продления. Срок приёма платежа задаёт поставщик, он должен оставлять время на подтверждение и генерацию до окончания сессии.
-
-**Защита от повторов.** Использовать один стабильный непрозрачный Idempotency-Key на уникальный счёт, вычисляемый сервером и не содержащий реквизитов платежа. Не менять аккаунт Overpay, тело, версию запроса и ключ между повторами. Для одного и того же тела и ключа [Overpay](https://overpay.com/docs/reference/orders) сохраняет ответ в течение 24 часов. Проектные 12 часов ограничивают и старые копии cookie. 409 → ждать, 422, недоступная версия инструкции, истёкшая сессия или неподтверждённый исход без безопасного повтора → REVIEW. Чтение результата по ID не создаёт заказ. Не отправлять поставщику модели ID платежа или клиентскую cookie.
+The signed invoice session binds network, invoice, codes, prompt version, model, and budget. Its lifetime is 12 hours from issue. For every retry use the same Overpay account, request body, and stable opaque idempotency key. An English receipt is version 2. Legacy version 1 retains its original prompt for safe recovery. HTTP 409 waits. HTTP 422, expiry, or unresolved outcomes require REVIEW. Reading an existing order does not create a new inference purchase. [Overpay Orders](https://overpay.com/docs/reference/orders)
 
 ## M07
 
-**F2.1 · I08.** Для каждой попытки сохранить [итоговый usage.cost](https://overpay.com/docs/services/inference) в USD точным десятичным числом. C = сумма окончательных затрат по всем попыткам, включая оплаченные ошибки. Неизвестная стоимость делает итог неполным. Депозит и сумма стартовых кредитов в C не входят.
-
-Для подтверждённого Mainnet-платежа R = ZEC × курс USD/ZEC на момент подтверждения. Остаток до прочих расходов = R − C. Доля остатка = 100 × (R − C) / R при R > 0. При TAZ, симуляции, отсутствии курса или неполном биллинге не показывать маржу. Пример проверки формулы на синтетике — R = $0,10 и попытки $0,015 + $0,005 дают $0,08 и 80%. Это не измерение продукта.
+**F2.1 · I08.** Record final decimal USD usage cost per attempt. C = total final cost across attempts, including charged errors. Unknown cost leaves the total incomplete. Reserves and startup credits are excluded. For verified Mainnet revenue, R = received ZEC × USD/ZEC rate at confirmation. Proceeds after inference are R − C. Margin is 100 × (R − C) / R if R > 0 and all values are known. TAZ and simulations have no revenue. A synthetic $0.10 receipt and $0.015 + $0.005 in costs yield $0.08 and 80%. [Overpay Inference](https://overpay.com/docs/services/inference)

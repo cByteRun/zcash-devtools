@@ -37,7 +37,7 @@ export function NetworkStatusPill({ net, result, checked }: Props) {
   const source = net === 'main' ? 'Mainnet' : 'Testnet'
   return (
     <div className={c.stack}>
-      <h2>{tx ? 'Статус транзакции' : 'Проверить сервер Zcash'}</h2>
+      <h2>{tx ? 'Transaction status' : 'Check Zcash server'}</h2>
       <div className={c.row}>
         <strong>{source}</strong>
         <code>{host}</code>
@@ -50,25 +50,24 @@ export function NetworkStatusPill({ net, result, checked }: Props) {
               title={
                 obs.tx
                   ? {
-                      MINED: 'Включена в блок',
-                      OFF_CHAIN: 'Блок вне основной цепи',
-                      MEMPOOL: 'Ожидает включения',
-                      UNKNOWN: 'Статус неизвестен',
+                      MINED: 'Included in a block',
+                      OFF_CHAIN: 'Block is off-chain',
+                      MEMPOOL: 'Waiting for inclusion',
+                      UNKNOWN: 'Unknown status',
                     }[obs.tx]
-                  : 'Нет ответа'
+                  : 'No response'
               }
             >
-              По данным одного узла{obs.tx === 'MINED' ? ' · высота ' + obs.height : ''}. Не подтверждает
-              оплату отчёта.
+              Reported by one node{obs.tx === 'MINED' ? ' · height ' + obs.height : ''}. Report payment is verified separately.
             </Banner>
           )}
           <label>
-            Идентификатор транзакции
+            Transaction ID
             <input
               className={c.tx}
               autoComplete="off"
               spellCheck={false}
-              placeholder="64 шестнадцатеричных символа"
+              placeholder="64 hexadecimal characters"
               value={id}
               onChange={(e) => {
                 setId(e.target.value.trim())
@@ -78,18 +77,18 @@ export function NetworkStatusPill({ net, result, checked }: Props) {
             />
           </label>
           <p>
-            Vercel и {host} увидят идентификатор. Не вставляйте ключи. Запрос не уйдёт на другие узлы.
+            Vercel and {host} receive this transaction ID. Use a transaction ID only.
           </p>
           <label className={c.check}>
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-            Разрешаю передать этот txid один раз
+            I consent to sending this transaction ID once
           </label>
           <button
             className={c.primary}
             disabled={busy || !consent || !/^[a-f\d]{64}$/i.test(id)}
             onClick={request}
           >
-            {busy ? 'Запрашиваем…' : 'Узнать статус'}
+            {busy ? 'Requesting…' : 'Get status'}
           </button>
           <button
             className={c.link}
@@ -100,7 +99,7 @@ export function NetworkStatusPill({ net, result, checked }: Props) {
               setObs(undefined)
             }}
           >
-            К проверке сервера
+            Back to server check
           </button>
         </>
       ) : (
@@ -109,18 +108,18 @@ export function NetworkStatusPill({ net, result, checked }: Props) {
             <>
               <Banner
                 status={result.code ? rules[result.code][0] : 'PASS'}
-                title={result.code ? rules[result.code][1] : 'Сервер прошёл сверку'}
+                title={result.code ? rules[result.code][1] : 'Server verification passed'}
               >
                 {result.code
                   ? rules[result.code][2]
-                  : 'Хеш совпал с эталонами. Ветвь соответствует высоте блока.'}
+                  : 'The block hash matches the references. The protocol branch matches the block height.'}
               </Banner>
               {Object.entries({
-                'Высота сервера': result.height,
-                Ветвь: result.branch,
-                'Отставание в блоках': result.lag,
-                'Ответ API': result.latency ? result.latency + ' мс' : undefined,
-                ['Резерв · ' + result.source]: result.fallbackHeight,
+                'Server height': result.height,
+                'Protocol branch': result.branch,
+                'Blocks behind': result.lag,
+                'API response time': result.latency ? result.latency + ' ms' : undefined,
+                ['Fallback · ' + result.source]: result.fallbackHeight,
               })
                 .filter(([, x]) => x !== undefined)
                 .map(([k, x]) => (
@@ -132,18 +131,17 @@ export function NetworkStatusPill({ net, result, checked }: Props) {
             </>
           ) : (
             <p>
-              Узнайте, отвечает ли сервер и совпадает ли его состояние с независимыми источниками. Сеть
-              можно выбрать в поле ввода.
+              Check whether the server responds and agrees with independent sources. Select the network in the input panel.
             </p>
           )}
           <div className={c.info}>
-            Сервис увидит ваш IP, выбранную сеть и ID сервера. Лог, адрес и ссылка останутся в браузере.
+            The service receives your IP address, network, and server ID. Your log, address, and payment URI stay in your browser.
           </div>
           <button className={c.primary} disabled={busy} onClick={request}>
-            {busy ? 'Сверяем данные…' : result ? 'Повторить сверку сети' : 'Разрешить проверку сервера'}
+            {busy ? 'Verifying…' : result ? 'Verify network again' : 'Allow server check'}
           </button>
           <button className={c.link} disabled={busy} onClick={() => setTx(true)}>
-            Проверить статус транзакции →
+            Check transaction status →
           </button>
         </>
       )}

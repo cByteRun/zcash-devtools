@@ -1,46 +1,27 @@
-# Usefulness and creativity · 20%
+# Usefulness and Creativity · 20%
 
-**Гипотеза.** Разработчик кошелька быстрее подготовит пригодное для поддержки описание ошибки, если одна локальная проверка покажет и риск публикации, и причину отказа платежа. Проверяемый результат — после исправления разработчик может повторить тест и объяснить, что изменилось.
+A wallet developer preparing a support issue needs to understand both why a payment fails and what the log may expose. A mixed log with a viewing-key marker and two amount parameters tests whether a single workflow can identify and help correct both problems. [Wallet Devtools proposal](https://forum.zcashcommunity.com/t/59218) · [TEX vectors](https://github.com/cryppit/zcash-tex-vectors)
 
-## Что уже предложено
+| Baseline | Task comparison |
+|---|---|
+| Manual editor and ZIP specification | Compare time, completion, and preservation of payment details on the same task. |
+| Blockchain explorer and network monitor | Test what can be diagnosed before payment and whether node observations are sufficient for a specific connection. |
+| Payment URI generator | Compare creation of a valid request with diagnosis of a broken request in an existing log. |
 
-В [материалах трека](BRIEF.md) есть [предложение по приватной отладке](https://forum.zcashcommunity.com/t/59218), [набор TEX](https://github.com/cryppit/zcash-tex-vectors) и пример генератора платежей. Близость первой идеи особенно важна. Новизну отдельного сканера, генератора или мониторинга не заявляем. Проверяем ценность полного пути от смешанного лога до повторного теста с доказуемым отсутствием отправки исходного текста.
+## Support Workflow
 
-## С чем сравниваем
+| Step | Observable benefit |
+|---|---|
+| Paste the synthetic log | The primary action addresses the possible secret before publication. |
+| Create a redacted copy | The key is hidden, and the duplicate amount and remaining metadata stay visible. |
+| Fix the URI and run it separately | The developer confirms the correction while preserving the recipient and intended amount. |
+| Request optional server verification | A timeout remains visible and the local finding is preserved. |
+| Read the paid report | A developer can identify an additional regression check and explain why it matters. |
 
-| Инструмент | Какую задачу описывает его сайт | Что проверяем в ZecShield Guard |
-|---|---|---|
-| [CipherScan](https://cipherscan.app/) | Обзор блокчейна и аналитика приватности | Можно ли найти ошибку до отправки платежа по локальной ссылке |
-| [ZecBlock](https://zecblock.com/) | Обозреватель и метрики сети | Можно ли объяснить состояние конкретного подключения и показать, что осталось непроверенным |
-| [CyphZec](https://cyphzec.com/) | Рыночные показатели CYPH и запасы ZEC | Другая аудитория. Исключаем из прямого сравнения диагностических инструментов |
-| Редактор и разбор по ZIP | Ручная очистка примера и проверка параметров | Сравнить время и полноту решения той же задачи на одной выборке |
+G30 demonstrates the first three steps with synthetic input. The usefulness of a specific wallet integration still requires tests on the relevant wallet version. [Use cases](USE-CASES.md)
 
-Сравнение относится к заявленным сценариям. Сравнительные прогоны сторонних продуктов не проводились. [Карта](TRACEABILITY.md) показывает, какие результаты ZecShield Guard можно проверить независимо.
+## Usefulness Study
 
-## Один случай из работы поддержки
+Recruit five developers. Give each participant two comparable synthetic tasks with different values. Alternate the order of manual editing and Guard. Pre-label the correct findings. Require removal of the test secret, correct diagnosis of the URI, preservation of recipient and intended amount, and a successful rerun. Compare median completion time, completion rate, and prompts needed.
 
-Разработчик готовит обращение о сбое оплаты. В диагностическом логе остался ключ просмотра, а в ссылке дважды указан параметр суммы. Если удалить только ключ, ссылка по-прежнему не пройдёт проверку. Если исправить только ссылку, публикация лога может открыть посторонним историю операций.
-
-| Шаг | Что видит разработчик | Как проверить пользу |
-|---|---|---|
-| Вставить тестовый лог без регистрации | «Стоп. В логе найден признак ключа просмотра» | Пользователь понимает, почему нельзя публиковать текст. В сетевых запросах нет исходного лога |
-| Создать копию с маской | Значение скрыто. Предупреждение о повторе суммы осталось | Исходник сохранён, в копии нет тестового секрета. Реквизиты платежа не изменились |
-| Исправить генератор ссылки и повторить проверку | Видно, какие проверки прошли и какие не выполнялись | При повторном запуске ошибка суммы исчезла. Ссылка с неверной сетью по-прежнему отклоняется |
-| По желанию проверить сервер | Отдельное сообщение о состоянии сети | При тайм-ауте пользователь видит, что сервер не проверен, и сохраняет локальный результат |
-| Заказать разбор | Порядок исправлений, последствия и способ проверки | Разработчик может назвать дополнительный тест, который стоит добавить в проект |
-
-## Чем отличается такой сценарий
-
-Генератор платёжных ссылок помогает собрать запрос. Проверка по спецификации помогает найти ошибку в нём. Редактор позволяет скрыть отдельное значение. ZecShield Guard объединяет эти действия вокруг одного вопроса — что ещё нужно исправить перед публикацией примера сбоя? Вклад можно показать на одной и той же копии лога до и после каждого исправления.
-
-## Проверка пользы
-
-Предложить пяти разработчикам две равносложные синтетические задачи с разными значениями. В одной использовать ручную проверку по спецификации и редактор, в другой ZecShield Guard. Чередовать порядок. Заранее зафиксировать правильные находки. Успех — в копии нет тестового секрета, ошибка URI названа верно, адрес и сумма не подменены, повторный тест пройден. Сравнить медианное время, долю успешных задач и число подсказок.
-
-Отдельно дать краткий вывод F1 и отчёт F2. Попросить указать, какое дополнительное действие стало понятно и как проверить результат. Если отчёт лишь повторяет статус, польза платного слоя не доказана. Зафиксировать отказы и размер выборки. Данных пока нет.
-
-## Приёмка на синтетическом входе
-
-В G30 из tests/fixtures/golden.json диагностическая запись содержит тестовый маркер ключа и два значения amount. После создания копии с маской ошибка суммы остаётся видимой. Адрес в логе даёт дополнительное предупреждение о метаданных. Кнопка «Проверить ссылку отдельно» позволяет проверить исправленную ссылку в другом контексте. Успех этой проверки ничего не говорит о допустимости публикации исходного лога. Время решения и частоту ошибок пользователей ещё предстоит измерить.
-
-Для разработчиков кошельков, платёжных сервисов, Web3 и AI-агентов один дефект можно воспроизвести локально и зафиксировать проверкой CI. Сравнение профилей в SDK показывает только заявленные возможности. Практическую совместимость конкретных версий кошельков предстоит подтвердить.
+Show F1 and F2 independently and ask which additional action the paid report enabled and how to verify it. A response that repeats the local status does not demonstrate paid value. Record sample size, errors, and refusals. This comparative study has yet to be run. [Forward tests](forward-tests.md)

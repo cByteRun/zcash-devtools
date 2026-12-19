@@ -7,7 +7,7 @@ export default defineConfig({
     ...(process.env.CHROME_PATH ? { launchOptions: { executablePath: process.env.CHROME_PATH } } : {}),
   },
   webServer: {
-    command: 'npm run preview -- --host localhost --port 4173 --strictPort',
+    command: 'pnpm run preview --host localhost --port 4173 --strictPort',
     url: 'http://localhost:4173',
     timeout: 12000,
   },

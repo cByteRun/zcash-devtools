@@ -1,80 +1,81 @@
 # ZecShield Guard · Privacy CI for Zcash Payments
 
-Detect privacy leaks and payment compatibility issues before they reach production.
+Detect privacy leaks and payment compatibility issues before they reach production. Check a log before sharing it or validate a payment URI before releasing an integration. The browser, SDK, CLI, and CI share the same deterministic engine.
 
-Проверьте лог перед публикацией и платёжную ссылку перед выпуском. Интерфейс, CLI и CI используют одно локальное ядро. Вердикт доступен без кошелька, RPC и AI.
-
-[Сквозная карта и настройки](.specs/TRACEABILITY.md) · [Архитектура](.specs/ARCHITECTURE.md) · [Приватность](.specs/PRIVACY-AND-SECURITY.md) · [Требования Zcash Build Weekend](.specs/BRIEF.md)
+[Architecture](.specs/ARCHITECTURE.md) · [Traceability](.specs/TRACEABILITY.md) · [Privacy and security](.specs/PRIVACY-AND-SECURITY.md) · [Event brief](.specs/BRIEF.md)
 
 ## 1. Team
 
-Имена, роли участников и сведения о работах до старта требуют заполнения перед подачей. Исследование и постановку задачи предоставила команда. Codex использован для документации, реализации и тестов. Зависимости зафиксированы в package-lock.json. Лицензия Ubuntu находится в public/fonts/. Источники векторов указаны в tests/fixtures/.
+Participant names, roles, and pre-event contributions still need to be confirmed for submission. The team supplied the research and problem definition. Codex assisted with documentation, implementation, and testing. Dependencies are pinned in `pnpm-lock.yaml`. The font license is under `public/fonts/`, and test vector sources are under `tests/fixtures/`.
 
 ## 2. Project Description
 
-Разработчикам кошельков, платёжных сервисов, Web3-приложений и агентов нужно понять, почему платёж не проходит и что опасно приложить к публичному issue. Маскирование секрета не исправляет ошибку суммы. Повторная проверка копии показывает оставшиеся проблемы.
+**Category VI · Developer Tools & Infrastructure** · **Open for Business · Overpay**
 
-| Функция | Что доступно |
+Wallet, payment service, Web3, and agent developers need to know why a payment request fails and what they can safely attach to a public issue. A log can contain both a viewing key and an invalid payment amount. Redaction hides the key, and a second check identifies the amount error that remains.
+
+| Feature | What it provides |
 |---|---|
-| **F1 · Бесплатная проверка** | Локальные правила, маскирование, проверка адреса и ZIP-321, создание QR, SDK, CLI и CI. По запросу отдельно проверяется состояние узла |
-| **F2 · Отчёт за ZEC** | Предпросмотр передаваемых кодов, независимая сверка оплаты, разбор Overpay и стоимость инференса. Выставление счетов выключено до подключения сервисов |
+| **F1 · Free preflight** | Local secret detection, redaction, address and ZIP-321 checks, QR generation, SDK, CLI, and CI. Server verification is optional and has a separate result. |
+| **F2 · Paid incident report** | A preview of the codes sent, independent payment verification, prioritized Overpay guidance, regression checks, and the inference cost. Invoicing is disabled by default. |
 
 ## 3. Zcash Integration
 
-[ZIP-321](https://zips.z.cash/zip-0321) определяет формат платёжного запроса. Ссылка и QR не скрывают адрес, сумму или memo. [ZIP-320](https://zips.z.cash/zip-0320) описывает TEX и ограничение на источники средств. Наличие адреса не доказывает совместимость конкретной транзакции. Сервер не получает диагностический текст. Только по отдельному согласию можно отправить вручную введённый txid узлу через функцию Vercel. RPC не участвует в локальном вердикте.
+[ZIP-321](https://zips.z.cash/zip-0321) defines the payment request format. Anyone with the URI or QR code can read its address, amount, and memo. [ZIP-320](https://zips.z.cash/zip-0320) defines TEX and its funding restrictions. The recipient address alone cannot establish whether a transaction can use the required inputs.
 
-Для F2 модель получает инструкцию, коды и приоритеты. Платёжный шлюз обрабатывает собственный счёт. [Заказ Overpay](https://overpay.com/docs/reference/orders) оплачивается отдельно кредитами оператора. При недоступности провайдера F1 продолжает работать.
+Diagnostic input stays in the browser. A manually entered transaction ID can be sent to the selected node through Vercel only after separate consent. The model receives a fixed instruction and the approved finding codes and priorities. The payment gateway handles its own invoice. Overpay inference is paid separately using operator credits. [Overpay orders](https://overpay.com/docs/reference/orders)
 
 ## 4. Installation
 
-Требуются Node.js 24 и npm. Из корня проекта выполните
+Install Node.js 24 and pnpm 10.33.1, then run the following from the repository root.
 
 ```sh
-npm ci
-npm run build
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm run build
 ```
 
-Для локальной проверки достаточно открыть собранный DevGuard.html. Это автономный файл с запрещёнными сетевыми запросами. Историческое имя артефакта сохранено для совместимости. Веб-версия запускается через `npm run dev` на http://localhost:5173.
+Open the generated `DevGuard.html` for offline checks. The standalone file blocks network requests. For the web app, run `pnpm run dev` and open <http://localhost:5173>.
 
 ## 5. Running the Project
 
-### В браузере
+### Browser
 
-Выберите сеть, вставьте лог, адрес или ссылку и нажмите «Проверить». Не вводите настоящие ключи. При обнаружении секрета создайте копию и перепроверьте остаточные метаданные. Для отдельной ссылки со статусом PASS можно создать QR без обращения к внешнему сервису. Проверьте получателя и сумму в кошельке.
+Choose a network, paste a log, address, or URI, and select **Check**. Use synthetic keys and seed phrases in test inputs. If the checker finds a secret, create a redacted copy and review it for remaining metadata. A passing standalone URI can be turned into a QR code locally. Verify the recipient and amount in your wallet before paying.
 
-### В CI и TypeScript
+### CI and TypeScript
 
-Передайте один UTF-8 документ через stdin. Не помещайте чувствительные значения в аргументы команды. Работайте с локальными файлами, исключёнными из Git.
+Send one UTF-8 document through stdin. Keep sensitive files local and outside version control.
 
 ```sh
 node scripts/privacy-ci.mjs --strict < payment.uri
 node scripts/privacy-ci.mjs --testnet < application.log
 ```
 
-JSON содержит статус, сеть, коды, приоритеты и номера строк при наличии. Выход 0 означает PASS или допустимый WARN, 1 означает BLOCK или WARN с --strict, 2 означает UNKNOWN либо ошибку ввода. [GitHub Actions](.github/workflows/privacy-ci.yml) проверяет сборку, фиксированную выборку и доступные payments/*.uri и payments/*.log. Не загружайте реальные логи в CI. Для конфиденциальных данных запускайте проверку на своём устройстве.
+JSON includes the verdict, network, codes, priorities, and line numbers where available. Exit 0 means PASS or an allowed WARN. Exit 1 means BLOCK or WARN in strict mode. Exit 2 means UNKNOWN or an input error. The GitHub Actions workflow checks the build, the fixed corpus, and any `payments/*.uri` or `payments/*.log` files. Run checks for confidential inputs on your own device. [GitHub Actions workflow](.github/workflows/privacy-ci.yml)
 
-[TypeScript SDK](src/engine/sdk.ts) экспортирует inspectPayment(text, network) и compareWallets(uri, network, left, right). Сети main и test. Для двух профилей можно указать поддержку ZIP321, Transparent, Unified, Sapling, TEX и memo логическими значениями. Отсутствующее свойство даёт null. Это сравнение предоставленных деклараций, без обращения к кошелькам.
+The SDK exports `inspectPayment(text, network)` and `compareWallets(uri, network, left, right)`. Network values are `main` and `test`. Wallet profiles accept Boolean capabilities for ZIP321, Transparent, Unified, Sapling, TEX, and memo. A missing capability returns `null`. The comparison uses supplied declarations. [TypeScript SDK](src/engine/sdk.ts)
 
-### Оплата и выпуск
+### Payments and deployment
 
-1. Скопируйте .env.example в .env.local. Задайте APP_ORIGIN, отдельный случайный RECEIPT_SIGNING_KEY, ключ и модель Overpay, лимит стоимости и параметры [шлюза счетов](.specs/TRACEABILITY.md). Адрес кошелька сам по себе не подтверждает оплату. Секреты кошелька не требуются.
-2. Для проверки включите только ENABLE_TESTNET_REPORTS=true. Выполните `npm run check:env` и перезапустите Vite. Команда проверяет конфигурацию без запросов к поставщикам. Отдельно задайте эталоны для полной проверки RPC.
-3. Для Vercel используйте корень проекта, preset Vite, Node 24, команду npm run build и dist. Два обработчика в api/ требуют среды функций. Используйте отдельные окружения и ключи для Preview и Production.
-4. Перед реальными платежами проверьте [FT02](.specs/forward-tests.md), HTTPS, лимиты запросов и расходов, обработку спорных платежей и восстановление. Для отдельного Mainnet-окружения включите только ENABLE_MAINNET_REPORTS=true. Цена 0,0005 ZEC. Не меняйте сеть действующих счетов.
+1. Copy `.env.example` to `.env.local`. Set `APP_ORIGIN`, a dedicated random `RECEIPT_SIGNING_KEY`, the Overpay model and API key, a cost limit, and the invoice gateway settings. Wallet secrets are unnecessary. [Invoice gateway contract](.specs/TRACEABILITY.md#invoice-gateway)
+2. Enable only `ENABLE_TESTNET_REPORTS=true` for Testnet, run `pnpm run check:env`, and restart Vite. The check validates local configuration. Configure independent reference nodes for full network verification.
+3. For Vercel, select the repository root, Vite preset, Node 24, `pnpm run build`, and `dist`. Use automatic package-manager detection with `pnpm-lock.yaml`. Set `ENABLE_EXPERIMENTAL_COREPACK=1` to use the exact pnpm version pinned in `package.json`. Both `api/` handlers require the Functions runtime. Use separate Preview and Production credentials.
+4. Verify HTTPS, request and credit limits, disputed payments, and recovery before accepting real payments. A separate Mainnet environment can use `ENABLE_MAINNET_REPORTS=true` and a price of 0.0005 ZEC. Keep the network associated with an existing invoice fixed. [FT02](.specs/forward-tests.md#ft02)
 
 ## 6. Testing
-[Сценарии браузерной приёмки и оценка по шкале жюри](.specs/USE-CASES.md).
 
 ```sh
-npm test
-npm run build
-npm run test:bundle
-npx playwright install chromium
-npm run test:browser
+pnpm test
+pnpm run build
+pnpm run test:bundle
+pnpm exec playwright install chromium
+pnpm run test:browser
 ```
 
-60 тестов Vitest прошли. [30 фиксированных случаев](tests/fixtures/golden.json) проверены через SDK, CLI и встроенный Worker сборки. [Замеры](evidence/worker.json) относятся к Worker в Node. Отрисовка, реальные RPC, платёж и инференс требуют отдельной проверки. [Матрица приёмки](.specs/capacity-tests.md) и [форвард-план](.specs/forward-tests.md) разделены.
+Set `CHROME_PATH` to use an existing Chrome executable. The 30 fixed cases cover SDK, CLI, and the bundled Worker. The Worker timing report measures Node execution. Browser acceptance, live RPC, payment, and inference have their own evidence. [Fixed corpus](tests/fixtures/golden.json) · [Worker timing](evidence/worker.json) · [Use cases](.specs/USE-CASES.md) · [Capacity tests](.specs/capacity-tests.md) · [Forward tests](.specs/forward-tests.md)
 
 ## 7. Project Limitations
 
-Один получатель, вход до 256 КиБ. Проверяются поддерживаемые структуры адресов и контрольные суммы. Проверка не гарантирует анонимность, владение адресом, допустимость траты или отсутствие неизвестных секретов. Нет восстановления закрытых данных shielded-платежа. Приложение не подписывает транзакции. Коды ошибок могут раскрыть тип проблемы. Для восстановления нужен браузер с cookie заказа до 12 часов и доступный поставщик. Поставщик счетов ещё не выбран. Живого деплоя, проверенного приёма средств и доказанной окупаемости пока нет.
+Preflight supports one recipient and up to 256 KiB of input. It checks supported address structures and checksums. Its conclusions are limited to supported rules and do not establish ownership, anonymity, spend eligibility, or absence of unknown secrets. The app neither signs transactions nor recovers private shielded payment data. Finding codes can disclose the type of issue.
+
+Recovery requires an active order cookie, up to 12 hours, and a reachable provider. A local Testnet gateway and an Overpay order were exercised through the server API. Public judge access, an independent live browser payment run, and operating profitability remain unverified. [Testnet evidence](evidence/2026-12-19-testnet-zecd.md)

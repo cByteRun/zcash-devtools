@@ -21,30 +21,30 @@ type Props = {
   choose: (v: Network) => void
 }
 export function PreflightInput(p: Props) {
-  const protectedText = p.busy || !!p.result?.masked || p.result?.kind === 'Ошибка'
-  const label = p.original ? 'Копия с маской' : (p.result?.kind ?? 'Ввод')
+  const protectedText = p.busy || !!p.result?.masked || p.result?.kind === 'Error'
+  const label = p.original ? 'Redacted copy' : (p.result?.kind ?? 'Input')
   return (
     <section className={c.card}>
       <div className={c.heading}>
-        <h2>Данные для проверки</h2>
+        <h2>Data to check</h2>
         {(p.text || p.original) && (
           <button className={c.link} onClick={p.clear}>
-            Очистить
+            Clear
           </button>
         )}
       </div>
-      <p className={c.inputHelp}>Лог приложения, адрес или ZIP-321 · до 256 КиБ</p>
+      <p className={c.inputHelp}>Application log, address, or ZIP-321 URI · up to 256 KiB</p>
       <div className={c.editor}>
         <div className={c.toolbar}>
           <Code2 size={19} />
           <span>{label}</span>
           {p.original && (
             <button className={c.link} onClick={p.restore}>
-              К оригиналу
+              Restore original
             </button>
           )}
           <select
-            aria-label="Сеть адреса"
+            aria-label="Address network"
             value={p.net}
             onChange={(e) => p.choose(e.target.value as Network)}
           >
@@ -53,7 +53,7 @@ export function PreflightInput(p: Props) {
           </select>
         </div>
         {protectedText ? (
-          <div className={c.preview} aria-label="Защищённый просмотр">
+          <div className={c.preview} aria-label="Protected preview">
             {(p.result?.copy ?? '')
               .split('\n')
               .slice(0, 100)
@@ -65,12 +65,12 @@ export function PreflightInput(p: Props) {
                   </code>
                 </div>
               ))}
-            {(p.result?.copy ?? '').split('\n').length > 100 && <p>Показаны первые 100 строк</p>}
+            {(p.result?.copy ?? '').split('\n').length > 100 && <p>Showing the first 100 lines</p>}
           </div>
         ) : (
           <textarea
             id="source"
-            aria-label="Лог, адрес или платёжная ссылка"
+            aria-label="Log, address, or payment URI"
             spellCheck={false}
             autoCorrect="off"
             autoComplete="off"
@@ -80,16 +80,16 @@ export function PreflightInput(p: Props) {
             onKeyDown={(e) => {
               if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') p.run()
             }}
-            placeholder={'Вставьте лог, адрес Zcash или ссылку zcash:…'}
+            placeholder={'Paste a log, Zcash address, or zcash: URI…'}
           />
         )}
         <div className={c.hint}>
-          {protectedText ? 'Просмотр с маской' : 'Не вставляйте настоящие ключи или seed-фразу.'}
+          {protectedText ? 'Redacted preview' : 'Keep real keys and seed phrases out of this field.'}
         </div>
       </div>
       <div className={c.local}>
         <LockKeyhole size={19} />
-        Текст остаётся в этой вкладке
+        Your input stays in this tab
       </div>
       {p.error && (
         <p role="alert" className={c.error}>
@@ -98,16 +98,16 @@ export function PreflightInput(p: Props) {
       )}
       <button className={p.result ? c.secondary : c.primary} disabled={p.busy} onClick={p.run}>
         {p.busy
-          ? 'Проверяем…'
+          ? 'Checking…'
           : p.original
-            ? 'Проверить копию'
+            ? 'Check copy'
             : p.result
-              ? 'Проверить ещё раз'
-              : 'Проверить'}
+              ? 'Check again'
+              : 'Check'}
         {p.result ? <RefreshCw /> : <ScanLine />}
       </button>
       <button className={c.bottom} disabled={p.offline} onClick={p.network}>
-        <Server /> Проверить сеть <small>{p.offline ? 'Нужна веб-версия' : 'По желанию'}</small>
+        <Server /> Check network <small>{p.offline ? 'Web version required' : 'Optional'}</small>
         <ChevronRight />
       </button>
     </section>

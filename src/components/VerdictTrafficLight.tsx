@@ -19,10 +19,10 @@ import type { NetResult, Network } from '../../shared/contracts'
 import { verdict } from '../engine/decide'
 import c from '../App.module.css'
 const labels: Record<Status, string> = {
-  BLOCK: 'Стоп',
-  UNKNOWN: 'Недостаточно данных',
-  WARN: 'Проверьте',
-  PASS: 'Проверки пройдены',
+  BLOCK: 'Stop',
+  UNKNOWN: 'Insufficient data',
+  WARN: 'Review',
+  PASS: 'Checks passed',
 }
 const icons = { BLOCK: OctagonAlert, UNKNOWN: CircleHelp, WARN: TriangleAlert, PASS: CircleCheck }
 export function Banner({
@@ -48,17 +48,17 @@ export function Banner({
 export function Empty() {
   return (
     <>
-      <h2>Результат</h2>
+      <h2>Result</h2>
       <div className={c.empty}>
         <div className={c.radar}>
           <ShieldCheck size={60} strokeWidth={1.6} />
         </div>
-        <h3>Что проверит ZecShield Guard?</h3>
+        <h3>What does ZecShield Guard check?</h3>
         <ul>
           {[
-            'Риск раскрытия ключей и адресов',
-            'Ошибки суммы и формата платежа',
-            'Совместимость адреса с сетью',
+            'Potential exposure of keys and addresses',
+            'Payment amount and format errors',
+            'Address and network compatibility',
           ].map((x) => (
             <li key={x}>
               <CircleCheck size={20} />
@@ -69,7 +69,7 @@ export function Empty() {
       </div>
       <div className={c.free}>
         <ShieldCheck />
-        Бесплатно и без регистрации
+        Free with no sign-up
       </div>
     </>
   )
@@ -96,32 +96,32 @@ export function VerdictTrafficLight(p: Props) {
   const urls = p.hasCopy && !secret ? p.audit.copy.match(/zcash:[^\s"'<>}\]]+/gi) : null
   const [image, setImage] = useState('')
   const title = secret
-    ? 'Стоп. Не публикуйте лог'
+    ? 'Stop. Keep this log private'
     : !first || status === 'UNKNOWN'
       ? labels[status]
       : labels[status] + '. ' + (first.detail || rules[first.code][1])
   const description = secret
-    ? 'В логе есть признак секрета. Уберите его из копии до публикации.'
+    ? 'The log may contain a secret. Remove it from the copy before sharing.'
     : first
       ? rules[first.code][2]
-      : 'По поддерживаемым правилам проблем не найдено. Перед публикацией ещё раз просмотрите текст.'
+      : 'The supported checks found no issues. Review the text before sharing.'
   async function action() {
     if (secret) return p.mask()
 
     if (first) return p.edit(first.line)
     try {
       await navigator.clipboard.writeText(p.audit.copy)
-      setCopied('Текст скопирован')
+      setCopied('Text copied')
     } catch {
-      setCopied('Выделите текст в поле и скопируйте вручную')
+      setCopied('Select the text and copy it manually')
     }
   }
   return (
     <>
       <div className={c.heading}>
-        <h2>Результат</h2>
+        <h2>Result</h2>
         <small>
-          {p.audit.kind} · {p.audit.elapsed} мс
+          {p.audit.kind} · {p.audit.elapsed} ms
         </small>
       </div>
       <Banner status={status} title={title}>
@@ -131,7 +131,7 @@ export function VerdictTrafficLight(p: Props) {
         {p.hasCopy && !secret && (
           <div className={c.checked}>
             <CircleCheck />
-            Ключ скрыт в копии
+            Key redacted in the copy
           </div>
         )}
         {p.issues.map((f) => {
@@ -147,7 +147,7 @@ export function VerdictTrafficLight(p: Props) {
                 <div>
                   {f.detail || name}
                   <small>
-                    {f.line ? 'Строка ' + f.line + ' · ' : ''}
+                    {f.line ? 'Line ' + f.line + ' · ' : ''}
                     {f.code}
                   </small>
                 </div>
@@ -161,44 +161,43 @@ export function VerdictTrafficLight(p: Props) {
           <>
             <div className={c.checked}>
               <CircleCheck />
-              Известные признаки ключей не обнаружены
+              No recognized key patterns found
             </div>
             <div className={c.checked}>
               <CircleCheck />
-              Локальная проверка завершена
+              Local check complete
             </div>
           </>
         )}
       </div>
       <button className={c.primary} onClick={action}>
         {secret
-          ? 'Создать копию с маской'
+          ? 'Create redacted copy'
           : first
-            ? 'Перейти к данным'
-            : copied || 'Скопировать проверенный текст'}
+            ? 'Go to input'
+            : copied || 'Copy checked text'}
         {secret || !first ? <Copy /> : <ArrowRight />}
       </button>
       <div className={c.note}>
-        {secret ? 'Оригинал останется без изменений' : 'Локальный результат · без RPC и AI'}
+        {secret ? 'A separate copy preserves the original' : 'Local result · browser checks only'}
       </div>
-      {urls?.length === 1 && p.audit.kind === 'Лог' && (
+      {urls?.length === 1 && p.audit.kind === 'Log' && (
         <button className={c.link} onClick={() => p.isolate(urls[0])}>
-          Проверить ссылку отдельно
+          Check payment URI separately
         </button>
       )}
       {p.audit.kind === 'ZIP-321' && !first && (
         <div className={c.stack}>
           <p>
-            ZIP-321 задаёт формат запроса. QR раскроет всю ссылку, включая сумму и memo, каждому, кто его
-            видит. Проверьте получателя перед оплатой.
+            Anyone who can see the QR code can read the entire ZIP-321 URI, including the amount and memo. Verify the recipient before paying.
           </p>
           {image === 'error' ? (
-            <p role="alert">Ссылка не помещается в QR или не прошла повторную проверку.</p>
+            <p role="alert">The URI is too long for a QR code or failed validation.</p>
           ) : image ? (
             <>
-              <img className={c.qr} src={image} alt="QR проверенной платёжной ссылки" />
+              <img className={c.qr} src={image} alt="QR code for the validated payment URI" />
               <a download="zcash-payment.png" href={image}>
-                Сохранить QR
+                Save QR code
               </a>
             </>
           ) : (
@@ -212,26 +211,26 @@ export function VerdictTrafficLight(p: Props) {
                 }
               }}
             >
-              Создать QR локально
+              Create QR code locally
             </button>
           )}
         </div>
       )}
       {p.remote && (
         <button className={c.link} onClick={p.openNetwork}>
-          Сеть отдельно · {p.remote.code ? rules[p.remote.code][1] : 'Сверка пройдена'}
+          Network result · {p.remote.code ? rules[p.remote.code][1] : 'Verification passed'}
         </button>
       )}
       {first && !p.offline ? (
         <button className={c.bottom} onClick={p.openReport}>
           <FileText />
-          Разбор от Overpay AI<small>По желанию</small>
+          Overpay AI analysis<small>Optional</small>
           <ChevronRight />
         </button>
       ) : (
         <button className={c.bottom} onClick={p.openRules}>
           <LockKeyhole />
-          Что проверено?
+          What was checked?
           <ChevronRight />
         </button>
       )}
