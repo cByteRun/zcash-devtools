@@ -221,7 +221,7 @@ export function VerdictTrafficLight(p: Props) {
         {p.hasCopy && p.audit.kind === 'Log' && !secret && (
           <div className={c.checked}>
             <CircleCheck />
-            Key redacted in the copy
+            Secret redacted in the copy
           </div>
         )}
         {p.issues.map((f) => {
@@ -271,7 +271,7 @@ export function VerdictTrafficLight(p: Props) {
           <>
             <div className={c.checked}>
               <CircleCheck />
-              No recognized key patterns found
+              No recognized secret patterns found
             </div>
             <div className={c.checked}>
               <CircleCheck />

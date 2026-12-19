@@ -11,7 +11,7 @@ type Props = {
   net: Network
   busy: boolean
   result: Audit | null
-  examples: { label: string; text: string; reference: string }[]
+  examples: { label: string; text: string; reference: string; note: string; source: string; sourceLabel: string }[]
   runExample: (example: Props['examples'][number]) => void
 
   error: string
@@ -47,6 +47,17 @@ export function PreflightInput(p: Props) {
               </button>
             ))}
           </div>
+          <details>
+            <summary>What the examples show and where they came from</summary>
+            <ul>
+              {p.examples.map(({ label, note, source, sourceLabel }) => (
+                <li key={label}>
+                  <strong>{label}</strong> · {note}{' '}
+                  <a href={source} target="_blank" rel="noreferrer">{sourceLabel}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
         </div>
       )}
       <div className={c.editor}>

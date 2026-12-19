@@ -35,3 +35,14 @@ line. Transaction IDs, IPs, heights, timestamps and amounts remain in the local
 copy for review. The rule uses visible named fields and does not infer links
 between records. The local check adds no recipient or retention. The existing
 paid-report consent preview continues to use the shared LOG_METADATA code.
+
+### Public-format support fixtures
+
+The app bundles synthetic replacements for a reported ZGo session memo and
+walletd identifiers. The BTCPay database fixture uses a public Testnet address.
+Original source values are absent from the fixtures. The ZGo rule masks a
+supported session marker conservatively because the maintainer describes a
+persistent login after activation. It does not check a session's activation.
+Address and transaction findings expose only their category and line in the
+tab. The developer reviews the editable copy before sharing.
+[Provenance and boundaries](USEFULNESS-AND-CREATIVITY.md#public-checkout-and-support-artifacts--december-19-2026-utc)

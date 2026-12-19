@@ -667,3 +667,33 @@ it('C03 · contextual metadata keeps the first line per category without echoing
   ])
   expect(audit(records[4], 'test').issues).toEqual([])
 })
+
+it('C01 · masks the supported ZGo session forms and preserves the bad recipient', () => {
+  const fixture = readFileSync(new URL('./fixtures/zgo-login-support.txt', import.meta.url), 'utf8')
+  const result = audit(fixture, 'test')
+  expect(result.masked).toBe(1)
+  expect(result.copy).toBe('INFO zgo login QR zcash:undefined?amount=0.00000001&memo=[REDACTED_ZEC_KEY]\n')
+  expect(result.issues[0]).toEqual({ code: 'SECRET_PATTERN', line: 1 })
+  expect(audit(result.copy, 'test').issues).toContainEqual(expect.objectContaining({ code: 'INVALID_URI' }))
+  const id = '00000000-0000-4000-8000-000000000001'
+  for (const prefix of ['ZGO::', 'ZGO:%3A']) {
+    const text = prefix + id + '%20Reply-To%3Aexample'
+    const copy = prefix + '[REDACTED_ZEC_KEY]%20Reply-To%3Aexample'
+    expect(scanSecrets(text).copy).toBe(copy)
+    expect(scanSecrets(copy).masked).toBe(0)
+  }
+  expect(scanSecrets('INFO request_id=' + id + ' ZGO::' + id + '-extra').masked).toBe(0)
+})
+
+it('C03 · reports the first database address and walletd scan ID as distinct categories', () => {
+  const database = readFileSync(new URL('./fixtures/invoice-database-support.txt', import.meta.url), 'utf8')
+  const scan = readFileSync(new URL('./fixtures/walletd-scan-support.txt', import.meta.url), 'utf8')
+  const findings = audit(database + scan + scan, 'test').issues
+  expect(findings).toEqual([
+    { code: 'LOG_METADATA', line: 3, detail: 'Review the invoice database address before sharing' },
+    { code: 'LOG_METADATA', line: 4, detail: 'Review the transaction ID before sharing' },
+  ])
+  expect(audit(scan.replace(/[a-f0-9]{64}/, '<TRANSACTION_ID>'), 'test').issues).toEqual([])
+  expect(audit(database.replace('PaymentMethodId', 'OtherColumn'), 'test').issues)
+    .not.toContainEqual(expect.objectContaining({ detail: findings[0].detail }))
+})

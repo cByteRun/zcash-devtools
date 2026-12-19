@@ -140,3 +140,29 @@ Node 24.21.0, pnpm 10.33.1 and Chrome 155.0.8059.39. `pnpm test` 109/109,
 at 256 KiB was 121.4 ms desktop and 125.2 ms mobile. Both offline C01 runs
 selected the metadata line and passed the corrected link through strict CLI.
 The fixture scorer observations are in the usefulness study.
+
+### Public support formats · C01 and C03
+
+- C01 expects BLOCK and a redacted memo for a synthetic ZGo login link, then the
+  original invalid-recipient finding on recheck. Plain and percent-encoded session
+  text must mask the UUID alone. An ordinary UUID must remain untouched.
+- C03 expects WARN with distinct review categories for a BTCPay invoice constraint
+  detail and a full walletd scan transaction ID. Truncated IDs, unrelated constraints
+  and nearby generic diagnostic text must not trigger those categories. Public SDK
+  output carries codes and line numbers only.
+
+Observed December 19, 2026 UTC on a working-tree build based on
+`5e0f9689e6a9ca25c9aa1ff0baeec593829ea54e`. This build has no submission SHA.
+The browser JavaScript SHA-256 is
+`c50f2a7d5cef6774c3cf027541eae84b5b11392aea762e6481c9a7a380f65cf1`.
+
+- Node 24.21.0 and pnpm 10.33.1. `pnpm test` passed 113 tests after rerunning
+  with child-process permissions. `pnpm run build` succeeded.
+- `pnpm run test:bundle` matched 30 of 30 corpus cases. The corpus SHA-256 is
+  `58d76c3f153d001375f7e9fcf1471e3bacda75ed51035b5bfa4c3a03c663f2f7`.
+- `CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser` passed 22 cases
+  on Chrome 155.0.8059.39. Both viewports passed the new source-linked examples.
+  At 256 KiB and 100 observations per viewport, click-to-result p95 was
+  126.2 ms desktop and 130.3 ms mobile.
+- The new cases use local synthetic inputs. The independent FT01a extension,
+  live checkout replay and measurement with participants remain open.

@@ -782,3 +782,13 @@
   border-radius: 8px;
   font-size: 0.83rem;
 }
+.examplePicker details {
+  margin-top: 8px;
+  font-size: 0.83rem;
+}
+.examplePicker summary {
+  cursor: pointer;
+}
+.examplePicker li + li {
+  margin-top: 6px;
+}

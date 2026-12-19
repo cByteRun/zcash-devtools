@@ -3,8 +3,8 @@ export type Status = 'PASS' | 'WARN' | 'BLOCK' | 'UNKNOWN'
 export const rules = {
   SECRET_PATTERN: [
     'BLOCK',
-    'Possible key exposure',
-    'Redact the secret in a copy and keep the original private. Contact the wallet owner if the key was already exposed.',
+    'Possible secret exposure',
+    'Redact the secret in a copy and keep the original private. If it was already exposed, contact the owner of the affected wallet or application.',
   ],
   ADDRESS_COEXPOSURE: [
     'WARN',

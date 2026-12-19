@@ -65,3 +65,13 @@ the payment link, correct the amount against the intended order, and run the
 strict CLI. Returning to the log restores the redacted working copy for review.
 
 The BTCPay-inspired fixture replay used Node 24.21.0 and Chrome Headless Shell 156.0.8078.4 on December 19, 2026 UTC. Working tree base `f8bebf90c58933a2a368daf61d78ee3ddfb387f8`; standalone build SHA-256 `e8fc38c5ba6af85cde0e83684cb09031aa2e96a763a5256a22e92faef00ee070`. The checkout excerpt yielded BLOCK before and after redaction, and the walletd excerpt yielded WARN for the request ID. `pnpm test` passed 111 tests, `pnpm run test:browser` passed 20 tests, the build succeeded, the bundle matched 30 cases, and `pnpm run test:checkout` returned PASS. The p95 at 256 KiB was 97.6 ms desktop and 104.1 ms mobile. The excerpts and the browser transaction response were synthetic.
+
+### UC01 · Public-format publication review
+
+From the empty editor, open the source notes and choose **ZGo login QR**.
+Create a redacted copy and confirm that the missing-recipient block remains.
+Clear the editor and choose **Invoice database error**. The review action
+selects the database detail, where the address can be removed without deleting
+the HTTP failure or constraint name. **Walletd transaction scan** identifies
+the ID for manual removal before public posting. All three artifacts are
+synthetic. [Source and fixture comparison](USEFULNESS-AND-CREATIVITY.md#public-checkout-and-support-artifacts--december-19-2026-utc)

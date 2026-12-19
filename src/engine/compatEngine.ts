@@ -32,6 +32,7 @@ function parseURI(input: string): Map<string, string> | Finding[] {
   if (!/^zcash:/i.test(input) || /[\s#]/.test(input)) return bad('Check the URI scheme and separators')
   const p = input.indexOf('?'),
     address = input.slice(6, p < 0 ? undefined : p)
+  if (/^undefined$/i.test(address)) return bad('Recipient address missing')
   if (address && !/^[a-zA-Z0-9]+$/.test(address)) return bad('Invalid address')
   const pairs = p < 0 ? [] : input.slice(p + 1).split('&')
   const fields = new Map<string, string>()
@@ -48,6 +49,7 @@ function parseURI(input: string): Map<string, string> | Finding[] {
     )
       return bad('Missing value')
     if (key === 'address' && !/^[a-zA-Z0-9]+$/.test(value)) return bad('Invalid address')
+    if (key === 'address' && /^undefined$/i.test(value)) return bad('Recipient address missing')
     if (
       !['address', 'amount', 'memo', 'req-asset'].includes(key) &&
       /[^a-zA-Z0-9_.~!$'()*+,;:@%-]/.test(value)

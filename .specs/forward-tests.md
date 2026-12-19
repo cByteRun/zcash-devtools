@@ -70,3 +70,10 @@ Score five exposure categories, the retained diagnostic and reproducer, the
 isolated link's absolute amount error, and the participant's producer gate.
 Record active time per stage and exclude sync or settlement waiting. The
 automated replay supplies controls for the scorer, with participant timing pending.
+
+FT01a public-format extension plan. Freeze independent synthetic variants of the ZGo
+session memo, BTCPay invoice constraint detail, and walletd scan line before replay.
+Label UUID source spans, metadata categories and expected payment validity separately.
+Include ordinary UUIDs, shortened IDs, unrelated constraints, and invalid recipients
+after masking. Count missed labels, false findings, over-masking and preserved payment
+defects. Keep original posts out of the corpus and use no live lookups.

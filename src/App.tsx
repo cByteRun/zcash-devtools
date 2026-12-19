@@ -12,13 +12,46 @@ import { IncidentReportCard } from './components/IncidentReportCard'
 import checkoutExample from '../tests/fixtures/checkout-support.txt?raw'
 import walletdExample from '../tests/fixtures/walletd-sync-support.txt?raw'
 import orderExample from '../tests/fixtures/checkout-order.txt?raw'
+import zgoExample from '../tests/fixtures/zgo-login-support.txt?raw'
+import databaseExample from '../tests/fixtures/invoice-database-support.txt?raw'
+import scanExample from '../tests/fixtures/walletd-scan-support.txt?raw'
 import c from './App.module.css'
 
 const exampleOrder = orderExample.trim()
 const examples = [
-  { label: 'Checkout bug', text: checkoutExample.trimEnd(), reference: exampleOrder },
-  { label: 'Wrong order amount', text: exampleOrder.replace('amount=0.0005', 'amount=0.01'), reference: exampleOrder },
-  { label: 'Walletd timeout', text: walletdExample.trimEnd(), reference: '' },
+  {
+    label: 'Checkout bug', text: checkoutExample.trimEnd(), reference: exampleOrder,
+    note: 'Invented checkout log. Mask a viewing key and recheck the duplicate amount.',
+    source: 'https://zips.z.cash/zip-0321', sourceLabel: 'ZIP-321 specification',
+  },
+  {
+    label: 'Wrong order amount', text: exampleOrder.replace('amount=0.0005', 'amount=0.01'), reference: exampleOrder,
+    note: 'Invented order mismatch. Catch a wrong amount in a well-formed link.',
+    source: 'https://zips.z.cash/zip-0321', sourceLabel: 'ZIP-321 specification',
+  },
+  {
+    label: 'Walletd timeout', text: walletdExample.trimEnd(), reference: '',
+    note: 'Based on a public log with a shortened request ID. Review the ID before sharing the timeout.',
+    source: 'https://forum.zcashcommunity.com/t/upgrade-btcpayserver-zcash-plugin-for-2-1/50800/13',
+    sourceLabel: 'Zcash plugin support log',
+  },
+  {
+    label: 'ZGo login QR', text: zgoExample.trimEnd(), reference: '',
+    note: 'Based on a public QR report that showed a session memo and a missing recipient. Mask the memo and recheck the link.',
+    source: 'https://forum.zcashcommunity.com/t/zgo-migration-to-zebra-grant-application/53225/25',
+    sourceLabel: 'ZGo integration report',
+  },
+  {
+    label: 'Invoice database error', text: databaseExample.trimEnd(), reference: '',
+    note: 'Synthetic ZEC variant of a public BTC database log. Review the raw address while keeping the error for support.',
+    source: 'https://github.com/btcpayserver/btcpayserver/issues/6628', sourceLabel: 'BTCPay invoice issue',
+  },
+  {
+    label: 'Walletd transaction scan', text: scanExample.trimEnd(), reference: '',
+    note: 'Based on a public log with the ID removed. Review a full transaction ID before posting a scan excerpt.',
+    source: 'https://forum.zcashcommunity.com/t/payment-gateway-btc-pay/40207?page=2',
+    sourceLabel: 'BTCPay Zcash walletd discussion',
+  },
 ]
 
 function Layers() {

@@ -1,0 +1,3 @@
+ERROR POST /api/v1/invoices HTTP 500
+ERROR duplicate key value violates unique constraint "PK_AddressInvoices"
+DETAIL: Key ("Address", "PaymentMethodId")=(tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU, ZEC-CHAIN) already exists.

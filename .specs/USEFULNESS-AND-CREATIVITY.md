@@ -351,3 +351,39 @@ BTCPay administrators can inspect application logs under **Server Settings → L
 | ZIP-321 rejects duplicate amounts. The W5 experiment records what two pinned wallet versions showed during import. | This supplies a checkout handoff case with a known failure and a control. | The [checkout support excerpt](../tests/fixtures/checkout-support.txt) combines invented merchant JSON events, a public Testnet address and a fake config value. The events are illustrative application logging. [ZIP-321](https://zips.z.cash/zip-0321) · [W5/W1 evidence](../evidence/2026-12-19-category-vi-checkpoint.md) |
 
 ZEC Invoice Preflight already documents merchant-side ZIP-321 validation, fixtures and CLI checking for BTCPay. The overlapping capabilities are part of that proposal and its prototype. The behavior exercised here is investigation of an existing support artifact, local masking while retaining the payment reproducer, and a separate comparison with the intended order. [ZEC Invoice Preflight proposal](https://github.com/ZcashCommunityGrants/zcashcommunitygrants/issues/410)
+
+### Public checkout and support artifacts · December 19, 2026 UTC
+
+The intended user is a merchant integration engineer or wallet support maintainer
+preparing an issue or a checkout regression. The sources below are a targeted
+sample selected for visible fields and a concrete developer decision. The sample
+supports finding useful cases for Category VI off-chain disclosure and wallet
+compatibility. It cannot estimate prevalence, user impact or confirmed compromise.
+The bundled examples use invented inputs with the same relevant structure.
+[Category VI](https://buildz.cash/category/developer-tools-infrastructure)
+
+| Artifact and provenance | What was public and what the example changes | Developer decision and local signal |
+|---|---|---|
+| **ZGo login QR** · Zcash Community Forum, January 29, 2026 | A tester posted a URI with the literal recipient `undefined` and an encoded session UUID, and separately posted the Copy Memo form. The maintainer describes the UUID's role once login completes and reproduced the first-load problem. The fixture invents the UUID and enclosing log line. Usability of the published UUID was not tested. | Separate the login data disclosure from the broken wallet handoff. Mask the memo and retain the missing-recipient block. Fix when the application renders the QR. [Synthetic fixture](../tests/fixtures/zgo-login-support.txt) · [Posted artifact](https://forum.zcashcommunity.com/t/zgo-migration-to-zebra-grant-application/53225/25) · [Maintainer explanation](https://forum.zcashcommunity.com/t/zgo-migration-to-zebra-grant-application/53225/26) · [Reproduction](https://forum.zcashcommunity.com/t/zgo-migration-to-zebra-grant-application/53225/28) |
+| **Invoice database error** · BTCPay GitHub issue | The public SQL detail shows an address-derived key and `BTC-CHAIN` alongside a failing invoice request. A separate BTCPay Docker issue reports the duplicate-address failure for ZEC and XMR around backups. The fixture substitutes a public Testnet address and `ZEC-CHAIN`. The ZEC report supplies the integration context, while the BTC report supplies the exposed format. | Preserve the constraint and HTTP failure for the maintainer while removing the address value from the database detail. Investigate address allocation without treating the scanner's warning as a root-cause diagnosis. [Synthetic fixture](../tests/fixtures/invoice-database-support.txt) · [Published BTC log](https://github.com/btcpayserver/btcpayserver/issues/6628) · [ZEC checkout failure report](https://github.com/btcpayserver/btcpayserver-docker/issues/1021) |
+| **Walletd transaction scan** · Zcash Community Forum and Reddit | The maintainer's scan excerpt replaces the ID with a placeholder. A separate Reddit support post publishes a full ZEC transaction ID in transfer context. The fixture fills the maintainer's log shape with an invented 64-hex string. No transaction was looked up. | Remove the full ID from the public copy before asking about scanning. A scan message does not establish settlement. Use the separate consented inclusion check when a transaction already exists. [Synthetic fixture](../tests/fixtures/walletd-scan-support.txt) · [Redacted maintainer log](https://forum.zcashcommunity.com/t/payment-gateway-btc-pay/40207?page=2) · [Public transfer support post](https://www.reddit.com/r/zec/comments/1gxh47l/) |
+| **Walletd timeout** · Zcash Community Forum | The maintainer posted a sync failure with an upstream 504 and a shortened gateway request identifier. The fixture keeps the shape and supplies a fake identifier. | Preserve the HTTP status and RPC context in the reproducer, and keep the full correlation ID for private gateway support. Use a separate observation for current network status. [Synthetic fixture](../tests/fixtures/walletd-sync-support.txt) · [Published log](https://forum.zcashcommunity.com/t/upgrade-btcpayserver-zcash-plugin-for-2-1/50800/13) |
+| **Checkout bug and Wrong order amount** · specification and local control | The checkout JSON, config value and order mismatch are invented. The duplicate reproduces a rule in ZIP-321, and the reference is stored independently of the generated output. | Preserve a safe reproducer for an ambiguous request, or catch a well-formed request with the wrong amount before release. [Checkout fixture](../tests/fixtures/checkout-support.txt) · [Expected order](../tests/fixtures/checkout-order.txt) · [ZIP-321](https://zips.z.cash/zip-0321) |
+
+Two sources reinforce scope boundaries. The ZecWallet Lite audit documents client
+IP and requested block ranges being logged. The r/coinspotau report describes a
+support workflow asking for transaction ID and amount and the user's perception
+of a difference between chain and deposit state. These support local field review
+and separate settlement diagnostics. They provide no basis here for transaction
+matching, timing inference or claims about a provider's current implementation.
+[ZecWallet Lite audit §2.7](https://defuse.ca/zecsec/audits/zecwallet-lite-cli-audit-report-v2.pdf#page=9) · [Reddit deposit report](https://www.reddit.com/r/coinspotau/comments/1d0oupe/)
+
+For an independent comparison, ask participants to prepare a public issue draft
+using a text editor and ZIP-321 checker, then repeat with a matched variant in
+Guard. Use one task per disclosure pathway. Score whether they remove the
+session memo, preserve the invoice constraint while removing the address, route
+the transaction ID to a private channel, and preserve the checkout defect.
+Record time, missed sensitive fields, diagnostic context removed, erroneous
+release decisions and the first action selected. Keep strict CLI replay as a
+separate distribution check. This extends the [FT01 plan](forward-tests.md).
+No participant results have been collected for these cases.

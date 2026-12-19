@@ -1,0 +1,1 @@
+INFO zgo login QR zcash:undefined?amount=0.00000001&memo=WkdPOjowMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDE

@@ -10,6 +10,7 @@ export function entropy(s: string) {
 }
 export const secretPrefix =
   /\b(?:secret-extended-key-(?:main|test)|zxviews(?:test)?|u(?:fvk|ivk)(?:test)?|secret-spending-key-(?:main|test))[a-z0-9_-]{4,}/gi
+const zgoSession = /\bZGO(?::|%3a){2}([\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12})(?=$|%20|[\s"',}&<>])/gi
 export function scanSecrets(text: string) {
   return inspectSecrets(text, true, true)
 }
@@ -17,6 +18,10 @@ export function scanSecrets(text: string) {
 function inspectSecrets(text: string, inspectMemo: boolean, inspectEscapes: boolean) {
   const ranges: Range[] = []
   for (const m of text.matchAll(secretPrefix)) ranges.push([m.index, m.index + m[0].length])
+  for (const m of text.matchAll(zgoSession)) {
+    const end = m.index + m[0].length
+    ranges.push([end - m[1].length, end])
+  }
   const scalar = String.raw`(?:(?<quoted>"(?:[^"\\\r\n]|\\[^\r\n])*"|'(?:[^'\\\r\n]|\\[^\r\n])*')|(?<bare>[^\n,}]+))`
   const named = new RegExp(String.raw`(?:^|[^\w-])(?:[\w-]{0,128}[_-])?(?:viewing[_-]?key|spending[_-]?key|private[_-]?key|secret[_-]?key|seed(?:[_-]?phrase)?|mnemonic|wif|ufvk|uivk|api[_-]?key)["']?\s*[:=]\s*` + scalar, 'gi')
   const compose = new RegExp(String.raw`^[ \t]*(?:(?:export|-)[ \t]+)?VK[ \t]*[:=][ \t]*` + scalar, 'gm')
@@ -83,7 +88,7 @@ export function metadata(line: string, num: number): Finding[] {
   }
   const findings: Finding[] = []
   if (t && u) findings.push({ code: 'ADDRESS_COEXPOSURE', line: num })
-  if (/\bCommitTransaction:.*\b[\da-f]{64}\b|\btxid["']?\s*[:=]\s*["']?[\da-f]{64}\b/i.test(line))
+  if (/\bCommitTransaction:.*\b[\da-f]{64}\b|\b(?:Scan tx id|txid)["']?\s*[:=]\s*["']?[\da-f]{64}\b/i.test(line))
     findings.push({ code: 'LOG_METADATA', line: num, detail: 'Review the transaction ID before sharing' })
   if (/\b(?:client[_-]?ip|remote[_-]?addr|block[_-]?range|start[_-]?height|end[_-]?height)["']?\s*[:=]\s*["']?[\da-f:[\]]/i.test(line))
     findings.push({ code: 'LOG_METADATA', line: num, detail: 'Review client network and block-range fields before sharing' })
@@ -93,6 +98,10 @@ export function metadata(line: string, num: number): Finding[] {
     findings.push({ code: 'LOG_METADATA', line: num, detail: 'Review order references and payment labels before sharing' })
   if (/(?:^|[^\w-])fly-request-id["']?\s*[:=]\s*["']?[a-z0-9][a-z0-9_-]*/i.test(line))
     findings.push({ code: 'LOG_METADATA', line: num, detail: 'Review gateway request IDs before sharing' })
+  const invoiceKey = /\bDETAIL:\s*Key\s*\("Address",\s*"PaymentMethodId"\)\s*=\s*\(([a-z0-9]{20,2048}),\s*(ZEC|BTC)-CHAIN\)\s*already exists\b/i.exec(line)
+  if (invoiceKey && (typeof decodeAddress(invoiceKey[1]) === 'object' ||
+    (invoiceKey[2].toUpperCase() === 'BTC' && /^[\da-f]{40}$/i.test(invoiceKey[1]))))
+    findings.push({ code: 'LOG_METADATA', line: num, detail: 'Review the invoice database address before sharing' })
   if (findings.length) return findings
   if (
     found ||
