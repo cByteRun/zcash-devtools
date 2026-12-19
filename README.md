@@ -260,6 +260,8 @@ Set `CHROME_PATH` to use an existing Chrome executable. The 30 fixed cases cover
 
 In the browser walkthrough, the mixed log blocks before and after redaction for different reasons. Fixing the duplicate amount yields a passing payment link and enables a QR after recipient and amount review. [Judge walkthrough and responsive browser audit](evidence/2026-12-19-judge-browser-audit.md)
 
+See the candidate test counts, release digests, and open forward checks in the [release verification record](evidence/2026-12-19-release-verification.md).
+
 ## 7. Project Limitations
 
 Preflight validates indexed ZIP-321 recipients and accepts up to 256 KiB of input. Order comparison, the payment builder and PNG release checks cover a single recipient. Unlabeled BIP-39 scanning uses the English word list. It checks supported address structures and checksums. Its conclusions are limited to supported rules and do not establish ownership, anonymity, spend eligibility, or absence of unknown secrets. The app neither signs transactions nor recovers private shielded payment data. Finding codes can disclose the type of issue.
