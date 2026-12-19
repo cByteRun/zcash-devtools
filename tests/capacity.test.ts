@@ -756,3 +756,49 @@ it('C01/C03 · a full mixed log retains signals lost by a fixed line window', ()
     { code: 'LOG_METADATA', line: 14, detail: 'Review gateway request IDs before sharing' },
   ])
 })
+
+import incidents from './fixtures/incidents.json'
+import { supportLog } from '../src/components/IncidentReview'
+
+it('C01/C03 · cap exposure, keep remaining memo risk and export a deterministic projection', () => {
+  const input = audit(incidents[0].text, 'test')
+  expect(input.masked).toBe(2)
+  expect(input.incident?.score).toBe(100)
+  expect(input.incident?.evidence).toContain('uviewtest · Bech32m pattern only')
+  expect(audit(input.copy, 'test').incident?.score).toBe(30)
+  expect(supportLog(input)).toContain('[REDACTED_UFVK_1]')
+  expect(supportLog(input)).not.toMatch(/synthetic|buyer|invalid|checkout/)
+  expect(supportLog(input)).toBe(supportLog(audit(incidents[0].text, 'test')))
+  const token = 'abcdefghijklmnopqrstuvwxyz0123456789'
+  expect(scanSecrets('DEBUG ufvk ' + token).masked).toBe(1)
+  expect(scanSecrets('DEBUG seed ' + 'a'.repeat(64)).masked).toBe(0)
+  expect(scanSecrets('INFO txid=' + '0123456789abcdef'.repeat(4)).masked).toBe(0)
+  expect(scanSecrets('INFO xprv' + token + ' tprv' + token).masked).toBe(2)
+})
+
+it('C03/C04 · correlate only distinct lookup types for the same client under five seconds', () => {
+  const text = incidents[1].text
+  expect(audit(text, 'test').incident).toMatchObject({ score: 25, outage: 4, link: { from: 2, to: 3, ms: 2500 } })
+  for (const control of [
+    text.replace('04.500Z', '07.000Z'), text.replace('04.500Z', 'invalid'),
+    text.replace('192.0.2.17', '192.0.2.18'), text.replace('GetTransaction', 'Other'),
+  ]) expect(audit(control, 'test').incident?.score).toBe(0)
+  expect(supportLog(audit(text, 'test'))).not.toMatch(/192\.0|aaaaaaaa|2748102/)
+})
+
+it('C07/C09 · retain TEX funding evidence when memo validation fails', () => {
+  const result = audit(incidents[2].text, 'test')
+  expect(result.issues.map(item => item.code)).toEqual(expect.arrayContaining(['INVALID_MEMO', 'TRANSPARENT_INPUTS_REQUIRED']))
+  expect(result.incident?.score).toBe(45)
+  expect(audit(v.synthetic.textest, 'test').incident?.score).toBe(0)
+})
+
+it('C15 · the alternate server accepts public health checks only', async () => {
+  const rpc = vi.spyOn(grpc, 'rpc').mockRejectedValue(Error('timeout'))
+  const health = await network.fetch(new Request(origin + '?network=test&serverId=fastz'))
+  expect(await health.json()).toMatchObject({ code: 'RPC_TIMEOUT' })
+  expect(rpc.mock.calls.map(([target]) => target)).toEqual(['testnet.fastz.cash', 'testnet.fastz.cash'])
+  const result = await network.fetch(post({ network: 'test', serverId: 'fastz', txid: 'ab'.repeat(32), consent: true }))
+  expect(result.status).toBe(400)
+  expect(rpc).toHaveBeenCalledTimes(2)
+})

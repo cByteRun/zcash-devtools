@@ -62,3 +62,22 @@ copy for manual review. Clearing the editor removes the active input and its
 recoverable copy from the app state. Any downloaded copy is managed outside
 the app. The source links open only through an explicit navigation. The
 network and report flows continue to use their separate consent controls.
+
+### Incident correlation and export review
+
+IP, transaction ID, height and timestamp enter the local worker only through
+user-supplied text or synthetic fixtures. The worker discards its per-client
+map when it finishes. The UI receives line numbers, method order and a time
+difference alongside the local working copy. Shared addresses and proxy
+logs can link unrelated requests. No identity or ownership is inferred.
+The download is opt-in. It preserves line numbers, fixed event tokens and
+mask categories. Repeated IP aliases can reveal co-occurrence inside a file.
+The browser revokes the blob URL after download. Clear the input to remove
+the preview, delete the downloaded file separately and verify its absence
+in the downloads directory. No application-side export history is stored.
+
+Compare public servers sends two GET requests with the network and fixed IDs.
+The API host sees the browser network connection. Targets see the API host.
+Operator and provider access-log retention and deletion remain outside the
+app's control. Transaction lookup requires its own manual entry and consent.
+The paid report receives the existing approved codes and priorities only.

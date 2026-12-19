@@ -1,3 +1,4 @@
+import { analyzeIncident } from './incident.ts'
 import { rules, type Network, type Finding, type Audit, type Status } from '../../shared/contracts.ts'
 import { checkAddress, checkURI } from './compatEngine.ts'
 import { scanSecrets, metadata } from './privacyScanner.ts'
@@ -11,7 +12,7 @@ export function audit(text: string, net: Network): Audit {
   const start = performance.now(),
     raw = text.trim()
   if (!raw || new TextEncoder().encode(text).length > MAX) throw Error('input')
-  const { copy, masked, first } = scanSecrets(text)
+  const { copy, masked, first, evidence } = scanSecrets(text)
   const issues: Finding[] = []
   if (masked) issues.push({ code: 'SECRET_PATTERN', line: text.slice(0, first).split('\n').length })
   let kind = 'Log'
@@ -35,8 +36,10 @@ export function audit(text: string, net: Network): Audit {
       issues.push(...metadata(line, i + 1))
     }
   }
+  const incident = analyzeIncident(text, masked, evidence, issues)
   const seen = new Set<string>()
   return {
+    incident,
     copy,
     masked,
     kind,

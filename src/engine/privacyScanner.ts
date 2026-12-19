@@ -1,4 +1,4 @@
-import { base58check, decodeAddress } from './address.ts'
+import { base58check, bech, decodeAddress } from './address.ts'
 import { mask, redact, type Range } from './localMasker.ts'
 import type { Finding } from '../../shared/contracts.ts'
 
@@ -9,7 +9,7 @@ export function entropy(s: string) {
   return counts.reduce((h, n) => (n ? h - (n / bytes.length) * Math.log2(n / bytes.length) : h), 0)
 }
 export const secretPrefix =
-  /\b(?:secret-extended-key-(?:main|test)|zxviews(?:test)?|u(?:fvk|ivk)(?:test)?|secret-spending-key-(?:main|test))[a-z0-9_-]{4,}|\buview(?:test)?1[a-z0-9]{4,}/gi
+  /\b(?:secret-extended-key-(?:main|test)|zxviews(?:test)?|u(?:fvk|ivk)(?:test)?|secret-spending-key-(?:main|test))[a-z0-9_-]{4,}|\buview(?:test)?1[a-z0-9]{4,}|\b[xt]prv[a-z0-9]{29,}/gi
 const zgoSession = /\bZGO(?::|%3a){2}([\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12})(?=$|%20|[\s"',}&<>])/gi
 export function scanSecrets(text: string) {
   return inspectSecrets(text, true, true)
@@ -17,7 +17,22 @@ export function scanSecrets(text: string) {
 
 function inspectSecrets(text: string, inspectMemo: boolean, inspectEscapes: boolean) {
   const ranges: Range[] = []
-  for (const m of text.matchAll(secretPrefix)) ranges.push([m.index, m.index + m[0].length])
+  const evidence = new Set<string>()
+  for (const m of text.matchAll(secretPrefix)) {
+    ranges.push([m.index, m.index + m[0].length])
+    const prefix = /^(uview(?:test)?|uivk(?:test)?|zxviews(?:test)?|secret-extended-key-(?:main|test))1/i.exec(m[0])
+    if (!prefix) continue
+    const hrp = prefix[1].toLowerCase()
+    const encoding = hrp.startsWith('u') ? 'Bech32m' : 'Bech32'
+    const decoded = m[0].length <= 4096 && bech(m[0], encoding === 'Bech32m')
+    evidence.add(hrp + ' · ' + encoding + (decoded && decoded.hrp === hrp ? ' checksum matched' : ' pattern only'))
+  }
+  for (const m of text.matchAll(/\b(?:seed|mnemonic|ufvk|spending[_-]?key)\b[ \t]+([a-z0-9+/_=-]{33,})/gi)) {
+    if (entropy(m[1]) <= 4.2) continue
+    const end = m.index + m[0].length
+    ranges.push([end - m[1].length, end])
+    evidence.add('High entropy near a secret marker')
+  }
   for (const m of text.matchAll(zgoSession)) {
     const end = m.index + m[0].length
     ranges.push([end - m[1].length, end])
@@ -71,7 +86,7 @@ function inspectSecrets(text: string, inspectMemo: boolean, inspectEscapes: bool
       ranges.push([0, text.length])
   }
   const first = ranges.length ? ranges.reduce((a, b) => (a[0] < b[0] ? a : b))[0] : 0
-  return { ...redact(text, ranges), first }
+  return { ...redact(text, ranges), first, evidence: [...evidence] }
 }
 export function metadata(line: string, num: number): Finding[] {
   let t = false,

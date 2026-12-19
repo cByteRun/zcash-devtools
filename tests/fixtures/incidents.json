@@ -1,0 +1,26 @@
+[
+  {
+    "label": "Critical Leak",
+    "text": "{\"level\":\"error\",\"app\":\"express\",\"req\":{\"body\":{\"viewing_key\":\"uviewtest1syntheticcheckouttoken000000000000\",\"memo\":\"Receipt for buyer@example.invalid\"}}}\n{\"error\":{\"stack\":\"Error: secret-extended-key-test1syntheticcheckouttoken000000000000 at checkout.js:42\"}}",
+    "reference": "",
+    "note": "Invented Express request and stack trace. Mask the fake keys, then remove the customer email before sharing.",
+    "source": "https://zips.z.cash/zip-0316",
+    "sourceLabel": "Unified viewing key formats"
+  },
+  {
+    "label": "Metadata Correlation",
+    "text": "{\"app\":\"lightwalletd\",\"level\":\"info\",\"msg\":\"Ingestor adding block to cache: 2748102\",\"time\":\"2026-12-19T14:22:01Z\"}\n{\"app\":\"demo-sdk\",\"time\":\"2026-12-19T14:22:02Z\",\"client_ip\":\"192.0.2.17\",\"method\":\"GetTransaction\",\"txid\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}\n{\"app\":\"demo-sdk\",\"time\":\"2026-12-19T14:22:04.500Z\",\"client_ip\":\"192.0.2.17\",\"method\":\"GetTreeState\",\"height\":2748102}\nWARN lightwalletd GetTreeState deadline exceeded",
+    "reference": "",
+    "note": "A documented cache log shape with invented SDK traces. Check the shared client, timing and timeout.",
+    "source": "https://zebra.zfnd.org/user/lightwalletd.html",
+    "sourceLabel": "Zebra Book · lightwalletd"
+  },
+  {
+    "label": "Compatibility Fail",
+    "text": "INFO checkout source_pool=Orchard uri=\"zcash:textest1s2rt77ggv6q989lr49rkgzmh5slsksa90ej7wz?amount=0.0005&memo=Заказ\"",
+    "reference": "",
+    "note": "Synthetic withdrawal from Orchard to Testnet TEX with raw Cyrillic memo text. Check both the destination and the encoding.",
+    "source": "https://zips.z.cash/zip-0320",
+    "sourceLabel": "TEX funding constraints"
+  }
+]

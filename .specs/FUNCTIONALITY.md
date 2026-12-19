@@ -59,3 +59,12 @@ warning. **Unexpected walletd height** is a static log example. **Check network*
 requests an independent server result after consent. **Overpay AI analysis**
 previews approved codes and priorities before enabling the purchase action.
 [Walkthrough and acceptance](USE-CASES.md#two-minute-checkout-incident-walkthrough)
+
+### Incident triage
+
+The three [synthetic incidents](../tests/fixtures/incidents.json) demonstrate
+secret masking, residual memo exposure, two linked RPC lookups and a TEX
+memo failure. The user can preview a reduced support download, filter wallet
+evidence, inspect Express or Node.js repair snippets and explicitly compare
+public servers online. The fastest verified response is informational.
+The user controls wallet configuration. [Scoring](MATH-SPEC.md#incident-triage)

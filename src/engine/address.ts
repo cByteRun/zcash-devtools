@@ -24,7 +24,7 @@ export function base58check(str: string) {
   if (bytes.slice(-4).every((v, i) => v === hash[i])) return data
 }
 const charset = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l'
-function bech(address: string, modern: boolean) {
+export function bech(address: string, modern: boolean) {
   if (address !== address.toLowerCase() && address !== address.toUpperCase()) return
   const s = address.toLowerCase(),
     i = s.lastIndexOf('1'),

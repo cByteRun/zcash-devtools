@@ -122,3 +122,17 @@ synthetic. [Source and fixture comparison](USEFULNESS-AND-CREATIVITY.md#public-c
 The browser capacity scenario uses controlled responses for the RPC timeout and
 disabled purchases. The [historical Testnet evidence](../evidence/2026-12-19-testnet-zecd.md)
 covers actual payment and inference under its documented setup. [Forward plan](forward-tests.md)
+
+### UC01 / UC05 / UC13 incident replay
+
+1. Select **Critical Leak**. Review the two matches, open the export preview,
+   download the reduced log and verify the customer and key values are absent.
+   Create a working copy and inspect the remaining memo risk.
+2. Select **Metadata Correlation**. Follow the lookup pair on lines 2 and 3.
+   Open the server panel from the timeout on line 4 and choose **Compare
+   public servers**. An incomplete result must stay out of the recommendation.
+3. Select **Compatibility Fail**. Inspect the invalid memo, TEX funding rule
+   and planned public output. Filter the wallet table. The Node.js encoding
+   example applies only to recipients that support memos.
+
+[Fixture data](../tests/fixtures/incidents.json) · [Acceptance](capacity-tests.md#incident-triage-acceptance-criteria)

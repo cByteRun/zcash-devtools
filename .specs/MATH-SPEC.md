@@ -120,3 +120,36 @@ classes with remaining values. These measures do not change M02 or M03 verdicts.
 - **M02** adds one review category for a single line containing a recognized lightwalletd method (`GetBlockRange` or `GetLatestBlock`), a named address field (`client_ip`, `remote_addr`, `x-forwarded-for`, or `x-real-ip`), and an ISO-style timestamp prefix through seconds. No time windows or joins across records are evaluated.
 - **M03** checks a composed single-recipient URI through the same validator. The builder percent-encodes the label and encodes UTF-8 memo bytes as unpadded Base64URL. M03 still applies the 512-byte decoded limit and recipient constraints.
 - **M04** exposes validated receiver type names. UA typecodes 0, 1, 2 and 3 map to transparent P2PKH, transparent P2SH, Sapling and Orchard. Standalone TEX reports the underlying transparent P2PKH receiver and retains the transparent-funding warning.
+
+## Incident triage
+
+**M01.** In addition to populated secret fields, redact xprv/tprv tokens
+with at least 29 alphanumeric characters after the prefix. For an ASCII
+token of length >32 separated by horizontal whitespace from seed, mnemonic,
+ufvk or spending_key, require Shannon entropy H > 4.2 bits per character.
+The existing named-field and prefix rules retain short and malformed
+secrets for masking. A plain 64-digit hex txid has at most 4 bits per
+character. For supported key markers up to 4096 characters check Bech32
+or Bech32m and the expected HRP. Checksum evidence describes encoding only.
+
+**M02.** PLS = min(100, 100K + 45P + 30M + 25C). Each indicator is binary
+across the input. K denotes one or more recognized sensitive spans. P
+requires an explicit source_pool or from_pool of Orchard or Sapling and a
+decoded transparent or TEX destination on the same line. M detects a
+supported email, international phone pattern or labeled personal field in
+a plaintext or Base64URL memo. C requires two timestamped records with a
+matching normalized client IP, GetTransaction with a 64-hex ID and GetTreeState
+with a numeric height. Sort by event time and retain the first pair with
+0 ≤ Δt < 5000 ms. The 25-point weight is a product choice. Capping and
+deduplication prevent longer logs from inflating the same signal. The
+heuristic estimates review priority. M00 still computes the verdict from
+findings. Neither ownership nor a completed transfer follows from this score.
+
+**M03/M04.** A TEX recipient can produce a funding warning alongside an
+invalid memo. Encoding alone cannot make a transparent recipient accept
+a memo. Only exact W1/W5 Testnet fixtures receive recorded import results.
+
+**M05.** Compare the elapsed milliseconds for GetLightdInfo and GetLatestBlock
+run together for each allowed target. Rank only complete passing M05 results
+with valid timing and height. Expire comparison rows 60 seconds after
+request start. RPC timing includes transport and processing at the API host.

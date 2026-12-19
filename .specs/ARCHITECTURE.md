@@ -30,7 +30,7 @@ React and TypeScript strict mode use CSS Modules. Zod validates structured reque
 
 | Request | Accepted application data | Outcome |
 |---|---|---|
-| GET `/api/network` | Network and fixed server ID | Public RPC result or incomplete/error observations |
+| GET `/api/network` | Network and allowlisted server ID | Public RPC result or incomplete/error observations |
 | POST `/api/network` | Network, fixed server ID, manually entered txid, and consent | MINED, MEMPOOL, OFF_CHAIN, or UNKNOWN |
 | GET `/api/ai-report` | Availability check | Enabled payment network or null |
 | POST `/api/ai-report` | `create`, version, allowed flags, network, and consent. Other supported actions use the signed session. | EMPTY, UNAVAILABLE, PENDING, PAID, EXPIRED, GENERATING, RETRYABLE, REVIEW, or COMPLETE, according to the action and provider state |
@@ -49,7 +49,7 @@ The W5 detail pairs each recorded negative import result with the W1 positive im
 
 The optional local release gate uses `scripts/privacy-ci.mjs` with strict single-URI mode. It reads generator output on stdin and a bounded reference file with `--expect-uri=order.uri`. Both pass through M03, which shares its field parser with the browser. Only verdicts and field names leave the process through stdout. The checkout study harness runs outside the shipped UI.
 
-The local scanner recognizes walletd's Compose `VK` assignment and flags named invoice and gateway correlation IDs. These inputs stay in the shared browser worker, SDK and CLI path. The persistent picker loads eight synthetic fixtures or derived links bundled with the web and standalone builds. `App` tracks the selected example while its input is edited or rechecked. A new selection clears the prior original, isolated link, order reference and remote context before running the selected fixture. `src/engine/privacyScanner.ts` also masks supported ZGo session markers, classifies walletd scan IDs and flags BTCPay address details. `src/engine/compatEngine.ts` flags the missing recipient sentinel independently of the masked memo. `PreflightInput` shows static provenance links with no referrer. The public page is the recipient only when the user follows a link. Loading or scanning a fixture keeps values in tab memory. Clear or reload discards the local copy and can be verified by the empty editor. Selecting an example starts the same local worker with Testnet selected.
+The local scanner recognizes walletd's Compose `VK` assignment and flags named invoice and gateway correlation IDs. These inputs stay in the shared browser worker, SDK and CLI path. The persistent picker loads synthetic fixtures or derived links bundled with the web and standalone builds. `App` tracks the selected example while its input is edited or rechecked. A new selection clears the prior original, isolated link, order reference and remote context before running the selected fixture. `src/engine/privacyScanner.ts` also masks supported ZGo session markers, classifies walletd scan IDs and flags BTCPay address details. `src/engine/compatEngine.ts` flags the missing recipient sentinel independently of the masked memo. `PreflightInput` shows static provenance links with no referrer. The public page is the recipient only when the user follows a link. Loading or scanning a fixture keeps values in tab memory. Clear or reload discards the local copy and can be verified by the empty editor. Selecting an example starts the same local worker with Testnet selected.
 
 `scripts/checkout-release.mjs` runs the configured generator without a shell and forwards successful stdout directly to that gate. GitHub Actions exercises the Testnet invoice URI builder against a separately stored synthetic reference. The wrapper suppresses producer stderr and does not persist the generated URI.
 
@@ -79,3 +79,15 @@ receiver type names with validated address metadata for the standalone result
 detail in `VerdictTrafficLight.tsx`. These paths use existing request and
 result contracts. The two Node handlers receive the same explicit requests as
 before. [Checkout incident trace](TRACEABILITY.md)
+
+### Incident review
+
+The browser worker, SDK and CLI call M00. The local audit includes a fixed
+signal summary from `src/engine/incident.ts`. The public SDK and CLI keep
+their existing code-only output. `src/components/IncidentReview.tsx` renders
+the score, export preview, repair examples and exact-case wallet evidence.
+GET /api/network accepts zecrocks and fastz via the static server maps in
+`config/servers.json` and `config/alternates.json`. The optional rpcMs field
+covers the initial target queries. POST remains restricted to zecrocks.
+Each comparison requires independent configured references distinct from
+the target. The same environment variables in `.env.example` apply.

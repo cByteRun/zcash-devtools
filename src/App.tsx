@@ -1,3 +1,4 @@
+import incidents from '../tests/fixtures/incidents.json'
 import { useRef, useState, useEffect } from 'react'
 import { ArrowLeft, ChevronRight, FileText, LockKeyhole, X } from 'lucide-react'
 import { priority, type Audit, type NetResult, type Network, type Finding } from '../shared/contracts'
@@ -25,6 +26,7 @@ import c from './App.module.css'
 
 const exampleOrder = orderExample.trim()
 const examples = [
+  ...incidents,
   {
     label: 'Seed and checkout error', text: seedExample.trimEnd(), reference: exampleOrder,
     note: 'Invented support log with the public BIP-39 test mnemonic, a fake viewing key, and a duplicate payment amount.',

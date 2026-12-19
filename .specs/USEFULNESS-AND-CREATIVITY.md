@@ -494,3 +494,15 @@ artifact or rendered checkout and follows the defect through a local recheck
 and a release gate. Comparative value remains a V1/V7 study question.
 [Wallet Devtools proposal](https://forum.zcashcommunity.com/t/zcash-wallet-devtools-privacy-aware-debugging-toolkit-for-web-developers/59218) ·
 [Category VI](https://buildz.cash/category/developer-tools-infrastructure)
+
+## Developer tool comparison
+
+Reviewed 2026-12-19 UTC. The comparison covers documented workflows. Establishing
+market priority or detector coverage would require separate versioned tests.
+
+| Source | Documented workflow | Guard demonstration |
+|---|---|---|
+| [Gitleaks](https://github.com/gitleaks/gitleaks) and [TruffleHog](https://github.com/trufflesecurity/trufflehog) | Secret discovery, configurable detection and credential scanning. | Keep the malformed checkout visible after masking and compare wallet import evidence. |
+| [Wallet Devtools proposal](https://forum.zcashcommunity.com/t/zcash-wallet-devtools-privacy-aware-debugging-toolkit-for-web-developers/59218) | Wallet instrumentation, event inspection, ZIP-321 diagnostics and privacy controls. | Paste an existing support record and download a reduced reproduction without SDK integration. |
+| [Zebra Book](https://zebra.zfnd.org/user/lightwalletd.html) and [lightwalletd](https://github.com/zcash/lightwalletd/blob/master/README.md) | Cache ingestion and node synchronization. | Only the cache message format is borrowed. The SDK event fields, clock, IP, transaction ID and failure are synthetic. |
+| [Category VI](https://buildz.cash/category/developer-tools-infrastructure) and [ZIP-320](https://zips.z.cash/zip-0320) | Developer infrastructure and wallet interoperability. | Inspect the planned pool transition independently from the actual wallet funding decision. |

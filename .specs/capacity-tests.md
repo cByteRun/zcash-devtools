@@ -290,3 +290,36 @@ This evidence covers that working tree. A submission commit has yet to be pinned
 The capacity run controlled network and payment responses. For actual payment
 of 0.0005 TAZ, billed inference of USD 0.000222, and report recovery on a
 second process, see the [historical FT02 browser run](../evidence/2026-12-19-ft02-browser.md).
+
+### Incident triage acceptance criteria
+
+C01–C04 expect Critical Leak to score 100 and retain 30 after key masking.
+Only a matching client with a transaction lookup and tree lookup under 5 s
+earns the correlation weight. Test different addresses, exactly 5 s,
+invalid dates, low entropy and hashes. Export only a local projection of
+line numbers, fixed labels and masks. Verify downloaded contents and zero
+network calls. C07–C12 expect invalid Cyrillic memo and TEX funding results
+together, with a pool warning only for explicit shielded origin. C13–C15
+rank fresh verified targets, exclude incomplete evidence and keep transaction
+lookup on the original target. C16 sends only approved findings after consent.
+
+### Incident triage observations · 2026-12-19 UTC
+
+Working tree based on `9753fd1472b7448971ad531f237ba901657af8bf`, client
+asset SHA-256 `e9fe589a06243661f32775c849f7ea5f7ac889a63bbe36f52e10bdec36dc75f1`.
+Node 24.21.0, pnpm 10.33.1 and Chrome 155.0.8059.39.
+
+| Run | Result |
+|---|---|
+| `pnpm test` | 120 passed |
+| `pnpm run build` | TypeScript, Vite and offline build passed |
+| `pnpm run test:bundle` | 30 matches, 256 KiB worker p95 2.27 ms |
+| `CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser` | 36 passed. 100 runs at 256 KiB per viewport, desktop p95 125.6 ms and mobile viewport p95 128.4 ms. |
+
+A separate live check called checkNetwork for both Testnet targets from
+the development host. testnet.zec.rocks returned height 4763900 in 351 ms
+and testnet.fastz.cash returned 4763900 in 702 ms. Both reported branch
+42e13092. Each returned INSUFFICIENT_DATA because two independent references
+were absent. No server qualified. The browser ranking test used controlled
+responses. Regional reachability, new wallet imports, a fresh paid run and
+the final submission SHA remain open.

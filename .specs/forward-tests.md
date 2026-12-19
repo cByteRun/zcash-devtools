@@ -108,3 +108,10 @@ For FT01c, record source location and distinguish server API latency from
 client reachability measured in Central Asia. FT02 requires an actual Testnet
 invoice and recovery, provider ledger and measured cost. Controlled browser
 fixtures belong to C01–C16 and do not replace these observations.
+
+For the next independently frozen FT01a corpus, include shared NAT addresses,
+absent client IPs, clock skew, malformed dates, shuffled lines and exported
+support files. Count false associations and residual identifiers. FT01b
+requires actual wallet versions and exact URI imports. FT01c requires
+fresh references and repeated probes with location recorded. FT02 still
+requires verified payment and final usage. Fixed examples are excluded.

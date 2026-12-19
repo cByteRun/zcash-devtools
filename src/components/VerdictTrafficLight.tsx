@@ -1,3 +1,4 @@
+import { IncidentReview } from './IncidentReview'
 import { useState } from 'react'
 import {
   KeyRound,
@@ -223,15 +224,7 @@ export function VerdictTrafficLight(p: Props) {
         </div>
       )}
       <div className={c.findings}>
-        {p.audit.kind === 'ZIP-321' && !secret && (
-          <details>
-            <summary>Wallet import coverage</summary>
-            <p>Import of this exact request, including memo and indexed payments, needs a versioned wallet test.</p>
-            <ul>{['Zashi', 'Ywallet', 'Edge', 'Nighthawk'].map((wallet) => (
-              <li key={wallet}>{wallet} · unverified in this project</li>
-            ))}</ul>
-          </details>
-        )}
+        <IncidentReview audit={p.audit} net={p.net} offline={p.offline} openNetwork={p.openNetwork} />
         {typeof recipient === 'object' && (
           <details>
             <summary>Recipient and receiver types</summary>

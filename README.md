@@ -40,6 +40,20 @@ Open the generated `DevGuard.html` for offline checks. The standalone file block
 
 ### Browser
 
+Start with the [three synthetic Testnet incidents](tests/fixtures/incidents.json).
+They run locally in the web app and offline build.
+
+| Select | Inspect | Next action |
+|---|---|---|
+| Critical Leak | Express request, fake viewing and spending keys, receipt email. | Preview and download the reduced support log. Create a redacted copy to review the remaining memo exposure. |
+| Metadata Correlation | Two RPC methods share a client address within 2.5 seconds. | Review the timeline. In the online app, compare servers after a timeout. |
+| Compatibility Fail | A planned Orchard withdrawal, a TEX recipient and raw Cyrillic memo text. | Review both findings, inspect wallet import evidence and correct the generator. |
+
+The Privacy Leak Score prioritizes review of detected signals. A score of
+zero can coexist with an invalid payment or an unrecognized leak.
+[Weights and limits](.specs/MATH-SPEC.md#incident-triage) ·
+[Source review](.specs/USEFULNESS-AND-CREATIVITY.md#developer-tool-comparison)
+
 Follow the [two-minute checkout incident walkthrough](.specs/USE-CASES.md#two-minute-checkout-incident-walkthrough) for a source-linked support log, ZIP-321 builder, TEX receiver inspection, independent server check, and Overpay consent.
 
 Select **Verify checkout QR → Stale QR after order change**. Check Order A,

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
-import { network } from '../api'
+import alternates from '../../config/alternates.json'
+import { alternateHealth, network } from '../api'
 import { rules, type Network, type NetResult } from '../../shared/contracts'
 import servers from '../../config/servers.json'
 import { Banner } from './VerdictTrafficLight'
@@ -10,6 +11,13 @@ type Props = {
   checked: (result: NetResult) => void
   startWithTransaction: boolean
 }
+function verifiedTiming(row: NetResult, source: string) {
+  const { height, rpcMs, branch, lag, latency } = row
+  return row.source === source && typeof height === 'number' && Number.isSafeInteger(height) && height > 0 &&
+    typeof rpcMs === 'number' && rpcMs >= 0 && rpcMs <= latency && latency < 60000 &&
+    /^[a-f0-9]{8}$/.test(branch ?? '') && typeof lag === 'number' && Number.isSafeInteger(lag) && lag <= 10
+}
+
 export function NetworkStatusPill({ net, result, checked, startWithTransaction }: Props) {
   const [tx, setTx] = useState(startWithTransaction),
     [id, setId] = useState(''),
@@ -24,8 +32,37 @@ export function NetworkStatusPill({ net, result, checked, startWithTransaction }
     }
   }, [])
   const host = servers[net]
+  const comparedAt = useRef(0)
+  const [checks, setChecks] = useState<NetResult[]>([])
+  useEffect(() => {
+    if (!checks.length) return
+    const expiry = setTimeout(() => setChecks([]), Math.max(0, 60000 - (performance.now() - comparedAt.current)))
+    return () => clearTimeout(expiry)
+  }, [checks])
+  async function compareServers() {
+    setBusy(true)
+    setChecks([])
+    const started = performance.now()
+    comparedAt.current = started
+    const responses = await Promise.allSettled([network(net), alternateHealth(net)])
+    if (!live.current) return
+    const rows = responses.map((response, index): NetResult => {
+      const source = index === 0 ? host : alternates[net]
+      if (response.status === 'rejected') return { source, latency: 0, code: 'RPC_ERROR' }
+      const row = response.value
+      if (!row || (row.code && !Object.hasOwn(rules, row.code)) ||
+          (!row.code && (!verifiedTiming(row, source) || performance.now() - started >= 60000)))
+        return { source, code: 'INSUFFICIENT_DATA', latency: 0 }
+      return row
+    })
+    checked(rows[0])
+    setChecks(rows)
+    setBusy(false)
+  }
+  const fastest = checks.filter(row => !row.code).sort((a, b) => a.rpcMs! - b.rpcMs!)[0]
   async function request() {
     setBusy(true)
+    setChecks([])
     const v = await network(net, tx ? id : undefined).catch((): NetResult => ({
       source: host,
       latency: 0,
@@ -145,6 +182,25 @@ export function NetworkStatusPill({ net, result, checked, startWithTransaction }
           <button className={c.primary} disabled={busy} onClick={request}>
             {busy ? 'Verifying…' : result ? 'Verify network again' : 'Allow server check'}
           </button>
+          <button className={c.secondary} disabled={busy} onClick={compareServers}>
+            Compare public servers
+          </button>
+          <small>{host} and {alternates[net]} · RPC time covers the initial height and info requests from the API server.</small>
+          {checks.length > 0 && <>
+            <table className={c.matrix}>
+              <thead><tr><th>Target</th><th>Height</th><th>RPC</th><th>Check</th></tr></thead>
+              <tbody>{checks.map((row, index) => <tr key={index}>
+                <th>{index === 0 ? host : alternates[net]}</th>
+                <td>{row.height ?? '—'}</td>
+                <td>{row.rpcMs !== undefined ? row.rpcMs + ' ms' : '—'}</td>
+                <td>{row.code ? rules[row.code][0] : 'PASS'}
+                  {row.code && <small> · {rules[row.code][1]}</small>}
+                  {row.fallbackHeight && <small> · HTTPS {row.source} {row.fallbackHeight}</small>}
+                </td>
+              </tr>)}</tbody>
+            </table>
+            <p role="status">{fastest ? 'Fastest verified response · ' + fastest.source : 'No verified server available'}</p>
+          </>}
           <button className={c.link} disabled={busy} onClick={() => setTx(true)}>
             Check transaction status →
           </button>

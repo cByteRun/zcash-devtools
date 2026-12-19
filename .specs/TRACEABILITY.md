@@ -108,3 +108,14 @@ C15 (server failure) and C16 (report consent). It exercises the local worker
 and both existing API entry points. FT01a–c and FT02 remain the independent
 forward tests. [Walkthrough](USE-CASES.md#two-minute-checkout-incident-walkthrough) ·
 [Sources](USEFULNESS-AND-CREATIVITY.md#checkout-incident-source-review--2026-12-19-utc)
+
+### Incident triage
+
+| Input | Path | Coverage |
+|---|---|---|
+| Critical Leak | F1.1/F1.2 · M00–M02 · I01/I02 · privacyScanner → incident → IncidentReview export | C01–C04, FT01a |
+| Metadata Correlation | F1.2/F1.5 · M02/M05 · I02/I05 · incident → NetworkStatusPill → GET /api/network → networkReadiness | C03/C13–C15, FT01a/c |
+| Compatibility Fail | F1.3/F1.4 · M03/M04 · I03/I04 · compatEngine → address → IncidentReview | C07–C12, FT01b |
+| Optional guidance | F2.1 · M06/M07 · I06–I08 · IncidentReportCard → POST /api/ai-report | C16, FT02 |
+
+[Inputs](../tests/fixtures/incidents.json) · [Rules](MATH-SPEC.md#incident-triage)

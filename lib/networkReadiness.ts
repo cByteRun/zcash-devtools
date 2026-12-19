@@ -1,3 +1,4 @@
+import alternates from '../config/alternates.json' with { type: 'json' }
 import profiles from '../config/networks.json' with { type: 'json' }
 import servers from '../config/servers.json' with { type: 'json' }
 import type { Network, NetResult, Code } from '../shared/contracts.ts'
@@ -57,8 +58,8 @@ export function txStatus(height: bigint, tip: number): NetResult['tx'] {
   if (!height) return 'MEMPOOL'
   return height <= BigInt(tip) ? 'MINED' : 'UNKNOWN'
 }
-export async function checkNetwork(net: Network, txid?: string): Promise<NetResult> {
-  const source = servers[net],
+export async function checkNetwork(net: Network, txid?: string, serverId: 'zecrocks' | 'fastz' = 'zecrocks'): Promise<NetResult> {
+  const source = !txid && serverId === 'fastz' ? alternates[net] : servers[net],
     start = Date.now()
   const response = (body: Partial<NetResult>): NetResult => ({
     source,
@@ -68,6 +69,7 @@ export async function checkNetwork(net: Network, txid?: string): Promise<NetResu
   try {
     const target = await info(source)
     const base = {
+      rpcMs: Date.now() - start,
       height: target.height,
       branch: /^[a-f0-9]{8}$/.test(target.branch) ? target.branch : undefined,
     }

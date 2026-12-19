@@ -88,7 +88,12 @@ function parseURI(input: string): Map<string, string> | Finding[] {
 
 export function checkURI(input: string, net: Network): Finding[] {
   const fields = parseURI(input)
-  return Array.isArray(fields) ? fields : checkAddress(fields.get('address')!, net)
+  if (!Array.isArray(fields)) return checkAddress(fields.get('address')!, net)
+  if (fields[0]?.code === 'INVALID_MEMO') {
+    const recipient = input.slice(6).split('?')[0] || new URLSearchParams(input.split('?')[1]).get('address')
+    if (recipient && /^tex(?:test)?1/i.test(recipient)) fields.push(...checkAddress(recipient, net))
+  }
+  return fields
 }
 
 // Used by the local release gate after the full preflight passes.

@@ -17,6 +17,8 @@ export const network = (net: Network, txid?: string) =>
   txid
     ? call<NetResult>('network', { network: net, serverId: 'zecrocks', txid, consent: true })
     : call<NetResult>('network?network=' + net + '&serverId=zecrocks')
+export const alternateHealth = (net: Network) =>
+  call<NetResult>('network?network=' + net + '&serverId=fastz')
 export const availability = () => call<{ network: Network | null }>('ai-report')
 export const report = (
   action: 'create' | 'read' | 'check' | 'close',

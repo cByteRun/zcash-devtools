@@ -824,3 +824,33 @@
 .qrResult[data-status='PASS'] {
   border-color: #18754e;
 }
+
+.risk {
+  display: grid;
+  gap: 9px;
+  padding: 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-block: 12px;
+  overflow-wrap: anywhere;
+}
+.risk meter { width: 100%; }
+.risk pre {
+  white-space: pre-wrap;
+  max-height: 220px;
+  overflow: auto;
+  font-size: .82rem;
+}
+.risk p, .risk pre { margin: 0; }
+.matrix {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: .88rem;
+  overflow-wrap: anywhere;
+}
+.matrix th:first-child { width: 36%; }
+.matrix th, .matrix td { padding: 9px 4px; border-bottom: 1px solid var(--line); }
+.examplePicker > div button:nth-child(-n+3) { font-weight: 700; border-color: #a37c22; }

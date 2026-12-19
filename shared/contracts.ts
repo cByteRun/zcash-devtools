@@ -66,7 +66,7 @@ export const rules = {
 } as const
 export type Code = keyof typeof rules
 export type Finding = { code: Code; line?: number; detail?: string }
-export type Audit = { issues: Finding[]; copy: string; kind: string; masked: number; elapsed: number }
+export type Audit = { incident?: ReturnType<typeof import('../src/engine/incident.ts').analyzeIncident>; issues: Finding[]; copy: string; kind: string; masked: number; elapsed: number }
 export const priority = (code: Code) =>
   (({ BLOCK: 'P0', WARN: 'P1', UNKNOWN: 'P2' }) as const)[rules[code][0]]
 export type Flag = { code: Code; priority: 'P0' | 'P1' | 'P2' }
@@ -74,6 +74,7 @@ export type NetResult = {
   code?: Code
   source: string
   latency: number
+  rpcMs?: number
   height?: number
   lag?: number
   branch?: string
