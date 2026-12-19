@@ -17,20 +17,23 @@ export function scanSecrets(text: string) {
 function inspectSecrets(text: string, inspectMemo: boolean, inspectEscapes: boolean) {
   const ranges: Range[] = []
   for (const m of text.matchAll(secretPrefix)) ranges.push([m.index, m.index + m[0].length])
-  const named =
-    /(?:^|[^\w-])(?:[\w-]{0,128}[_-])?(?:viewing[_-]?key|spending[_-]?key|private[_-]?key|secret[_-]?key|seed(?:[_-]?phrase)?|mnemonic|wif|ufvk|uivk|api[_-]?key)["']?\s*[:=]\s*(?:(?<quoted>"(?:[^"\\\r\n]|\\[^\r\n])*"|'(?:[^'\\\r\n]|\\[^\r\n])*')|(?<bare>[^\n,}]+))/gi
-  for (const m of text.matchAll(named)) {
-    const quoted = m.groups?.quoted
-    const captured = quoted ?? m.groups!.bare
-    const value = quoted ? quoted.slice(1, -1) : captured.trim()
-    // Without a complete string or a bounded scalar, the rest of the field may be sensitive.
-    if (value !== mask && !quoted && (/^['"[{]/.test(value) || value.includes('\\'))) {
-      ranges.push([0, text.length])
-      break
+  const scalar = String.raw`(?:(?<quoted>"(?:[^"\\\r\n]|\\[^\r\n])*"|'(?:[^'\\\r\n]|\\[^\r\n])*')|(?<bare>[^\n,}]+))`
+  const named = new RegExp(String.raw`(?:^|[^\w-])(?:[\w-]{0,128}[_-])?(?:viewing[_-]?key|spending[_-]?key|private[_-]?key|secret[_-]?key|seed(?:[_-]?phrase)?|mnemonic|wif|ufvk|uivk|api[_-]?key)["']?\s*[:=]\s*` + scalar, 'gi')
+  const compose = new RegExp(String.raw`^[ \t]*(?:(?:export|-)[ \t]+)?VK[ \t]*[:=][ \t]*` + scalar, 'gm')
+  for (const pattern of [named, compose]) {
+    for (const m of text.matchAll(pattern)) {
+      const quoted = m.groups?.quoted
+      const captured = quoted ?? m.groups!.bare
+      const value = quoted ? quoted.slice(1, -1) : captured.trim()
+      // Without a complete string or a bounded scalar, the rest of the field may be sensitive.
+      if (value !== mask && !quoted && (/^['"[{]/.test(value) || value.includes('\\'))) {
+        ranges.push([0, text.length])
+        break
+      }
+      if (!value || value === mask) continue
+      const start = m.index + m[0].length - captured.length + (quoted ? 1 : captured.indexOf(value))
+      ranges.push([start, start + value.length])
     }
-    if (!value || value === mask) continue
-    const start = m.index + m[0].length - captured.length + (quoted ? 1 : captured.indexOf(value))
-    ranges.push([start, start + value.length])
   }
   for (const m of text.matchAll(/\b[5KL9c][1-9A-HJ-NP-Za-km-z]{50,51}\b/g)) {
     const b = base58check(m[0])
@@ -86,8 +89,10 @@ export function metadata(line: string, num: number): Finding[] {
     findings.push({ code: 'LOG_METADATA', line: num, detail: 'Review client network and block-range fields before sharing' })
   if (/\b(?:paid[_-]?at|payment[_-]?time|payment[_-]?amount)["']?\s*[:=]\s*["']?\d/i.test(line))
     findings.push({ code: 'LOG_METADATA', line: num, detail: 'Review payment timing and amount fields before sharing' })
-  if (/\b(?:order[_-](?:id|ref)|invoice[_-]id)["']?\s*[:=]\s*[^\s&,"'}]+|[?&]label(?:\.\d+)?=[^\s&"']+/i.test(line))
+  if (/\b(?:order[_-]?(?:id|ref)|invoice[_-]?id)["']?\s*[:=]\s*["']?[^\s&,"'}]+|[?&]label(?:\.\d+)?=[^\s&"']+/i.test(line))
     findings.push({ code: 'LOG_METADATA', line: num, detail: 'Review order references and payment labels before sharing' })
+  if (/(?:^|[^\w-])fly-request-id["']?\s*[:=]\s*["']?[a-z0-9][a-z0-9_-]*/i.test(line))
+    findings.push({ code: 'LOG_METADATA', line: num, detail: 'Review gateway request IDs before sharing' })
   if (findings.length) return findings
   if (
     found ||

@@ -77,12 +77,15 @@ The decision rows below refine existing IDs. C cases are capacity acceptance, FT
 | Decision | Feature, rule, invariant | Validation and evidence |
 |---|---|---|
 | Prepare an artifact for sharing | F1.1/F1.2 · M00–M02 · I01/I02. A supported secret blocks and is masked in a copy. Residual metadata and payment defects remain reviewable. | C01–C04, C07, FT01a, UC01. |
+| Review checkout and walletd support excerpts | F1.1/F1.2 · M01/M02 · I01/I02. Scoped `VK` masking preserves the URI and flags invoice and gateway IDs by category. | C01/C03 and UC01. The separate FT01a data collection remains open. |
 | Correct a request before release | F1.3/F1.4 · M03/M04 · I03/I04. Reject ambiguity and wrong network. Preserve the user's intended fields and encode only the reviewed URI in the QR. | C05–C12, FT01b, UC01. |
 | Interpret wallet behavior | F1.3 · M03 · I03. Match evidence to fixture, build, platform, network, entry path and stage. W5 and W1 are public import observations. | C01 and UC13 validate display. FT01b plans an independent replay. [Original observation](../evidence/2026-12-19-category-vi-checkpoint.md) |
 | Check generator output | F1.3 · M03 · I03. Strict single-URI mode returns 0 only for a passing supported link, 1 for BLOCK or WARN, 2 for UNKNOWN or unsuitable input. | C08 and UC14. FT01b plans independent setup and replay. |
-| Check order intent | F1.3 · M03 · I03. Compare three exact fields in the local CLI using the same parser. | C08 field mutations. FT01b independent replay is open. |
+| Check order intent | F1.3 · M03 · I03. The browser and CLI call the same SDK comparator for recipient, integer zatoshis and decoded memo. | C08 field mutations and browser recovery from a mismatch. FT01b independent replay is open. |
+| Run the checkout release job | F1.3 · M03 · I03. The wrapper passes successful Testnet generator stdout to the strict reference check. | C08 producer exit, empty output, duplicate amount, amount mismatch and passing control. FT01b independent replay is open. |
 | Check required wallet routes | Planned F1.3 · M03 · I03. Require matching observations for every required import route. | Planned FT01b extension. |
 | Decide whether to investigate an endpoint | F1.5 · M05 · I05. Apply two independent references and preserve incomplete results and consent boundaries. | C13–C15, FT01c, UC05/UC06. |
+| Investigate an already submitted payment | F1.5 · M05 · I05. Begin with an empty transaction ID. Consent authorizes one POST to the selected target. Inclusion preserves the independent order verdict. | C15 and UC06. FT01c independently confirms an observed Testnet transaction. |
 | Get and reopen additional guidance | F2.1 · M06/M07 · I06–I08. Require exclusive verified payment, preserve entitlement and count all charged attempts. | C16, FT02, UC07–UC12. Comparative value of the advice is open. |
 
 [Capacity acceptance](capacity-tests.md) · [Forward plans](forward-tests.md) · [Use cases](USE-CASES.md) · [Local candidate verification](USEFULNESS-AND-CREATIVITY.md#w5w1-display-verification--december-19-2026-utc)

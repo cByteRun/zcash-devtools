@@ -11,6 +11,8 @@ type Props = {
   net: Network
   busy: boolean
   result: Audit | null
+  examples: { label: string; text: string; reference: string }[]
+  runExample: (example: Props['examples'][number]) => void
 
   error: string
   change: (s: string) => void
@@ -35,6 +37,18 @@ export function PreflightInput(p: Props) {
         )}
       </div>
       <p className={c.inputHelp}>Application log, address, or ZIP-321 URI · up to 256 KiB</p>
+      {p.examples.length > 0 && (
+        <div className={c.examplePicker} role="group" aria-label="Synthetic Testnet examples">
+          <small>Synthetic examples · Testnet</small>
+          <div>
+            {p.examples.map((example) => (
+              <button key={example.label} type="button" className={c.link} onClick={() => p.runExample(example)}>
+                {example.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className={c.editor}>
         <div className={c.toolbar}>
           <Code2 size={19} />

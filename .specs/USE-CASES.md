@@ -37,6 +37,11 @@ Weighted assessment **65/100**.
 
 ## Verification Record
 
+The December 19 UTC judge walkthrough records mobile and desktop layout,
+primary-action visibility, keyboard and touch use, a live incomplete
+network observation, and a simulated report UI flow.
+[Browser audit](../evidence/2026-12-19-judge-browser-audit.md)
+
 The historical run passed the build, 61 Vitest tests, 30 bundled Worker vectors, and eight Playwright cases. On mobile, the input precedes the result and report vertically. The completed report has two nearby ways to return. The initial supplemental txid test used an exact text selector that missed the network button. The rerun used the button role and passed on both viewports.
 
 The English localization was verified separately using Node 24.21.0 and Chrome 155.0.8059.39. The build passed, Vitest passed 61 cases, the Worker matched 30 vectors, and eight desktop and mobile Playwright checks passed. The English standalone build has SHA-256 `5d61b3c0e627025250c2b788cd53b4b4982dab9ab7c49641a6c6b1addc7e9052`. The historical p95 and payment results above apply to their original builds.
@@ -45,8 +50,18 @@ The English preflight, invoice, and report were also checked for horizontal over
 
 UC14 also covers the optional independent checkout reference. A valid emitted link with a different recipient, amount or memo blocks the job. The paired study is a separate FT01b measurement.
 
+UC01, UC06 and UC14 form the checkout investigation walkthrough. Start with a support log and keep the original private. Mask recognized secrets, review remaining metadata and isolate the failing link. After correction, compare the emitted link with the independent order in the browser and attach the CI gate to the generator. If a wallet already submitted a transaction, use the separate consented transaction lookup to investigate inclusion. A mined observation does not resolve an order mismatch.
+
+The empty editor offers synthetic Testnet examples for UC01 and UC14. **Checkout bug** runs the mixed artifact and retains the synthetic order for comparison. **Wrong order amount** runs the URI and order checks immediately. **Walletd timeout** reviews metadata from a static log with no live network lookup. These choices are also available in the standalone file.
+
+Observed December 19, 2026 UTC with Node 24.21.0 on working changes based on `f8bebf90c58933a2a368daf61d78ee3ddfb387f8`. The web walkthrough started from **Checkout bug** on both viewports. The standalone walkthrough ran **Walletd timeout** and **Wrong order amount** with the expected warning and block. The build, 111 tests, 20 browser tests, checkout gate and all 30 bundled comparisons passed. Standalone build SHA-256 `a580b2215ce363f6334cf109d5fc4acaca4400123681f3dd106eea8ff8760b46`.
+
+Observed December 19, 2026 UTC on working changes based on `f8bebf90c58933a2a368daf61d78ee3ddfb387f8`, with Node 24.21.0 and Chrome Headless Shell 156.0.8078.4. The standalone build SHA-256 was `78020e1d2eeaaca2a134717dd0f4b2071d788ff098d739a706e044ffe0d3f8d1`. `pnpm test` passed 110 tests, `pnpm run build` and `pnpm run test:checkout` succeeded, and `pnpm run test:bundle` matched 30 cases. `pnpm run test:browser` passed 20 tests and recorded p95 of 98.1 ms desktop and 102.7 ms mobile at 256 KiB. The new walkthrough used synthetic order and log inputs and one substituted transaction-inclusion response in each viewport. No live transaction was submitted or looked up for this walkthrough.
+
 UC01 support-ticket extension. Open the synthetic case with a viewing-key field,
 a duplicate-amount URI, and transaction, network and payment metadata. Create a
 redacted copy and verify the remaining categories and line numbers. Isolate
 the payment link, correct the amount against the intended order, and run the
 strict CLI. Returning to the log restores the redacted working copy for review.
+
+The BTCPay-inspired fixture replay used Node 24.21.0 and Chrome Headless Shell 156.0.8078.4 on December 19, 2026 UTC. Working tree base `f8bebf90c58933a2a368daf61d78ee3ddfb387f8`; standalone build SHA-256 `e8fc38c5ba6af85cde0e83684cb09031aa2e96a763a5256a22e92faef00ee070`. The checkout excerpt yielded BLOCK before and after redaction, and the walletd excerpt yielded WARN for the request ID. `pnpm test` passed 111 tests, `pnpm run test:browser` passed 20 tests, the build succeeded, the bundle matched 30 cases, and `pnpm run test:checkout` returned PASS. The p95 at 256 KiB was 97.6 ms desktop and 104.1 ms mobile. The excerpts and the browser transaction response were synthetic.

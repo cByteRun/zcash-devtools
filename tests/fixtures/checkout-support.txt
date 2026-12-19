@@ -1,0 +1,3 @@
+{"event":"checkout.link.generated","level":"INFO","invoiceId":"SYNTHETIC_INV_014","paymentMethod":"ZEC-CHAIN","network":"testnet","payment_amount":0.0005,"uri":"zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=0.0005&amount=0.01"}
+{"event":"wallet.import.rejected","level":"WARN","invoiceId":"SYNTHETIC_INV_014","stage":"import"}
+  VK: "DEMO_NOT_A_REAL_VIEWING_KEY"

@@ -4,9 +4,14 @@ import { rules, type Network, type NetResult } from '../../shared/contracts'
 import servers from '../../config/servers.json'
 import { Banner } from './VerdictTrafficLight'
 import c from '../App.module.css'
-type Props = { net: Network; result?: NetResult; checked: (result: NetResult) => void }
-export function NetworkStatusPill({ net, result, checked }: Props) {
-  const [tx, setTx] = useState(false),
+type Props = {
+  net: Network
+  result?: NetResult
+  checked: (result: NetResult) => void
+  startWithTransaction: boolean
+}
+export function NetworkStatusPill({ net, result, checked, startWithTransaction }: Props) {
+  const [tx, setTx] = useState(startWithTransaction),
     [id, setId] = useState(''),
     [consent, setConsent] = useState(false),
     [busy, setBusy] = useState(false),
@@ -58,7 +63,7 @@ export function NetworkStatusPill({ net, result, checked }: Props) {
                   : 'No response'
               }
             >
-              Reported by one node{obs.tx === 'MINED' ? ' · height ' + obs.height : ''}. Report payment is verified separately.
+              Reported by {obs.source}{obs.tx === 'MINED' ? ' · height ' + obs.height : ''}. Verify the recipient and amount against your order separately.
             </Banner>
           )}
           <label>
@@ -77,7 +82,7 @@ export function NetworkStatusPill({ net, result, checked }: Props) {
             />
           </label>
           <p>
-            Vercel and {host} receive this transaction ID. Use a transaction ID only.
+            If your wallet says it sent the payment, enter its transaction ID. Vercel and {host} receive it only when you agree and request the status.
           </p>
           <label className={c.check}>
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />

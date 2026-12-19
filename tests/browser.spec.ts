@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import zip321 from './fixtures/zip321-vectors.json' with { type: 'json' }
 async function check(page: Page, i: number) {
-  await page.locator('textarea').fill(examples[i][1])
+  await page.getByRole('textbox', { name: 'Log, address, or payment URI' }).fill(examples[i][1])
   await page.getByRole('button', { name: 'Check', exact: true }).click()
 }
 test('C01 · offline redaction, rerun, and correction', async ({ page, context }) => {
@@ -20,9 +20,15 @@ test('C01 · offline redaction, rerun, and correction', async ({ page, context }
   await context.setOffline(true)
   await check(page, 2)
   await expect(page.getByText('Stop. Keep this log private')).toBeVisible()
-  await page.getByText('Create redacted copy').click()
+  const mask = page.getByRole('button', { name: 'Create redacted copy' })
+  await expect(mask).toBeInViewport({ ratio: 1 })
+  await page.locator('summary').filter({ hasText: 'Review the transaction ID before sharing' }).click()
+  await expect(page.getByRole('button', { name: 'Review line 4 in input' })).toHaveCount(0)
+  await mask.click()
   await expect(page.getByText('Key redacted in the copy')).toBeVisible()
-  const field = page.locator('textarea')
+  const fix = page.getByRole('button', { name: 'Fix amount on line 3' })
+  await expect(fix).toBeInViewport({ ratio: 1 })
+  const field = page.getByRole('textbox', { name: 'Log, address, or payment URI' })
   const redactedLog = await field.inputValue()
   expect(redactedLog).not.toContain('DEMO_NOT')
   for (const label of [
@@ -38,7 +44,7 @@ test('C01 · offline redaction, rerun, and correction', async ({ page, context }
   expect(await field.evaluate((element: HTMLTextAreaElement) =>
     element.value.slice(element.selectionStart, element.selectionEnd))).toBe('DEBUG CommitTransaction: ' + 'a'.repeat(64))
   await expect(page.getByRole('heading', { name: 'Stop. Duplicate amount' })).toBeVisible()
-  await page.getByRole('button', { name: 'Fix amount on line 3' }).click()
+  await fix.click()
   await expect(field).toBeFocused()
   expect(await field.evaluate((element: HTMLTextAreaElement) =>
     element.value.slice(element.selectionStart, element.selectionEnd))).toContain('amount=0.02&amount=0.03')
@@ -82,6 +88,79 @@ test('C15 · network timeout preserves the leak finding', async ({ page }) => {
   await page.getByText('Back to results').click()
   await expect(page.getByText('Stop. Keep this log private')).toBeVisible()
 })
+
+test('C08/C15 · investigate checkout terms and a submitted transaction separately', async ({ page }) => {
+  const actual = 'zcash:' + zip321.test + '?amount=0.01'
+  const expected = 'zcash:' + zip321.test + '?amount=0.0005'
+  const txid = 'b'.repeat(64)
+  const requests: Array<{ method: string; query: string; body: unknown }> = []
+  await page.route('**/api/network**', async (route) => {
+    const request = route.request()
+    requests.push({ method: request.method(), query: new URL(request.url()).search, body: request.postDataJSON() })
+    await route.fulfill({ json: { tx: 'MINED', source: 'testnet.zec.rocks', height: 4700000, latency: 10 } })
+  })
+  await page.goto('/')
+  const editor = page.getByRole('textbox', { name: 'Log, address, or payment URI' })
+  await expect(editor).toHaveValue('')
+  await page.getByRole('button', { name: 'Checkout bug' }).click()
+  await expect(page.getByRole('combobox', { name: 'Address network' })).toHaveValue('test')
+  await expect(page.getByRole('heading', { name: 'Stop. Keep this log private' })).toBeVisible()
+  await page.getByRole('button', { name: 'Create redacted copy' }).click()
+  await expect(page.getByRole('heading', { name: 'Stop. Duplicate amount' })).toBeVisible()
+  const redacted = await editor.inputValue()
+  expect(redacted).not.toContain('DEMO_NOT')
+  expect(redacted).toContain('VK: "[REDACTED_ZEC_KEY]"')
+  await expect(page.getByText('Review order references and payment labels before sharing')).toBeVisible()
+  await page.getByRole('button', { name: 'Check payment link separately' }).click()
+  await expect(page.getByRole('heading', { name: 'Stop. Duplicate amount' })).toBeVisible()
+  await editor.fill(actual)
+  await page.getByRole('button', { name: 'Check payment link', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Payment link passed' })).toBeVisible()
+  const reference = page.getByRole('textbox', { name: 'Expected order payment URI' })
+  await expect(reference).toHaveValue(expected)
+  await page.getByRole('button', { name: 'Compare order' }).click()
+  await expect(page.getByRole('heading', { name: 'Stop. Order differs' })).toBeVisible()
+  await expect(page.getByText(/Different fields: amount/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Create QR code locally' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Copy checked payment link' })).toHaveCount(0)
+  expect(requests).toEqual([])
+
+  await page.getByText('Payment already submitted?', { exact: true }).click()
+  await page.getByRole('button', { name: 'Check a submitted transaction' }).click()
+  const tx = page.getByRole('textbox', { name: 'Transaction ID' })
+  await expect(tx).toHaveValue('')
+  await tx.fill(txid)
+  await expect(page.getByRole('button', { name: 'Get status' })).toBeDisabled()
+  expect(requests).toEqual([])
+  await page.getByRole('checkbox').check()
+  await page.getByRole('button', { name: 'Get status' }).click()
+  await expect(page.getByRole('heading', { name: 'Included in a block' })).toBeVisible()
+  await expect(page.getByText(/Reported by testnet\.zec\.rocks/)).toBeVisible()
+  await expect(tx).toHaveValue('')
+  expect(requests).toEqual([{ method: 'POST', query: '', body: { network: 'test', serverId: 'zecrocks', txid, consent: true } }])
+  await page.getByRole('button', { name: 'Back to results' }).click()
+  await expect(page.getByRole('heading', { name: 'Stop. Order differs' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Review payment link' }).click()
+  await expect(editor).toBeFocused()
+  await editor.fill(expected)
+  await page.getByRole('button', { name: 'Check payment link', exact: true }).click()
+  await expect(reference).toHaveValue(expected)
+  await expect(page.getByRole('heading', { name: 'Stop. Order differs' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Compare order' }).click()
+  await expect(page.getByRole('heading', { name: 'Order matches' })).toBeVisible()
+  await page.getByRole('button', { name: 'Create QR code locally' }).click()
+  await expect(page.getByAltText('QR code for the validated payment URI')).toBeVisible()
+  await reference.fill('not a shareable link')
+  await expect(page.getByAltText('QR code for the validated payment URI')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Compare order' }).click()
+  await expect(page.getByRole('heading', { name: 'Expected link could not be checked' })).toBeVisible()
+  await page.getByRole('button', { name: 'Back to redacted log' }).click()
+  await expect(editor).toHaveValue(redacted)
+  await expect(page.getByRole('heading', { name: 'Stop. Duplicate amount' })).toBeVisible()
+  expect(requests).toHaveLength(1)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
 test('C16a · only consented codes', async ({ page }) => {
   let body: Record<string, unknown> | undefined
   await page.route('**/api/ai-report', (route) => {
@@ -106,13 +185,19 @@ test('C16a · only consented codes', async ({ page }) => {
 })
 test('Standalone file build', async ({ page }) => {
   await page.goto(pathToFileURL(resolve('DevGuard.html')).href)
-  await check(page, 1)
-  await expect(page.getByRole('heading', { name: 'Stop. Duplicate amount' })).toBeVisible()
+  await page.getByRole('button', { name: 'Walletd timeout' }).click()
+  await expect(page.getByRole('heading', { name: 'Review gateway request IDs before sharing' })).toBeVisible()
+  await page.getByRole('button', { name: 'Clear', exact: true }).click()
+  await page.getByRole('button', { name: 'Wrong order amount' }).click()
+  await expect(page.getByRole('heading', { name: 'Stop. Order differs' })).toBeVisible()
+  await expect(page.getByText(/Different fields: amount/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Create QR code locally' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Checkout bug' })).toHaveCount(0)
 })
 
 test('C08 · orphan indexed amount blocks the URI and QR', async ({ page }) => {
   await page.goto('/')
-  await page.locator('textarea').fill('zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount.1=1')
+  await page.getByRole('textbox', { name: 'Log, address, or payment URI' }).fill('zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount.1=1')
   await page.getByRole('button', { name: 'Check', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Stop. Recipient address missing' })).toBeVisible()
   await page.locator('summary').filter({ hasText: 'Recipient address missing' }).click()
@@ -129,7 +214,7 @@ test('C08 · copy and run the public W5 regression check', async ({ page, contex
       requests.push(request.url())
   })
 
-  const input = page.getByRole('textbox')
+  const input = page.getByRole('textbox', { name: 'Log, address, or payment URI' })
   const privateUri = 'zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.271828&amount=0.314159&label=W5_PRIVATE'
   await input.fill('INFO ticket=PRIVATE_W5_TICKET uri=' + privateUri)
   await page.getByRole('button', { name: 'Check', exact: true }).click()
@@ -157,8 +242,7 @@ test('C08 · copy and run the public W5 regression check', async ({ page, contex
     'Single amount: PASS (exit 0)',
   ])
 
-  await expect(page.getByText('node scripts/privacy-ci.mjs --strict --testnet --require-uri < payment-uri.txt', { exact: true })).toBeVisible()
-  await expect(page.getByText('node scripts/privacy-ci.mjs --strict --testnet --require-uri --expect-uri=order.uri < payment-uri.txt', { exact: true })).toBeVisible()
+  await expect(page.getByText('pnpm run test:checkout', { exact: true })).toBeVisible()
   const testUri = 'zcash:' + zip321.test + '?amount=0.0005'
   for (const [output, exit, code] of [
     [testUri + '\n', 0, undefined],
@@ -197,7 +281,7 @@ test('C08 · copy and run the public W5 regression check', async ({ page, contex
 test('M00 · maximum input browser p95', async ({ page }) => {
   test.setTimeout(120_000)
   await page.goto('/')
-  const input = page.locator('textarea')
+  const input = page.getByRole('textbox', { name: 'Log, address, or payment URI' })
   const button = page.getByRole('button', { name: 'Check', exact: true })
   const result = page.getByRole('heading', { name: 'Checks passed', exact: true })
   const prefix = 'INFO payload='
@@ -245,7 +329,7 @@ test('FT01a/b · online local recheck and independent QR decode', async ({ page,
     outgoing.push(request.method())
   })
 
-  const input = page.locator('textarea')
+  const input = page.getByRole('textbox', { name: 'Log, address, or payment URI' })
   const recipient = 't1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC'
   const uri = 'zcash:' + recipient + '?label=Alice%20Example&amount=00.02000000'
   const diagnostics = await input.inputValue()

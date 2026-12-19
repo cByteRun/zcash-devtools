@@ -49,6 +49,12 @@ The W5 detail pairs each recorded negative import result with the W1 positive im
 
 The optional local release gate uses `scripts/privacy-ci.mjs` with strict single-URI mode. It reads generator output on stdin and a bounded reference file with `--expect-uri=order.uri`. Both pass through M03, which shares its field parser with the browser. Only verdicts and field names leave the process through stdout. The checkout study harness runs outside the shipped UI.
 
+The local scanner recognizes walletd's Compose `VK` assignment and flags named invoice and gateway correlation IDs. These inputs stay in the shared browser worker, SDK and CLI path. The empty-input example choices use the public checkout, order and sync fixtures bundled with the web and standalone builds. Selecting an example starts the same local worker with Testnet selected.
+
+`scripts/checkout-release.mjs` runs the configured generator without a shell and forwards successful stdout directly to that gate. GitHub Actions exercises the Testnet invoice URI builder against a separately stored synthetic reference. The wrapper suppresses producer stderr and does not persist the generated URI.
+
+`VerdictTrafficLight` offers local order comparison for a passing standalone URI. `App` holds the reference in tab memory and calls `comparePaymentOrder` from the shared SDK, the same function used by the CLI. Clear or reload removes the reference. The separate **Payment already submitted?** action opens `NetworkStatusPill` with an empty transaction field. The existing consented POST sends only the manually entered transaction ID, network, server ID and consent to `api/network.ts`. The handler uses `GetLightdInfo` and `GetLatestBlock` for target context and `GetTransaction` on that target for inclusion. A response shows source and height when available. Order and log text remain local. F2 continues to consume the original finding codes and priorities.
+
 For F1.2, `src/engine/privacyScanner.ts` emits contextual LOG_METADATA findings
 with constant detail and a line number. `src/engine/decide.ts` keeps the first
 occurrence per detail. The existing browser result renders the detail and the

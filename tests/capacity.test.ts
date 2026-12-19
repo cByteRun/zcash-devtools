@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, vi, afterEach } from 'vitest'
@@ -30,9 +30,12 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
-it('renders the first screen offline without demo data', () => {
+it('renders example choices with an empty editor and no fixture values', () => {
   const html = renderToString(createElement(App))
   for (const [name] of examples) expect(html).not.toContain(name)
+  expect(html).toContain('Synthetic examples')
+  expect(html).not.toContain('SYNTHETIC_INV_014')
+  expect(html).not.toContain('DEMO_NOT_A_REAL_VIEWING_KEY')
   expect(html).toContain('Zcash Payment Preflight')
 })
 it('C01 · redaction and recheck', () => {
@@ -600,6 +603,52 @@ it('C08 · strict checkout gate detects valid but different order fields', () =>
     rmSync(directory, { recursive: true, force: true })
   }
 }, 30000)
+
+it('C08 · the automated release gate checks only successful generator output', () => {
+  const control = 'zcash:' + z.test + '?amount=0.0005'
+  const reference = 'tests/fixtures/checkout-order.txt'
+  const cases = [
+    [control, 0, 0, { status: 'PASS', order: { mismatches: [] } }],
+    [control + '&amount=0.01', 0, 1, { status: 'BLOCK', findings: [{ code: 'INVALID_URI' }] }],
+    [control.replace('0.0005', '0.01'), 0, 1, { status: 'BLOCK', order: { mismatches: ['amount'] } }],
+    ['', 0, 2, { status: 'UNKNOWN', error: 'EXPECTED_URI' }],
+    [control, 1, 2, { status: 'UNKNOWN', error: 'GENERATOR_FAILED' }],
+  ] as const
+  for (const [output, producerExit, gateExit, expected] of cases) {
+    const script = 'process.stdout.write(process.argv[1]); console.error("SYNTHETIC_DIAGNOSTIC"); process.exitCode = +process.argv[2]'
+    const run = spawnSync(process.execPath, [
+      'scripts/checkout-release.mjs', reference, '--', process.execPath,
+      '-e', script, '--', output, String(producerExit),
+    ], { encoding: 'utf8' })
+    expect(run.error).toBeUndefined()
+    expect(run.status).toBe(gateExit)
+    expect(run.stderr).toBe('')
+    expect(run.stdout).not.toContain(z.test)
+    expect(run.stdout).not.toContain('SYNTHETIC_DIAGNOSTIC')
+    expect(JSON.parse(run.stdout)).toMatchObject(expected)
+  }
+})
+
+it('C01/C03 · checkout support excerpts distinguish configuration, invoice and gateway context', () => {
+  const checkout = readFileSync(new URL('./fixtures/checkout-support.txt', import.meta.url), 'utf8')
+  const result = audit(checkout, 'test')
+  expect(result.masked).toBe(1)
+  expect(result.copy).toBe(checkout.replace('DEMO_NOT_A_REAL_VIEWING_KEY', '[REDACTED_ZEC_KEY]'))
+  expect(result.issues).toContainEqual({ code: 'SECRET_PATTERN', line: 3 })
+  const rerun = audit(result.copy, 'test')
+  expect(rerun.masked).toBe(0)
+  expect(rerun.issues).toContainEqual({ code: 'INVALID_URI', line: 1, detail: 'Duplicate amount' })
+  expect(rerun.issues).toContainEqual({
+    code: 'LOG_METADATA', line: 1, detail: 'Review order references and payment labels before sharing',
+  })
+  expect(JSON.stringify(rerun.issues)).not.toContain('SYNTHETIC_INV_014')
+  const sync = readFileSync(new URL('./fixtures/walletd-sync-support.txt', import.meta.url), 'utf8')
+  expect(audit(sync, 'test').issues).toEqual([{
+    code: 'LOG_METADATA', line: 2, detail: 'Review gateway request IDs before sharing',
+  }])
+  expect(scanSecrets('INFO vk=test\nINFO VK=unrelated\nVK=\n INFO healthy').masked).toBe(0)
+  expect(scanSecrets('- VK=SYNTHETIC_KEY\nexport VK="SYNTHETIC_KEY"').masked).toBe(2)
+})
 
 it('C03 · contextual metadata keeps the first line per category without echoing values', () => {
   const txid = 'a'.repeat(64)

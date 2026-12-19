@@ -92,7 +92,15 @@ The order comparison is implemented and uses automated C08 mutations. Route aggr
 
 Require results to omit both tuples. Keep malformed, wrong-network and unsupported inputs on their existing M03/M04 paths. Planned route aggregation does not contribute to observed pass counts. C03 additionally checks named order-reference and payment-label findings for omission of values. [M03](MATH-SPEC.md#m03) · [Decision trace](TRACEABILITY.md#checkout-release-decision-trace)
 
+The release wrapper should return 0 for an exact generated match, 1 for duplicate or different amounts, and 2 for empty output or a failed producer even if that producer emitted the exact link. Output should omit the URI and producer diagnostics.
+
+C08/C15 browser acceptance. For a valid but different amount, the local format passes while the supplied order differs. QR and copy actions are unavailable. Opening the submitted-payment branch sends no request. After separate consent, the single transaction POST contains the manually entered ID with no query parameters. A substituted inclusion result reports its source and height, and returning preserves the amount mismatch. Correcting the link and comparing it again enables QR. Editing the reference invalidates this result. This scenario uses synthetic links and a substituted transaction response.
+
+Observed December 19, 2026 UTC on working changes based on `f8bebf90c58933a2a368daf61d78ee3ddfb387f8`, Node 24.21.0. The synthetic Testnet generator passed the release gate, and all five wrapper cases returned their expected result in `pnpm test`. Both `pnpm run test:checkout` and `pnpm run audit:checkout` returned PASS for the bundled control. This run exercised the workflow command locally.
+
 ### C03 / C08 · source-informed support ticket
+
+The BTCPay-inspired checkout excerpt uses synthetic JSON events and a separate Compose config line. Mask only the `VK` value, keep the duplicate-amount URI intact, and report `invoiceId` as metadata. Lowercase or inline occurrences and empty assignments should not trigger the alias. The separate walletd sync excerpt yields a gateway ID warning. A logged 504 supplies no live network verdict. [Checkout excerpt](../tests/fixtures/checkout-support.txt) · [Walletd sync excerpt](../tests/fixtures/walletd-sync-support.txt)
 
 Expected. A synthetic ticket containing a viewing key, a zcashd transaction marker,
 named lightwalletd metadata, and W5 blocks. Local redaction masks the key. A rerun

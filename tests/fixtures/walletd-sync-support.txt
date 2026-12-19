@@ -1,0 +1,2 @@
+INFO rocket::server sync_info POST /sync_info
+WARN rocket::response::debug upstream returned 504 Gateway Timeout headers={"fly-request-id":"SYNTHETIC_GATEWAY_014","content-type":"text/html"}

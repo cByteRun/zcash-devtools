@@ -18,7 +18,8 @@ import { localQr } from '../engine/zip321Builder'
 import walletObservations from '../engine/walletObservations.json'
 import w5Regression from '../../tests/fixtures/w5-regression.sh?raw'
 import type { NetResult, Network } from '../../shared/contracts'
-import { verdict } from '../engine/decide'
+import { MAX, verdict } from '../engine/decide'
+import type { comparePaymentOrder } from '../engine/sdk'
 import c from '../App.module.css'
 const labels: Record<Status, string> = {
   BLOCK: 'Stop',
@@ -101,11 +102,8 @@ function W5Regression() {
         Copy CI regression check <Copy aria-hidden="true" />
       </button>
       <p role="status">{message}</p>
-      <p>To check your own generator in release CI, write its Testnet payment link to a local file and run:</p>
-      <pre><code>node scripts/privacy-ci.mjs --strict --testnet --require-uri &lt; payment-uri.txt</code></pre>
-      <p>Use a synthetic order. Exit 0 requires a passing payment link. Any other exit blocks the check.</p>
-      <p>To verify the recipient, amount and memo, write the expected link from the synthetic order separately from the generator output.</p>
-      <pre><code>node scripts/privacy-ci.mjs --strict --testnet --require-uri --expect-uri=order.uri &lt; payment-uri.txt</code></pre>
+      <p>Release CI runs the Testnet generator and compares its output with an independent order fixture.</p>
+      <pre><code>pnpm run test:checkout</code></pre>
     </div>
   )
 }
@@ -124,6 +122,11 @@ type Props = {
   openReport: () => void
   openRules: () => void
   openNetwork: () => void
+  openTransaction: () => void
+  reference: string
+  setReference: (value: string) => void
+  comparison: ReturnType<typeof comparePaymentOrder> | undefined
+  compareReference: () => void
 }
 export function VerdictTrafficLight(p: Props) {
   const [copied, setCopied] = useState(''),
@@ -139,11 +142,16 @@ export function VerdictTrafficLight(p: Props) {
   const payment = p.audit.kind === 'ZIP-321' && !first
     ? new URL(p.audit.copy.trim())
     : null
-  const title = payment ? 'Payment link passed' : secret
+  const comparing = !!p.reference.trim()
+  const orderMatches = p.comparison?.length === 0
+  const canShare = !comparing || orderMatches
+  const title = payment ? 'Payment link passed format checks' : secret
     ? 'Stop. Keep this log private'
     : !first || status === 'UNKNOWN'
       ? labels[status]
-      : labels[status] + '. ' + (first.detail || rules[first.code][1])
+      : status === 'WARN' && first.detail?.startsWith('Review ')
+        ? first.detail
+        : labels[status] + '. ' + (first.detail || rules[first.code][1])
   const description = secret
     ? 'The log may contain a secret. Remove it from the copy before sharing.'
     : duplicateAmount
@@ -151,7 +159,7 @@ export function VerdictTrafficLight(p: Props) {
       : first
         ? rules[first.code][2]
         : payment
-          ? 'This payment link passed the supported local checks. Review the recipient and amount below.'
+          ? 'The link passed the ZIP-321 and address checks for the selected network.'
           : 'The supported checks found no issues. Review the text before sharing.'
   async function action() {
     if (secret) return p.mask()
@@ -172,9 +180,43 @@ export function VerdictTrafficLight(p: Props) {
           {p.audit.kind} · {p.audit.elapsed} ms
         </small>
       </div>
-      <Banner status={status} title={title}>
-        {description}
-      </Banner>
+      {payment && p.comparison !== undefined ? (
+        <>
+          <Banner status={orderMatches ? 'PASS' : p.comparison ? 'BLOCK' : 'UNKNOWN'}
+            title={orderMatches ? 'Order matches' : p.comparison ? 'Stop. Order differs' : 'Expected link could not be checked'}>
+            {orderMatches
+              ? 'Recipient, amount, and memo match. Release CI uses the same comparison.'
+              : p.comparison
+                ? 'Different fields: ' + p.comparison.join(', ') + '. Correct the checkout link and recheck.'
+                : 'Use a passing single-recipient ZIP-321 link for the selected network, up to 256 KiB.'}
+          </Banner>
+          {!!p.comparison?.length && (
+            <div className={c.resultAction}>
+              <button className={c.primary} onClick={() => p.edit()}>Review payment link <ArrowRight /></button>
+            </div>
+          )}
+        </>
+      ) : (
+        <Banner status={status} title={title}>{description}</Banner>
+      )}
+      {first && (
+        <div className={c.resultAction}>
+          <button className={c.primary} onClick={action}>
+            {secret
+              ? 'Create redacted copy'
+              : duplicateAmount
+                ? first.line ? 'Fix amount on line ' + first.line : 'Fix payment amount'
+                : first.line ? 'Review line ' + first.line : 'Review input'}
+            {secret ? <Copy /> : <ArrowRight />}
+          </button>
+          {secret && <p className={c.note}>A separate copy preserves the original</p>}
+          {urls?.length === 1 && (
+            <button className={c.link} onClick={() => p.isolate(urls[0])}>
+              Check payment link separately
+            </button>
+          )}
+        </div>
+      )}
       <div className={c.findings}>
         {p.hasCopy && p.audit.kind === 'Log' && !secret && (
           <div className={c.checked}>
@@ -202,7 +244,7 @@ export function VerdictTrafficLight(p: Props) {
                 <ChevronRight />
               </summary>
               <p>{why}</p>
-              {f.code === 'LOG_METADATA' && f.line && (
+              {!secret && f.code === 'LOG_METADATA' && f.line && (
                 <button className={c.link} onClick={() => p.edit(f.line)}>
                   Review line {f.line} in input
                 </button>
@@ -225,7 +267,7 @@ export function VerdictTrafficLight(p: Props) {
             </details>
           )
         })}
-        {!first && (
+        {!first && !payment && (
           <>
             <div className={c.checked}>
               <CircleCheck />
@@ -238,25 +280,9 @@ export function VerdictTrafficLight(p: Props) {
           </>
         )}
       </div>
-      <button className={c.primary} onClick={action}>
-        {secret
-          ? 'Create redacted copy'
-          : first
-            ? duplicateAmount
-              ? first.line ? 'Fix amount on line ' + first.line : 'Fix payment amount'
-              : first.line ? 'Review line ' + first.line : 'Review input'
-            : copied || (payment ? 'Copy checked payment link' : 'Copy checked text')}
-        {secret || !first ? <Copy /> : <ArrowRight />}
-      </button>
-      <div className={c.note}>
-        {secret ? 'A separate copy preserves the original' : 'Local result · browser checks only'}
-      </div>
-      {p.backToLog && (
-        <button className={c.link} onClick={p.backToLog}>Back to redacted log</button>
-      )}
-      {urls?.length === 1 && (
-        <button className={c.link} onClick={() => p.isolate(urls[0])}>
-          Check payment link separately
+      {!first && !payment && (
+        <button className={c.primary} onClick={action}>
+          {copied || 'Copy checked text'} <Copy />
         </button>
       )}
       {payment && (
@@ -270,7 +296,28 @@ export function VerdictTrafficLight(p: Props) {
               ? payment.searchParams.get('amount') + (p.net === 'test' ? ' TAZ' : ' ZEC')
               : 'Unspecified'}</strong>
           </p>
-          {image === 'error' ? (
+          <details open={comparing || undefined} className={c.orderReview}>
+            <summary>Compare with expected order</summary>
+            <p>Paste a ZIP-321 link from the order record or test fixture. Both links stay in this tab.</p>
+            <textarea
+              className={c.tx}
+              aria-label="Expected order payment URI"
+              placeholder="Paste the expected zcash: URI"
+              spellCheck={false}
+              autoComplete="off"
+              autoCapitalize="off"
+              autoCorrect="off"
+              rows={2}
+              maxLength={MAX}
+              value={p.reference}
+              onChange={(event) => p.setReference(event.target.value)}
+            />
+            <button className={c.secondary} disabled={!comparing} onClick={p.compareReference}>
+              Compare order
+            </button>
+            {comparing && p.comparison === undefined && <p>Compare the order to enable QR and copying.</p>}
+          </details>
+          {canShare && (image === 'error' ? (
             <p role="alert">The URI is too long for a QR code or failed validation.</p>
           ) : image ? (
             <>
@@ -281,7 +328,7 @@ export function VerdictTrafficLight(p: Props) {
             </>
           ) : (
             <button
-              className={c.secondary}
+              className={c.primary}
               onClick={async () => {
                 try {
                   setImage(await localQr(p.audit.copy, p.net))
@@ -292,13 +339,26 @@ export function VerdictTrafficLight(p: Props) {
             >
               Create QR code locally
             </button>
-          )}
+          ))}
+          {canShare && <button className={c.link} onClick={action}>
+            {copied || 'Copy checked payment link'} <Copy size={17} />
+          </button>}
         </div>
+      )}
+      {p.backToLog && (
+        <button className={c.link} onClick={p.backToLog}>Back to redacted log</button>
       )}
       {p.remote && (
         <button className={c.link} onClick={p.openNetwork}>
           Network result · {p.remote.code ? rules[p.remote.code][1] : 'Verification passed'}
         </button>
+      )}
+      {!p.offline && !secret && (p.audit.kind === 'ZIP-321' || p.hasCopy) && (
+        <details className={c.transactionHelp}>
+          <summary>Payment already submitted?</summary>
+          <p>A link check covers the request. To investigate a pending transfer, use the transaction ID from the wallet.</p>
+          <button className={c.link} onClick={p.openTransaction}>Check a submitted transaction</button>
+        </details>
       )}
       {first && !p.offline ? (
         <button className={c.bottom} onClick={p.openReport}>

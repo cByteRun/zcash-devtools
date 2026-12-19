@@ -44,7 +44,11 @@ Choose a network, paste a log, address, or URI, and select **Check**. Use synthe
 
 For support tickets, expand the metadata findings and use **Review line** to select the matching transaction ID, network fields, or named payment timing and amount fields. Review those lines before sharing the copy. Key masking leaves those metadata values in the local copy for review. [Support-ticket evidence](.specs/USEFULNESS-AND-CREATIVITY.md#support-ticket-evidence-and-product-scope)
 
+The empty editor offers three synthetic examples. **Checkout bug** runs the mixed log with an expected order ready for rechecking. After masking the config value, the URI still blocks on the duplicate amount. **Wrong order amount** immediately compares a valid payment link with a different expected amount. **Walletd timeout** shows the gateway request ID warning from the pasted log. All three open in Testnet and run locally. **Clear** returns to the example choices. [Checkout excerpt](tests/fixtures/checkout-support.txt) · [Expected order](tests/fixtures/checkout-order.txt) · [Walletd sync excerpt](tests/fixtures/walletd-sync-support.txt)
+
 In the expanded duplicate-amount finding, use **Copy CI regression check** to capture the public W5 failure and its passing correction. Run the script from this repository root using a POSIX shell and Node 24+. The preview contains public Testnet fixtures.
+
+After a standalone payment link passes, open **Compare with expected order** and paste a reference URI from the order record or test fixture. The browser compares recipient, integer amount and memo with the same comparator as release CI. If a reference is supplied, correct mismatches and rerun before copying the link or creating its QR. For a payment the wallet already submitted, **Payment already submitted?** opens a separate transaction lookup that asks for the ID and explicit consent.
 
 ### CI and TypeScript
 
@@ -58,7 +62,13 @@ node scripts/privacy-ci.mjs --testnet < application.log
 JSON includes the verdict, network, codes, priorities, and line numbers where available. Exit 0 means PASS or an allowed WARN. Exit 1 means BLOCK or WARN in strict mode. Exit 2 means UNKNOWN or an input error. The GitHub Actions workflow checks the build, the fixed corpus, and any `payments/*.uri` or `payments/*.log` files. Run checks for confidential inputs on your own device. [GitHub Actions workflow](.github/workflows/privacy-ci.yml)
 
 
-For a release check, run your checkout generator against a synthetic order and save its single Testnet payment link locally. Run `node scripts/privacy-ci.mjs --strict --testnet --require-uri < payment-uri.txt` only after the generator succeeds. This requires one passing ZIP-321 link, including when the generator exits successfully with empty output or prints a log instead. Create an independent reference link from the synthetic order and add `--expect-uri=order.uri` to compare the exact recipient, integer amount, and memo bytes. The command emits only mismatched field names. Keep both links local.
+The CI workflow runs `pnpm run test:checkout` against the repository's Testnet generator and independent order fixture. For another generator, pass the expected URI file and the command that emits the Testnet link for that synthetic order.
+
+```sh
+pnpm run audit:checkout order.uri -- node checkout-generator.mjs
+```
+
+The command validates the successful generator output and compares the recipient, integer amount and memo bytes with the reference. Any nonzero exit blocks the job. Both links stay local and the JSON reports mismatches by field name.
 
 The [checkout study](.specs/USEFULNESS-AND-CREATIVITY.md#checkout-study-kit) includes runnable paired Testnet tasks, a baseline inspector and an outcome scorer.
 
@@ -75,6 +85,7 @@ The SDK exports `inspectPayment(text, network)` and `compareWallets(uri, network
 
 ```sh
 pnpm test
+pnpm run test:checkout
 pnpm run build
 pnpm run test:bundle
 pnpm exec playwright install chromium
@@ -82,6 +93,8 @@ pnpm run test:browser
 ```
 
 Set `CHROME_PATH` to use an existing Chrome executable. The 30 fixed cases cover SDK, CLI, and the bundled Worker. The Worker timing report measures Node execution. Browser acceptance, live RPC, payment, and inference have their own evidence. [Fixed corpus](tests/fixtures/golden.json) · [Worker timing](evidence/worker.json) · [Use cases](.specs/USE-CASES.md) · [Capacity tests](.specs/capacity-tests.md) · [Forward tests](.specs/forward-tests.md) · [FT02 paid browser run](evidence/2026-12-19-ft02-browser.md) · [Category VI checkpoint and two-wallet results](evidence/2026-12-19-category-vi-checkpoint.md)
+
+In the browser walkthrough, the mixed log blocks before and after redaction for different reasons. Fixing the duplicate amount yields a passing payment link and enables a QR after recipient and amount review. [Judge walkthrough and responsive browser audit](evidence/2026-12-19-judge-browser-audit.md)
 
 ## 7. Project Limitations
 

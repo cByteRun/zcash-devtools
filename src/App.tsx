@@ -2,13 +2,24 @@ import { useRef, useState, useEffect } from 'react'
 import { ArrowLeft, ChevronRight, FileText, LockKeyhole, X } from 'lucide-react'
 import { priority, type Audit, type NetResult, type Network, type Finding } from '../shared/contracts'
 import { MAX, order } from './engine/decide'
+import { comparePaymentOrder } from './engine/sdk'
 import LocalWorker from './preflight.worker?worker&inline'
 
 import { PreflightInput } from './components/PreflightInput'
 import { Empty, VerdictTrafficLight } from './components/VerdictTrafficLight'
 import { NetworkStatusPill } from './components/NetworkStatusPill'
 import { IncidentReportCard } from './components/IncidentReportCard'
+import checkoutExample from '../tests/fixtures/checkout-support.txt?raw'
+import walletdExample from '../tests/fixtures/walletd-sync-support.txt?raw'
+import orderExample from '../tests/fixtures/checkout-order.txt?raw'
 import c from './App.module.css'
+
+const exampleOrder = orderExample.trim()
+const examples = [
+  { label: 'Checkout bug', text: checkoutExample.trimEnd(), reference: exampleOrder },
+  { label: 'Wrong order amount', text: exampleOrder.replace('amount=0.0005', 'amount=0.01'), reference: exampleOrder },
+  { label: 'Walletd timeout', text: walletdExample.trimEnd(), reference: '' },
+]
 
 function Layers() {
   return (
@@ -42,12 +53,14 @@ function Layers() {
     </svg>
   )
 }
-type Panel = 'result' | 'network' | 'report' | 'rules'
+type Panel = 'result' | 'network' | 'transaction' | 'report' | 'rules'
 export default function App() {
   const offline = typeof location !== 'undefined' && location.protocol === 'file:'
   const [text, setText] = useState(''),
     [original, setOriginal] = useState(''),
     [redactedLog, setRedactedLog] = useState(''),
+    [reference, setReference] = useState(''),
+    [comparison, setComparison] = useState<ReturnType<typeof comparePaymentOrder>>(),
     [audit, setAudit] = useState<Audit | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
@@ -82,13 +95,13 @@ export default function App() {
     cancel()
     setText(value)
     setAudit(null)
+    setComparison(undefined)
     setError('')
     setBusy(false)
 
-    setRemote(undefined)
     setPanel('result')
   }
-  function execute(value: string, network: Network) {
+  function execute(value: string, network: Network, expectedOrder?: string) {
     cancel()
     if (!value.trim() || new TextEncoder().encode(value).length > MAX) {
       setError(
@@ -101,6 +114,7 @@ export default function App() {
     setBusy(true)
     setError('')
     setAudit(null)
+    setComparison(undefined)
     setPanel('result')
     const id = runId.current,
       start = performance.now()
@@ -115,6 +129,8 @@ export default function App() {
           ? { ...data, elapsed: Math.ceil(performance.now() - start) }
           : { issues: [{ code: 'WORKER_ERROR' }], kind: 'Error', masked: 0, copy: '', elapsed: 0 },
       )
+      if (expectedOrder && data?.kind === 'ZIP-321' && !data.issues.length)
+        setComparison(comparePaymentOrder(data.copy, expectedOrder, network))
       open('result')
     }
     try {
@@ -186,12 +202,22 @@ export default function App() {
             original={!!original && !redactedLog}
             paymentLink={!!redactedLog}
             result={audit}
+            examples={text || original || redactedLog || busy ? [] : examples}
+            runExample={(example) => {
+              setText(example.text)
+              setNet('test')
+              setReference(example.reference)
+              setRemote(undefined)
+              execute(example.text, 'test', example.reference)
+            }}
             change={reset}
             run={() => execute(text, net)}
             clear={() => {
               reset('')
               setOriginal('')
               setRedactedLog('')
+              setReference('')
+              setRemote(undefined)
             }}
             restore={() => {
               reset(original)
@@ -248,13 +274,25 @@ export default function App() {
                   {...{ issues, mask, edit }}
                   openReport={() => open('report')}
                   openNetwork={() => open('network')}
+                  openTransaction={() => open('transaction')}
+                  reference={reference}
+                  comparison={comparison}
+                  setReference={(value) => {
+                    setReference(value)
+                    setComparison(undefined)
+                  }}
+                  compareReference={() => {
+                    setComparison(comparePaymentOrder(audit.copy, reference, net))
+                    open('result')
+                  }}
                   openRules={() => open('rules')}
                 />
               ) : (
                 <Empty />
               ))}
-            {panel === 'network' && (
-              <NetworkStatusPill key={net} net={net} result={remote} checked={setRemote} />
+            {(panel === 'network' || panel === 'transaction') && (
+              <NetworkStatusPill key={net + panel} net={net} result={remote} checked={setRemote}
+                startWithTransaction={panel === 'transaction'} />
             )}
             {panel === 'report' && (
               <IncidentReportCard

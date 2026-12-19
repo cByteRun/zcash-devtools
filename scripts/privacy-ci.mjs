@@ -1,13 +1,10 @@
 #!/usr/bin/env node
 import { closeSync, openSync, readSync } from 'node:fs'
-import { paymentFields } from '../src/engine/compatEngine.ts'
-import { inspectPayment } from '../src/engine/sdk.ts'
+import { comparePaymentOrder, inspectPayment, singlePaymentURI } from '../src/engine/sdk.ts'
 import { MAX } from '../src/engine/decide.ts'
 const args = process.argv.slice(2)
 const expectedOption = args.filter((arg) => arg.startsWith('--expect-uri='))
-const singleURI = (text) => /^zcash:[^\s]+$/i.test(text)
-
-function expectedPayment(path, network) {
+function readReference(path) {
   const fd = openSync(path, 'r')
   try {
     const bytes = Buffer.alloc(MAX + 1)
@@ -18,8 +15,7 @@ function expectedPayment(path, network) {
       size += count
     }
     if (size > MAX) return null
-    const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(0, size)).trim()
-    return singleURI(text) && inspectPayment(text, network).status === 'PASS' ? paymentFields(text) : null
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(0, size))
   } finally {
     closeSync(fd)
   }
@@ -41,24 +37,21 @@ if (args.length === 1 && args[0] === '--help') {
       chunks.push(chunk)
     }
     const text = new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks))
-    if (args.includes('--require-uri') && !singleURI(text.trim())) {
+    if (args.includes('--require-uri') && !singlePaymentURI(text.trim())) {
       console.log(JSON.stringify({ version: 1, status: 'UNKNOWN', error: 'EXPECTED_URI' }))
       process.exitCode = 2
     } else {
       const result = inspectPayment(text, args.includes('--testnet') ? 'test' : 'main')
       if (result.status === 'PASS' && expectedOption.length) {
-        let expected
+        let mismatches = null
         try {
-          expected = expectedPayment(expectedOption[0].slice('--expect-uri='.length), result.network)
-        } catch {
-          expected = null
-        }
-        const actual = paymentFields(text.trim())
-        if (!expected || !actual) {
+          const reference = readReference(expectedOption[0].slice('--expect-uri='.length))
+          if (reference !== null) mismatches = comparePaymentOrder(text, reference, result.network)
+        } catch {}
+        if (!mismatches) {
           console.log(JSON.stringify({ ...result, status: 'UNKNOWN', error: 'EXPECTED_ORDER' }))
           process.exitCode = 2
         } else {
-          const mismatches = Object.keys(expected).filter((field) => expected[field] !== actual[field])
           console.log(JSON.stringify({
             ...result,
             status: mismatches.length ? 'BLOCK' : 'PASS',

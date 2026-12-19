@@ -17,6 +17,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm test
+      - run: pnpm run test:checkout
       - run: pnpm run build && pnpm run test:bundle
       - name: Check payment artifacts with the same local engine
         shell: bash
