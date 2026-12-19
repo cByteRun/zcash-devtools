@@ -113,3 +113,10 @@ The checkout study measures a separate absolute amount error in zatoshis
 as |submitted − intended| when a single valid decimal parses. Otherwise the
 measurement is unknown. The exposure count is the number of five fixture
 classes with remaining values. These measures do not change M02 or M03 verdicts.
+
+## Checkout incident rule refinements
+
+- **M01** adds the ZIP-316 Revision 0 UFVK markers `uview1` and `uviewtest1`, case-insensitive, followed by at least four alphanumeric characters. A match is a sensitive pattern. Cryptographic validity is outside this rule.
+- **M02** adds one review category for a single line containing a recognized lightwalletd method (`GetBlockRange` or `GetLatestBlock`), a named address field (`client_ip`, `remote_addr`, `x-forwarded-for`, or `x-real-ip`), and an ISO-style timestamp prefix through seconds. No time windows or joins across records are evaluated.
+- **M03** checks a composed single-recipient URI through the same validator. The builder percent-encodes the label and encodes UTF-8 memo bytes as unpadded Base64URL. M03 still applies the 512-byte decoded limit and recipient constraints.
+- **M04** exposes validated receiver type names. UA typecodes 0, 1, 2 and 3 map to transparent P2PKH, transparent P2SH, Sapling and Orchard. Standalone TEX reports the underlying transparent P2PKH receiver and retains the transparent-funding warning.

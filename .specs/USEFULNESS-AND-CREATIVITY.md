@@ -477,3 +477,20 @@ The checked-in fixtures are capacity exercises. The source reports establish
 that important context can be distributed across services. They do not establish
 that real checkout bundles commonly exceed 256 KiB. Participant time, volume
 distribution and lost-context rates remain unmeasured. [Forward plan](forward-tests.md#ft01ab-mixed-log-study-plan)
+
+## Checkout incident source review · 2026-12-19 UTC
+
+| Area | Source and fixture | Evidence boundary |
+|---|---|---|
+| Secrets and privacy | The seed checkout log combines the first public English BIP-39 test mnemonic, an invented ZIP-316 UFVK marker and a documentation IP. The checkout and scan structure is informed by published support records. | The scanner checks labeled mnemonics and key patterns. The fixture establishes a redaction regression and same-record metadata warning. [Trezor vectors](https://github.com/trezor/python-mnemonic/blob/master/vectors.json) · [ZIP-316](https://zips.z.cash/zip-0316) · [BTCPay support log](https://forum.zcashcommunity.com/t/payment-gateway-btc-pay/40207/40) |
+| ZIP-321 and wallet import | The synthetic indexed URI uses an encoded memo, label and a second recipient. The existing W5 and W1 cases exercise a duplicate amount and its control. | Format checks, rendered QR comparison and wallet import are separate observations. The four requested wallets have no pinned replay in this project. [ZIP-321](https://zips.z.cash/zip-0321) · [W5/W1 observations](../evidence/2026-12-19-category-vi-checkpoint.md) |
+| TEX and receiver structure | The withdrawal fixture uses a Testnet adaptation of a ZIP-320 example. An independent public UA vector is used for decoded receiver assertions. | TEX requires transparent inputs. The receiver list describes the encoded address. Wallet input selection, funding and recipient affiliation need separate evidence. [ZIP-320](https://zips.z.cash/zip-0320) · [UA vectors](https://github.com/zcash/zcash-test-vectors/blob/master/test-vectors/json/unified_address.json) |
+| Infrastructure | The synthetic height log combines the published unexpected-low-height symptom with Zebra's documented lightwalletd cache scenario. | Server-side response time depends on deployment location. Central Asia reachability requires measurements from a client or probe located there. [lightwalletd #400](https://github.com/zcash/lightwalletd/issues/400) · [Zebra documentation](https://github.com/ZcashFoundation/zebra/blob/main/book/src/user/lightwalletd.md) |
+| Paid report | Existing C16 exercises consent, provider confirmation, recovery and costs with controlled test data. | Historical Testnet and a fresh deployed-provider replay have separate evidence. Code-only inputs support prioritized guidance and regression checks. [Overpay order lifecycle](https://overpay.com/docs/protocol/how-overpay-works) · [Historical Testnet evidence](../evidence/2026-12-19-testnet-zecd.md) |
+
+The public Wallet Devtools proposal overlaps on ZIP-321 diagnostics and
+privacy-aware logging. Guard's demonstration starts from an existing support
+artifact or rendered checkout and follows the defect through a local recheck
+and a release gate. Comparative value remains a V1/V7 study question.
+[Wallet Devtools proposal](https://forum.zcashcommunity.com/t/zcash-wallet-devtools-privacy-aware-debugging-toolkit-for-web-developers/59218) ·
+[Category VI](https://buildz.cash/category/developer-tools-infrastructure)

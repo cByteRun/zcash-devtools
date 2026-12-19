@@ -18,10 +18,35 @@ import databaseExample from '../tests/fixtures/invoice-database-support.txt?raw'
 import scanExample from '../tests/fixtures/walletd-scan-support.txt?raw'
 import mixedCheckoutExample from '../tests/fixtures/mixed-checkout-support.txt?raw'
 import mixedWalletdExample from '../tests/fixtures/mixed-walletd-support.txt?raw'
+import seedExample from '../tests/fixtures/seed-checkout-support.txt?raw'
+import heightExample from '../tests/fixtures/lightwalletd-height-support.txt?raw'
+import { test as testRecipient, sapling as testSapling } from '../tests/fixtures/zip321-vectors.json'
 import c from './App.module.css'
 
 const exampleOrder = orderExample.trim()
 const examples = [
+  {
+    label: 'Seed and checkout error', text: seedExample.trimEnd(), reference: exampleOrder,
+    note: 'Invented support log with the public BIP-39 test mnemonic, a fake viewing key, and a duplicate payment amount.',
+    source: 'https://github.com/trezor/python-mnemonic/blob/master/vectors.json', sourceLabel: 'Public mnemonic test vectors',
+  },
+  {
+    label: 'Indexed payment and memo',
+    text: 'zcash:' + testSapling + '?amount=0.0005&memo=ZGVtbw&label=Test%20order&address.1=' + testRecipient + '&amount.1=0.01',
+    reference: '',
+    note: 'Synthetic multi-payment request. Inspect the unsupported scope before relying on wallet import.',
+    source: 'https://zips.z.cash/zip-0321', sourceLabel: 'ZIP-321 indexed parameters and memo rules',
+  },
+  {
+    label: 'TEX withdrawal', text: 'textest1s2rt77ggv6q989lr49rkgzmh5slsksa90ej7wz', reference: '',
+    note: 'Synthetic Testnet adaptation of the ZIP-320 vector. Review transparent funding and receiver type.',
+    source: 'https://zips.z.cash/zip-0320', sourceLabel: 'ZIP-320 TEX specification',
+  },
+  {
+    label: 'Unexpected walletd height', text: heightExample.trimEnd(), reference: '',
+    note: 'Invented reproduction of an unexpectedly low reported height. Check the configured server separately.',
+    source: 'https://github.com/zcash/lightwalletd/issues/400', sourceLabel: 'Public lightwalletd height report',
+  },
   {
     label: 'Mixed checkout log', text: mixedCheckoutExample.trimEnd(), reference: exampleOrder,
     note: 'Synthetic app, proxy, and walletd output. Find the key near startup and the broken ZIP-321 link after line 100.',
@@ -285,6 +310,10 @@ export default function App() {
             paymentLink={!!redactedLog}
             result={audit}
             examples={examples}
+            buildPayment={(uri) => {
+              reset(uri)
+              execute(uri, net)
+            }}
             selectedExample={selectedExample}
             runExample={(example) => {
               setSelectedExample(example.label)

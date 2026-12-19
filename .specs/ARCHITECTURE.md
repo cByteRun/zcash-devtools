@@ -72,3 +72,10 @@ the SDK payment and order checks. `scripts/checkout-qr.mjs` accepts a local
 reference file and PNG on stdin and uses the same check. The Playwright suite
 captures the QR element in CI. PNG bytes and reference terms stay in the
 browser or the local runner. No API, wallet state, or payment account is involved.
+
+The browser payment builder in `src/components/PreflightInput.tsx` sends a
+local URI to `App.tsx` and the existing worker. `decodeAddress` returns
+receiver type names with validated address metadata for the standalone result
+detail in `VerdictTrafficLight.tsx`. These paths use existing request and
+result contracts. The two Node handlers receive the same explicit requests as
+before. [Checkout incident trace](TRACEABILITY.md)

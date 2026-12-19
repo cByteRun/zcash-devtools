@@ -1,0 +1,5 @@
+INFO checkout build=demo order_id=SYNTHETIC_042
+{"event":"wallet_restore_fixture","mnemonic":"abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"}
+DEBUG wallet_export uviewtest1demoviewingkey
+{"time":"2026-12-19T10:15:00Z","method":"GetBlockRange","x-forwarded-for":"192.0.2.42","start_height":3000000}
+INFO checkout uri="zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=0.0005&amount=0.01"

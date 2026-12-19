@@ -55,3 +55,10 @@ screenshot CLI keeps inputs on the local runner and emits a verdict, reason,
 and mismatched field names. The sample CI uses synthetic Testnet orders and
 does not publish the screenshot. Test runners can retain debug traces or
 screenshots according to their own configuration.
+
+The checkout presets and builder remain browser-local. Named RPC address and
+timestamp fields receive a same-record review warning. They are retained in the
+copy for manual review. Clearing the editor removes the active input and its
+recoverable copy from the app state. Any downloaded copy is managed outside
+the app. The source links open only through an explicit navigation. The
+network and report flows continue to use their separate consent controls.

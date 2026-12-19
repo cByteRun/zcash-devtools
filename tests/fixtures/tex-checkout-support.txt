@@ -1,0 +1,2 @@
+INFO synthetic withdrawal order_id=SYNTHETIC_TEX_001
+INFO checkout uri="zcash:textest1s2rt77ggv6q989lr49rkgzmh5slsksa90ej7wz?amount=0.0005"

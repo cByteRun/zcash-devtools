@@ -263,3 +263,30 @@ viewport, with 100 samples per viewport. The new browser and CLI cases agreed
 on stale, corrected, and unreadable rendered QR images. The browser replayed
 the stale upload offline. Independent merchant checkout and wallet replay
 remain open. This working tree has no submission SHA.
+
+### Checkout incident acceptance
+
+C01/C03 expect two masked spans in the seed checkout fixture, a preserved
+duplicate amount and same-record RPC metadata. The separate-line control
+must omit the combined metadata warning. C08 covers the builder, QR and
+unsupported indexed request. C12 checks the TEX receiver and funding warning.
+C15 and C16 check separate consent, a controlled RPC timeout, and the outgoing
+code payload with the invoice service disabled in the scenario.
+
+Observed on 2026-12-19 UTC using Node 24.21.0, pnpm 10.33.1 and Google
+Chrome 155.0.8059.39. The candidate working tree was based on
+`e485d319841472910f4ae325bc1934529ffb6059`. Built client asset SHA-256
+`114790e40015160a2e7f02a7ce35009578fa38ec31fbe1ed3fe1ddc81fc9074e`.
+This evidence covers that working tree. A submission commit has yet to be pinned.
+
+| Command | Observed result |
+|---|---|
+| `pnpm test` | 116 passed. The restricted run failed to spawn Node for two existing CLI tests. Both passed when process execution was allowed. |
+| `pnpm run build` | Passed, including the offline HTML build. |
+| `pnpm run test:bundle` | 30 bundled worker matches. Node worker p95 was 1.95 ms for 256 KiB. |
+| `CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser` | 34 passed across desktop and mobile. At 256 KiB, p95 was 121.3 ms desktop and 125.9 ms mobile over 100 runs each. |
+| `pnpm run test:checkout` | PASS for the generator fixture after child process execution was allowed. |
+
+The capacity run controlled network and payment responses. For actual payment
+of 0.0005 TAZ, billed inference of USD 0.000222, and report recovery on a
+second process, see the [historical FT02 browser run](../evidence/2026-12-19-ft02-browser.md).

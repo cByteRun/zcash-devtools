@@ -47,3 +47,15 @@ For a separate checkout, use a cropped screenshot and the expected Testnet
 URI from an independent order record. The screenshot CLI can enforce the
 same decision after Playwright captures the rendered QR. A missing or
 unreadable QR cannot establish readiness.
+
+## Sourced checkout incident walkthrough
+
+The **Seed and checkout error** preset exercises local masking before an amount
+repair. The **Indexed payment and memo** preset shows the current unsupported
+scope and import evidence needed for each wallet. The empty editor can build a
+single-recipient URI, which takes the same validation path as pasted input.
+The **TEX withdrawal** preset opens receiver details and a transparent funding
+warning. **Unexpected walletd height** is a static log example. **Check network**
+requests an independent server result after consent. **Overpay AI analysis**
+previews approved codes and priorities before enabling the purchase action.
+[Walkthrough and acceptance](USE-CASES.md#two-minute-checkout-incident-walkthrough)

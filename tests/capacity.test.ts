@@ -9,6 +9,7 @@ import App from '../src/App'
 import { audit, verdict, MAX } from '../src/engine/decide'
 import { amount, checkAddress } from '../src/engine/compatEngine'
 import { scanSecrets, entropy } from '../src/engine/privacyScanner'
+import { decodeAddress } from '../src/engine/address'
 import { examples, link } from './fixtures/examples'
 import { paymentURI, qr } from '../src/engine/zip321Builder'
 import { compare, txStatus } from '../lib/networkReadiness'
@@ -65,6 +66,32 @@ it('C03 · address co-disclosure in one record', () => {
 it('C04 · metadata', () => {
   expect(codes('INFO https://example.invalid/?memo=YQ txid=' + 'a'.repeat(64))).toEqual(['LOG_METADATA'])
   expect(status('INFO cleaned')).toBe('PASS')
+})
+it('C01/C03/C08 · support copy preserves checkout and RPC context', () => {
+  const input = readFileSync('tests/fixtures/seed-checkout-support.txt', 'utf8')
+  const result = audit(input, 'test')
+  expect(result.masked).toBe(2)
+  expect(result.copy.split('\n').slice(1, 3)).toEqual([
+    '{"event":"wallet_restore_fixture","mnemonic":"[REDACTED_ZEC_KEY]"}',
+    'DEBUG wallet_export [REDACTED_ZEC_KEY]',
+  ])
+  const recheck = audit(result.copy, 'test')
+  expect(recheck.masked).toBe(0)
+  expect(recheck.issues).toContainEqual({ code: 'INVALID_URI', line: 5, detail: 'Duplicate amount' })
+  expect(recheck.issues).toContainEqual({
+    code: 'LOG_METADATA', line: 4, detail: 'Review the client network and RPC timestamp recorded together',
+  })
+  expect(audit('INFO GetBlockRange client_ip=192.0.2.42\nINFO time=2026-12-19T10:15:00Z', 'test').issues)
+    .not.toContainEqual(expect.objectContaining({ detail: 'Review the client network and RPC timestamp recorded together' }))
+  expect(scanSecrets('INFO uviewer_started=true').masked).toBe(0)
+})
+it('C09/C12 · decoded receiver types and transparent funding warning', () => {
+  expect(decodeAddress(v.synthetic.textest)).toEqual({
+    net: 'test', kind: 'TEX', receivers: ['Transparent P2PKH'],
+  })
+  expect(decodeAddress(z.unified)).toMatchObject({ kind: 'Unified', receivers: expect.arrayContaining(['Orchard']) })
+  const log = readFileSync('tests/fixtures/tex-checkout-support.txt', 'utf8')
+  expect(audit(log, 'test').issues).toContainEqual({ code: 'TRANSPARENT_INPUTS_REQUIRED', line: 2 })
 })
 it('C05 · integer zatoshis', () => {
   for (const [s, n] of [

@@ -19,6 +19,7 @@ import walletObservations from '../engine/walletObservations.json'
 import { test as testRecipient } from '../../tests/fixtures/zip321-vectors.json'
 import type { NetResult, Network } from '../../shared/contracts'
 import { MAX, verdict } from '../engine/decide'
+import { decodeAddress } from '../engine/address'
 import { inspectPayment, type comparePaymentOrder } from '../engine/sdk'
 import c from '../App.module.css'
 const labels: Record<Status, string> = {
@@ -144,6 +145,9 @@ export function VerdictTrafficLight(p: Props) {
     ? new URL(p.audit.copy.trim())
     : null
   const comparing = !!p.reference.trim()
+  const recipient = !secret && (p.audit.kind === 'Address' || payment)
+    ? decodeAddress(payment ? payment.pathname || payment.searchParams.get('address') || '' : p.audit.copy.trim())
+    : undefined
   const orderMatches = p.comparison?.length === 0
   const canShare = !comparing || orderMatches
   const title = payment ? 'Payment link passed format checks' : secret
@@ -219,6 +223,23 @@ export function VerdictTrafficLight(p: Props) {
         </div>
       )}
       <div className={c.findings}>
+        {p.audit.kind === 'ZIP-321' && !secret && (
+          <details>
+            <summary>Wallet import coverage</summary>
+            <p>Import of this exact request, including memo and indexed payments, needs a versioned wallet test.</p>
+            <ul>{['Zashi', 'Ywallet', 'Edge', 'Nighthawk'].map((wallet) => (
+              <li key={wallet}>{wallet} · unverified in this project</li>
+            ))}</ul>
+          </details>
+        )}
+        {typeof recipient === 'object' && (
+          <details>
+            <summary>Recipient and receiver types</summary>
+            <p>{recipient.net === 'test' ? 'Testnet' : 'Mainnet'} · {recipient.kind}</p>
+            <ul>{recipient.receivers.map((receiver) => <li key={receiver}>{receiver}</li>)}</ul>
+            <p>The wallet chooses the transaction inputs and the receiver it uses.</p>
+          </details>
+        )}
         {p.hasCopy && p.audit.kind === 'Log' && !secret && (
           <div className={c.checked}>
             <CircleCheck />

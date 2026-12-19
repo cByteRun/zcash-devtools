@@ -59,7 +59,10 @@ function bech(address: string, modern: boolean) {
   return { hrp, bytes: Uint8Array.from(out) }
 }
 // ZIP-316 structural decoding. No spending or key derivation.
-function unified(hrp: string, bytes: Uint8Array): boolean | undefined {
+const receiverTypes = ['Transparent P2PKH', 'Transparent P2SH', 'Sapling', 'Orchard'] as const
+type Receiver = typeof receiverTypes[number]
+
+function unified(hrp: string, bytes: Uint8Array): Receiver[] | false | undefined {
   if (bytes.length < 48) return false
   const size = Math.min(64, Math.floor(bytes.length / 2))
   const left = bytes.subarray(0, size),
@@ -80,8 +83,8 @@ function unified(hrp: string, bytes: Uint8Array): boolean | undefined {
     }
   }
   if (bytes.slice(-16).some((b, i) => b !== (hrp.charCodeAt(i) || 0))) return false
-  let last = -1,
-    shielded = false
+  let last = -1
+  const receivers: Receiver[] = []
   for (let i = 0; i < bytes.length - 16;) {
     const type = bytes[i++],
       length = bytes[i++]
@@ -94,12 +97,12 @@ function unified(hrp: string, bytes: Uint8Array): boolean | undefined {
     )
       return false
     last = type
-    shielded ||= type >= 2
+    receivers.push(receiverTypes[type])
     i += length
   }
-  return shielded
+  return last >= 2 ? receivers : false
 }
-type Decoded = { net: Network; kind: 'TEX' | 'Sapling' | 'Unified' | 'Transparent' }
+type Decoded = { net: Network; kind: 'TEX' | 'Sapling' | 'Unified' | 'Transparent'; receivers: Receiver[] }
 export function decodeAddress(s: string): Decoded | 'invalid' | 'unsupported' {
   if (s.length > 2048) return 'unsupported'
   if (/^(t1|t3|tm|t2)/.test(s)) {
@@ -107,7 +110,11 @@ export function decodeAddress(s: string): Decoded | 'invalid' | 'unsupported' {
     if (b?.length !== 22) return 'invalid'
     const id = b[0] * 256 + b[1]
     if ([0x1cb8, 0x1cbd, 0x1d25, 0x1cba].includes(id))
-      return { kind: 'Transparent', net: [0x1cb8, 0x1cbd].includes(id) ? 'main' : 'test' }
+      return {
+        kind: 'Transparent',
+        net: [0x1cb8, 0x1cbd].includes(id) ? 'main' : 'test',
+        receivers: [[0x1cb8, 0x1d25].includes(id) ? 'Transparent P2PKH' : 'Transparent P2SH'],
+      }
     return 'invalid'
   }
   const match = /^(tex|textest|zs|ztestsapling|u|utest)1/i.exec(s)
@@ -116,13 +123,13 @@ export function decodeAddress(s: string): Decoded | 'invalid' | 'unsupported' {
     kind = hrp.startsWith('tex') ? 'TEX' : hrp.startsWith('z') ? 'Sapling' : 'Unified'
   const decoded = bech(s, kind !== 'Sapling')
   if (!decoded || hrp !== decoded.hrp) return 'invalid'
-  const valid =
+  const receivers: Receiver[] | false | undefined =
     kind === 'Unified'
       ? unified(hrp, decoded.bytes)
-      : decoded.bytes.length === (kind === 'TEX' ? 20 : 43)
-  return valid === undefined
+      : decoded.bytes.length === (kind === 'TEX' ? 20 : 43) && [kind === 'TEX' ? 'Transparent P2PKH' : 'Sapling']
+  return receivers === undefined
     ? 'unsupported'
-    : valid
-      ? { net: hrp.includes('test') ? 'test' : 'main', kind }
+    : receivers
+      ? { net: hrp.includes('test') ? 'test' : 'main', kind, receivers }
       : 'invalid'
 }

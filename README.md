@@ -40,6 +40,8 @@ Open the generated `DevGuard.html` for offline checks. The standalone file block
 
 ### Browser
 
+Follow the [two-minute checkout incident walkthrough](.specs/USE-CASES.md#two-minute-checkout-incident-walkthrough) for a source-linked support log, ZIP-321 builder, TEX receiver inspection, independent server check, and Overpay consent.
+
 Select **Verify checkout QR → Stale QR after order change**. Check Order A,
 switch to Order B, and check again. The link and order move to B while the
 QR still encodes A. The result shows the amount mismatch. Select **Update QR

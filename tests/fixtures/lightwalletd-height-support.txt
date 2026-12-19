@@ -1,0 +1,2 @@
+{"app":"lightwalletd","level":"info","event":"synthetic_cache_progress","height":3000000}
+{"app":"lightwalletd","level":"warn","msg":"GetLatestBlock","time":"2026-12-19T10:15:00Z","remote_addr":"192.0.2.81","height":1000}

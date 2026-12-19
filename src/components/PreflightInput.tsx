@@ -14,6 +14,7 @@ type Props = {
   examples: { label: string; text: string; reference: string; note: string; source: string; sourceLabel: string }[]
   selectedExample: string
   runExample: (example: Props['examples'][number]) => void
+  buildPayment: (uri: string) => void
 
   error: string
   change: (s: string) => void
@@ -38,6 +39,32 @@ export function PreflightInput(p: Props) {
         )}
       </div>
       <p className={c.inputHelp}>Application log, address, or ZIP-321 URI · up to 256 KiB</p>
+      {!p.text && !p.original && (
+        <details>
+          <summary>Build a payment link</summary>
+          <form className={c.stack} onSubmit={(event) => {
+            event.preventDefault()
+            const fields = new FormData(event.currentTarget)
+            const recipient = String(fields.get('recipient')).trim()
+            const amount = String(fields.get('amount')).trim()
+            const label = String(fields.get('label'))
+            const memo = String(fields.get('memo'))
+            const bytes = new TextEncoder().encode(memo)
+            const encodedMemo = btoa(String.fromCharCode(...bytes)).replace(/=+$/, '').replaceAll('+', '-').replaceAll('/', '_')
+            const query = ['amount=' + encodeURIComponent(amount)]
+            if (label) query.push('label=' + encodeURIComponent(label))
+            if (memo) query.push('memo=' + encodedMemo)
+            p.buildPayment('zcash:' + recipient + '?' + query.join('&'))
+          }}>
+            <label>Recipient <input name="recipient" required pattern="[a-zA-Z0-9]+" maxLength={2048} /></label>
+            <label>Amount <input name="amount" required inputMode="decimal" maxLength={32} /></label>
+            <label>Label <input name="label" maxLength={256} /></label>
+            <label>Memo <input name="memo" maxLength={512} /></label>
+            <p>Anyone with the URI or QR can read the label and decode the memo.</p>
+            <button type="submit" className={c.secondary}>Build and check link</button>
+          </form>
+        </details>
+      )}
       {p.examples.length > 0 && (
         <div className={c.examplePicker} role="group" aria-label="Synthetic Testnet examples">
           <small>Synthetic examples · Testnet</small>

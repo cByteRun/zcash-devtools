@@ -97,3 +97,14 @@ Compare the URI-only release result with the rendered QR gate for a stale image,
 a corrected image, and an unreadable image. Record the checkout revision,
 build digest, expected and actual action, and field names without retaining
 customer data. This is a successor plan and leaves the frozen FT01b plan intact.
+
+### Checkout incident follow-up
+
+For FT01a, freeze sanitized independent samples containing public-format UFVK,
+seed fields and RPC metadata with same-line and separate-line controls. For
+FT01b, record wallet build, platform, network, import route, memo preservation,
+indexed-recipient handling, and rejection or field values for the exact URI.
+For FT01c, record source location and distinguish server API latency from
+client reachability measured in Central Asia. FT02 requires an actual Testnet
+invoice and recovery, provider ledger and measured cost. Controlled browser
+fixtures belong to C01–C16 and do not replace these observations.

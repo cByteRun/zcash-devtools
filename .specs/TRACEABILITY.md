@@ -101,3 +101,10 @@ C01 / C03 verifies the F1.2 metadata detail can select its original source
 line in the locally redacted working copy. The paired F1.2 / F1.3 study scorer
 checks residual exposure, preservation of the reproducer, amount deviation
 and strict CI behavior. This scorer is separate from the application verdict.
+
+The checkout incident walkthrough spans M00–M07 and I01–I08 using existing
+C01/C03 (secret and same-record metadata), C08 (URI, order and QR), C12 (TEX),
+C15 (server failure) and C16 (report consent). It exercises the local worker
+and both existing API entry points. FT01a–c and FT02 remain the independent
+forward tests. [Walkthrough](USE-CASES.md#two-minute-checkout-incident-walkthrough) ·
+[Sources](USEFULNESS-AND-CREATIVITY.md#checkout-incident-source-review--2026-12-19-utc)

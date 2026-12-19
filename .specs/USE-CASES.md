@@ -108,3 +108,17 @@ selects the database detail, where the address can be removed without deleting
 the HTTP failure or constraint name. **Walletd transaction scan** identifies
 the ID for manual removal before public posting. All three artifacts are
 synthetic. [Source and fixture comparison](USEFULNESS-AND-CREATIVITY.md#public-checkout-and-support-artifacts--december-19-2026-utc)
+
+## Two-minute checkout incident walkthrough
+
+| Time | Action | Expected decision |
+|---|---|---|
+| 0:00–0:30 | Select **Seed and checkout error**, create a redacted copy, and review line 4. | The public test mnemonic and fake UFVK are masked. The client address and timestamp remain for review, and line 5 still has two amounts. |
+| 0:30–1:05 | Check the payment link separately, keep the amount from the reference order, and recheck. Use **Build a payment link** from an empty editor or **Verify checkout QR** for the rendered checkout. | The corrected link passes. A stale QR still fails the independent order comparison. The indexed payment preset shows the unsupported scope and wallet evidence status. |
+| 1:05–1:25 | Select **TEX withdrawal** and expand **Recipient and receiver types**. | The receiver is transparent P2PKH. The sender needs transparent funding under ZIP-320. Wallet funding and actual pool selection require separate evidence. |
+| 1:25–1:40 | Select **Unexpected walletd height**, then authorize **Check network**. | The server result is independent of the pasted log. In the capacity replay an RPC timeout yields UNKNOWN and the local finding remains. |
+| 1:40–2:00 | Return to the incident and open **Overpay AI analysis**. Review the price, network and codes. | Availability and pricing are checked before purchase. On a verified deployment, allow time for Testnet payment and report recovery beyond the two-minute walkthrough. |
+
+The browser capacity scenario uses controlled responses for the RPC timeout and
+disabled purchases. The [historical Testnet evidence](../evidence/2026-12-19-testnet-zecd.md)
+covers actual payment and inference under its documented setup. [Forward plan](forward-tests.md)

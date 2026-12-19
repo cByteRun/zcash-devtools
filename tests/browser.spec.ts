@@ -9,6 +9,77 @@ async function check(page: Page, i: number) {
   await page.getByRole('textbox', { name: 'Log, address, or payment URI' }).fill(examples[i][1])
   await page.getByRole('button', { name: 'Check', exact: true }).click()
 }
+
+test('C01/C03/C08/C12/C15/C16 · sourced checkout incident from log to release checks', async ({ page }) => {
+  const outgoing: { method: string; url: string; body: unknown }[] = []
+  await page.route('**/api/**', async (route) => {
+    const request = route.request()
+    const path = new URL(request.url()).pathname
+    outgoing.push({ method: request.method(), url: request.url(), body: request.postDataJSON() })
+    await route.fulfill({ json: path === '/api/network'
+      ? { source: 'testnet.fastz.cash:443', latency: 3000, code: 'RPC_TIMEOUT' }
+      : request.method() === 'GET' ? { network: 'test' } : { state: 'UNAVAILABLE' } })
+  })
+
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Seed and checkout error' }).click()
+  await expect(page.getByRole('heading', { name: 'Stop. Keep this log private' })).toBeVisible()
+  await page.getByRole('button', { name: 'Create redacted copy' }).click()
+  const editor = page.getByRole('textbox', { name: 'Log, address, or payment URI' })
+  await expect(editor).toHaveValue(/mnemonic":"\[REDACTED_ZEC_KEY\]"/)
+  await expect(editor).not.toHaveValue(/abandon|demoviewingkey/)
+  await expect(page.getByRole('button', { name: 'Fix amount on line 5' })).toBeVisible()
+  await expect(page.getByText('Review the client network and RPC timestamp recorded together')).toBeVisible()
+  await page.getByRole('button', { name: 'Check payment link separately' }).click()
+  await editor.fill('zcash:' + zip321.test + '?amount=0.0005')
+  await page.getByRole('button', { name: 'Check payment link', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Payment link passed format checks' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Indexed payment and memo' }).click()
+  await expect(page.getByRole('heading', { name: 'Insufficient data' })).toBeVisible()
+  await page.getByText('Wallet import coverage').click()
+  for (const wallet of ['Zashi', 'Ywallet', 'Edge', 'Nighthawk'])
+    await expect(page.getByText(wallet + ' · unverified in this project')).toBeVisible()
+  await page.getByRole('button', { name: 'TEX withdrawal' }).click()
+  await expect(page.getByRole('heading', { name: /TEX requires transparent inputs/ })).toBeVisible()
+  await page.getByText('Recipient and receiver types').click()
+  await expect(page.getByText('Transparent P2PKH', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Unexpected walletd height' }).click()
+  await expect(page.getByRole('heading', { name: /Review client network/ })).toBeVisible()
+  expect(outgoing).toEqual([])
+  await page.getByRole('button', { name: /Check network/ }).click()
+  await page.getByRole('button', { name: 'Allow server check' }).click()
+  await expect(page.getByText('Server timed out')).toBeVisible()
+  expect(outgoing[0]).toMatchObject({ method: 'GET', body: null })
+  expect(new URL(outgoing[0].url).searchParams.get('network')).toBe('test')
+  await page.getByText('Back to results').click()
+  await page.getByRole('button', { name: 'Seed and checkout error' }).click()
+  await page.getByRole('button', { name: 'Overpay AI analysis' }).click()
+  expect(outgoing.filter(({ method }) => method === 'POST')).toHaveLength(0)
+  await page.getByRole('checkbox').check()
+  await page.getByRole('button', { name: 'Show invoice · Testnet' }).click()
+  await expect(page.getByText(/Purchases are disabled/)).toBeVisible()
+  expect(outgoing.find(({ method }) => method === 'POST')?.body).toMatchObject({
+    action: 'create', network: 'test', consent: true,
+    flags: expect.arrayContaining([{ code: 'SECRET_PATTERN', priority: 'P0' }]),
+  })
+  expect(JSON.stringify(outgoing)).not.toMatch(/abandon|demoviewingkey|192\.0\.2\.42|tmEZhb/)
+})
+
+test('C08 · build a public-label checkout link and render its reviewed QR', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Address network').selectOption('test')
+  await page.getByText('Build a payment link').click()
+  await page.getByLabel('Recipient', { exact: true }).fill(zip321.test)
+  await page.getByLabel('Amount', { exact: true }).fill('0.0005')
+  await page.getByLabel('Label', { exact: true }).fill('Test checkout')
+  await page.getByRole('button', { name: 'Build and check link' }).click()
+  await expect(page.getByRole('heading', { name: 'Payment link passed format checks' })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Log, address, or payment URI' }))
+    .toHaveValue('zcash:' + zip321.test + '?amount=0.0005&label=Test%20checkout')
+  await page.getByRole('button', { name: 'Create QR code locally' }).click()
+  await expect(page.getByRole('img', { name: 'QR code for the validated payment URI' })).toBeVisible()
+})
 async function expectVisibleEditorLine(page: Page, line: number) {
   const editor = page.getByRole('textbox', { name: 'Log, address, or payment URI' })
   await expect(editor).toBeFocused()

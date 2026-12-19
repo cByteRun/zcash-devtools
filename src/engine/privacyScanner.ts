@@ -9,7 +9,7 @@ export function entropy(s: string) {
   return counts.reduce((h, n) => (n ? h - (n / bytes.length) * Math.log2(n / bytes.length) : h), 0)
 }
 export const secretPrefix =
-  /\b(?:secret-extended-key-(?:main|test)|zxviews(?:test)?|u(?:fvk|ivk)(?:test)?|secret-spending-key-(?:main|test))[a-z0-9_-]{4,}/gi
+  /\b(?:secret-extended-key-(?:main|test)|zxviews(?:test)?|u(?:fvk|ivk)(?:test)?|secret-spending-key-(?:main|test))[a-z0-9_-]{4,}|\buview(?:test)?1[a-z0-9]{4,}/gi
 const zgoSession = /\bZGO(?::|%3a){2}([\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12})(?=$|%20|[\s"',}&<>])/gi
 export function scanSecrets(text: string) {
   return inspectSecrets(text, true, true)
@@ -23,7 +23,7 @@ function inspectSecrets(text: string, inspectMemo: boolean, inspectEscapes: bool
     ranges.push([end - m[1].length, end])
   }
   const scalar = String.raw`(?:(?<quoted>"(?:[^"\\\r\n]|\\[^\r\n])*"|'(?:[^'\\\r\n]|\\[^\r\n])*')|(?<bare>[^\n,}]+))`
-  const named = new RegExp(String.raw`(?:^|[^\w-])(?:[\w-]{0,128}[_-])?(?:viewing[_-]?key|spending[_-]?key|private[_-]?key|secret[_-]?key|seed(?:[_-]?phrase)?|mnemonic|wif|ufvk|uivk|api[_-]?key)["']?\s*[:=]\s*` + scalar, 'gi')
+  const named = new RegExp(String.raw`(?:^|[^\w-])(?:[\w-]{0,128}[_-])?(?:viewing[_-]?key|spending[_-]?key|private[_-]?key|secret[_-]?key|seed(?:[_-]?phrase)?|mnemonic|wif|ufvk|uivk|uview|api[_-]?key)["']?\s*[:=]\s*` + scalar, 'gi')
   const compose = new RegExp(String.raw`^[ \t]*(?:(?:export|-)[ \t]+)?VK[ \t]*[:=][ \t]*` + scalar, 'gm')
   for (const pattern of [named, compose]) {
     for (const m of text.matchAll(pattern)) {
@@ -92,6 +92,10 @@ export function metadata(line: string, num: number): Finding[] {
     findings.push({ code: 'LOG_METADATA', line: num, detail: 'Review the transaction ID before sharing' })
   if (/\b(?:client[_-]?ip|remote[_-]?addr|block[_-]?range|start[_-]?height|end[_-]?height)["']?\s*[:=]\s*["']?[\da-f:[\]]/i.test(line))
     findings.push({ code: 'LOG_METADATA', line: num, detail: 'Review client network and block-range fields before sharing' })
+  if (/\b(?:GetBlockRange|GetLatestBlock)\b/i.test(line) &&
+    /\b(?:client[_-]?ip|remote[_-]?addr|x-forwarded-for|x-real-ip)["']?\s*[:=]\s*["']?[\da-f:[\]]/i.test(line) &&
+    /\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/i.test(line))
+    findings.push({ code: 'LOG_METADATA', line: num, detail: 'Review the client network and RPC timestamp recorded together' })
   if (/\b(?:paid[_-]?at|payment[_-]?time|payment[_-]?amount)["']?\s*[:=]\s*["']?\d/i.test(line))
     findings.push({ code: 'LOG_METADATA', line: num, detail: 'Review payment timing and amount fields before sharing' })
   if (/\b(?:order[_-]?(?:id|ref)|invoice[_-]?id)["']?\s*[:=]\s*["']?[^\s&,"'}]+|[?&]label(?:\.\d+)?=[^\s&"']+/i.test(line))
