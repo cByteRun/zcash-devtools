@@ -110,15 +110,18 @@ export function IncidentReview({ audit, net, openNetwork, offline }: {
   const links = audit.copy.match(/zcash:[^\s"'<>}\]]+/gi)
   const uri = audit.kind === 'Address' ? audit.copy.trim() : links?.length === 1 && links[0]
   return <>
-    {(audit.kind === 'Log' || score > 0) && <div className={c.risk}>
-      <strong>Privacy Leak Score · {score}/100</strong>
-      <meter min={0} max={100} value={score} aria-label="Privacy Leak Score" />
-      <small>Review priority from detected signals. Shared IPs can represent several people.</small>
-      {!!audit.masked && <p>+100 · {audit.masked} sensitive matches</p>}
-      {evidence.map(item => <small key={item}>{item}</small>)}
-      {!!memo && <p>+30 · Personal memo data on line {memo}. Remove customer details before sharing.</p>}
-      {!!pool && <p>+45 · Line {pool} describes shielded funding for a transparent destination. A transparent output exposes its amount.</p>}
-      {link && <p>+25 · Same client · {link.first} (line {link.from}) → {link.first === 'GetTransaction' ? 'GetTreeState' : 'GetTransaction'} (line {link.to}) · {link.ms} ms</p>}
+    {(audit.kind === 'Log' || score > 0) && <div className={c.reviewActions}>
+      {score > 0 && <details>
+        <summary>Why this was flagged</summary>
+        <p>Privacy Leak Score · {score}/100</p>
+        <meter min={0} max={100} value={score} aria-label="Privacy Leak Score" />
+        <small>Review priority from detected signals. Shared IPs can represent several people.</small>
+        {!!audit.masked && <p>+100 · {audit.masked} sensitive matches</p>}
+        {evidence.map(item => <small key={item}>{item}</small>)}
+        {!!memo && <p>+30 · Personal memo data on line {memo}. Remove customer details before sharing.</p>}
+        {!!pool && <p>+45 · Line {pool} describes shielded funding for a transparent destination. A transparent output exposes its amount.</p>}
+        {link && <p>+25 · Same client · {link.first} (line {link.from}) → {link.first === 'GetTransaction' ? 'GetTreeState' : 'GetTransaction'} (line {link.to}) · {link.ms} ms</p>}
+      </details>}
       {audit.kind === 'Log' && (!!audit.masked || !!memo || link) && <details>
         <summary>Fix request logging in Express</summary>
         <p>Replace the raw request and stack dump with a fixed event and status code.</p>
@@ -135,12 +138,12 @@ export function IncidentReview({ audit, net, openNetwork, offline }: {
       </>}
     </div>}
     {!!outage && !offline && <button className={c.secondary} onClick={openNetwork}>Compare servers for line {outage}</button>}
-    {invalidMemo && <div className={c.risk}>
-      <strong>Fix the memo in Node.js</strong>
+    {invalidMemo && <details>
+      <summary>Fix the memo in Node.js</summary>
       {tex && <p>Remove the memo for TEX. For a memo, request a shielded recipient and confirm it with the payee.</p>}
       <pre>{'const bytes = Buffer.from(memo, "utf8")\nif (bytes.length > 512) throw Error("Memo too long")\nparams.set("memo", bytes.toString("base64url"))'}</pre>
       <small>Use only with a memo-capable recipient. Recheck the generated link.</small>
-    </div>}
+    </details>}
     {uri && !audit.masked && <WalletMatrix key={net + uri} uri={uri} net={net} />}
   </>
 }

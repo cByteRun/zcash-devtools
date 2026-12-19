@@ -30,15 +30,6 @@ export function PreflightInput(p: Props) {
   const label = p.paymentLink ? 'Payment link' : p.original ? 'Redacted copy' : (p.result?.kind ?? 'Input')
   return (
     <section className={c.card}>
-      <div className={c.heading}>
-        <h2>Data to check</h2>
-        {(p.text || p.original) && (
-          <button className={c.link} onClick={p.clear}>
-            Clear
-          </button>
-        )}
-      </div>
-      <p className={c.inputHelp}>Application log, address, or ZIP-321 URI · up to 256 KiB</p>
       {p.examples.length > 0 && (
         <div className={c.examplePicker} role="group" aria-label="Synthetic Testnet examples">
           <small>Synthetic examples · Testnet</small>
@@ -68,6 +59,15 @@ export function PreflightInput(p: Props) {
           </details>
         </div>
       )}
+      <div className={c.heading}>
+        <h2>Paste what you want to check</h2>
+        {(p.text || p.original) && (
+          <button className={c.link} onClick={p.clear}>
+            Clear
+          </button>
+        )}
+      </div>
+      <p className={c.inputHelp}>Log, address, or payment link · up to 256 KiB</p>
       {!p.text && !p.original && (
         <details>
           <summary>Build a payment link</summary>
@@ -144,7 +144,7 @@ export function PreflightInput(p: Props) {
           />
         )}
         <div className={c.hint}>
-          {protectedText ? 'Redacted preview' : 'Keep real keys and seed phrases out of this field.'}
+          {protectedText ? 'Redacted preview' : 'Check with Ctrl+Enter or ⌘+Enter.'}
         </div>
       </div>
       {p.error && (

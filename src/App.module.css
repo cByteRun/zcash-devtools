@@ -751,22 +751,17 @@
   margin: 14px 0;
 }
 .examplePicker {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background: var(--bg);
   margin: 0 0 14px;
 }
 .examplePicker > div {
   display: flex;
-  overflow-x: auto;
+  flex-wrap: wrap;
   padding: 3px;
   gap: 4px 8px;
   margin-top: 4px;
 }
 .examplePicker button {
-  flex: none;
-  white-space: nowrap;
+  max-width: 100%;
   min-height: 36px;
   padding: 4px 9px;
   border: 1px solid var(--line);
@@ -866,3 +861,23 @@
 .matrix th:first-child { width: 36%; }
 .matrix th, .matrix td { padding: 9px 4px; border-bottom: 1px solid var(--line); }
 .examplePicker > div button:nth-child(-n+3) { font-weight: 700; border-color: #a37c22; }
+
+.reviewActions {
+  display: grid;
+  gap: 8px;
+}
+.reviewActions meter {
+  width: 100%;
+}
+.reviewActions pre,
+.findings pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 220px;
+  overflow: auto;
+}
+
+/* The result and redacted preview can change height during a sample switch. */
+main.wrap {
+  overflow-anchor: none;
+}

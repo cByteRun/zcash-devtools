@@ -37,7 +37,7 @@ it('renders example choices with an empty editor and no fixture values', () => {
   expect(html).toContain('Synthetic examples')
   expect(html).not.toContain('SYNTHETIC_INV_014')
   expect(html).not.toContain('DEMO_NOT_A_REAL_VIEWING_KEY')
-  expect(html).toContain('Zcash Payment Preflight')
+  expect(html).toContain('Check Zcash logs and payments')
 })
 it('C01 · redaction and recheck', () => {
   for (const value of [...leaks, v.synthetic.wif]) {

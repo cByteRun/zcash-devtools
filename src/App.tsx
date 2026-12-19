@@ -176,6 +176,15 @@ export default function App() {
 
     setPanel('result')
   }
+  function clearInput() {
+    reset('')
+    setSelectedExample('')
+    setOriginal('')
+    setRedactedLog('')
+    setReference('')
+    setRemote(undefined)
+    requestAnimationFrame(() => document.getElementById('source')?.focus())
+  }
   function execute(value: string, network: Network, expectedOrder?: string, focusResult = true) {
     cancel()
     if (!value.trim() || new TextEncoder().encode(value).length > MAX) {
@@ -289,9 +298,9 @@ export default function App() {
       <main className={c.wrap}>
         <div className={c.hero}>
           <div>
-            <h1>{checkoutQr ? 'Verify the checkout QR' : 'Zcash Payment Preflight'}</h1>
+            <h1>{checkoutQr ? 'Verify the checkout QR' : 'Check Zcash logs and payments'}</h1>
             <p>
-              {checkoutQr ? 'Check that the QR presented to the buyer still matches the current order.' : 'Check a log, address, or payment URI before releasing your application. Analysis runs in your browser.'}
+              {checkoutQr ? 'Check that the QR presented to the buyer still matches the current order.' : 'Paste a log, address, or payment link. See what to fix before sharing or paying.'}
             </p>
           </div>
           <Layers />
@@ -329,14 +338,7 @@ export default function App() {
             }}
             change={reset}
             run={() => execute(text, net)}
-            clear={() => {
-              reset('')
-              setSelectedExample('')
-              setOriginal('')
-              setRedactedLog('')
-              setReference('')
-              setRemote(undefined)
-            }}
+            clear={clearInput}
             restore={() => {
               reset(original)
               setOriginal('')
@@ -375,6 +377,7 @@ export default function App() {
                 <VerdictTrafficLight
                   key={runId.current}
                   audit={audit}
+                  nextLog={clearInput}
                   isolate={(uri) => {
                     setRedactedLog(text)
                     reset(uri)

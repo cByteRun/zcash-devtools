@@ -5,7 +5,6 @@ import {
   KeyRound,
   Code2,
   LockKeyhole,
-  ShieldCheck,
   OctagonAlert,
   TriangleAlert,
   CircleCheck,
@@ -56,26 +55,8 @@ export function Empty() {
     <>
       <h2>Result</h2>
       <div className={c.empty}>
-        <div className={c.radar}>
-          <ShieldCheck size={60} strokeWidth={1.6} />
-        </div>
-        <h3>What does ZecShield Guard check?</h3>
-        <ul>
-          {[
-            'Potential exposure of keys and addresses',
-            'Payment amount and format errors',
-            'Address and network compatibility',
-          ].map((x) => (
-            <li key={x}>
-              <CircleCheck size={20} />
-              {x}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className={c.free}>
-        <ShieldCheck />
-        Free with no sign-up
+        <h3>Ready to check</h3>
+        <p>Paste your input or pick a sample. The result will tell you what to fix.</p>
       </div>
     </>
   )
@@ -125,6 +106,7 @@ type Props = {
   edit: (line?: number) => void
   openReport: () => void
   openRules: () => void
+  nextLog: () => void
   openNetwork: () => void
   openTransaction: () => void
   reference: string
@@ -161,7 +143,7 @@ export function VerdictTrafficLight(p: Props) {
         ? first.detail
         : labels[status] + '. ' + (first.detail || rules[first.code][1])
   const description = secret
-    ? 'The log may contain a secret. Remove it from the copy before sharing.'
+    ? 'Sensitive data found. Create a redacted copy, then review it before sharing.'
     : duplicateAmount
       ? 'This link specifies more than one amount. Confirm the intended amount against the order, keep one amount, then check again.'
       : first
@@ -184,9 +166,9 @@ export function VerdictTrafficLight(p: Props) {
     <>
       <div className={c.heading}>
         <h2>Result</h2>
-        <small>
-          {p.audit.kind} · {p.audit.elapsed} ms
-        </small>
+        {p.audit.kind === 'Log'
+          ? <button type="button" className={c.link} onClick={p.nextLog}>Check next log</button>
+          : <small>{p.audit.kind} · {p.audit.elapsed} ms</small>}
       </div>
       {payment && p.comparison !== undefined ? (
         <>
@@ -286,18 +268,6 @@ export function VerdictTrafficLight(p: Props) {
             </details>
           )
         })}
-        {!first && !payment && (
-          <>
-            <div className={c.checked}>
-              <CircleCheck />
-              No recognized secret patterns found
-            </div>
-            <div className={c.checked}>
-              <CircleCheck />
-              Local check complete
-            </div>
-          </>
-        )}
       </div>
       {!first && !payment && (
         <button className={c.primary} onClick={action}>
