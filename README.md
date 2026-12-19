@@ -139,6 +139,6 @@ In the browser walkthrough, the mixed log blocks before and after redaction for 
 
 ## 7. Project Limitations
 
-Preflight supports one recipient and up to 256 KiB of input. It checks supported address structures and checksums. Its conclusions are limited to supported rules and do not establish ownership, anonymity, spend eligibility, or absence of unknown secrets. The app neither signs transactions nor recovers private shielded payment data. Finding codes can disclose the type of issue.
+Preflight validates indexed ZIP-321 recipients and accepts up to 256 KiB of input. Order comparison, the payment builder and PNG release checks cover a single recipient. Unlabeled BIP-39 scanning uses the English word list. It checks supported address structures and checksums. Its conclusions are limited to supported rules and do not establish ownership, anonymity, spend eligibility, or absence of unknown secrets. The app neither signs transactions nor recovers private shielded payment data. Finding codes can disclose the type of issue.
 
 Recovery requires an active order cookie, up to 12 hours, and a reachable provider. The recorded local FT02 browser run used revision `fafb0cff70756274a44d4e3a5418ed4961a4a11b`. The run confirmed payment of 0.0005 TAZ, a billed inference cost of USD 0.000222, and reopening the existing report through a second local process. Public judge access, independent human review, wallet-native QR import, and operating profitability remain unverified. [FT02 browser evidence](evidence/2026-12-19-ft02-browser.md)

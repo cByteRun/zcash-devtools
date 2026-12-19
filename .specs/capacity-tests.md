@@ -323,3 +323,22 @@ and testnet.fastz.cash returned 4763900 in 702 ms. Both reported branch
 were absent. No server qualified. The browser ranking test used controlled
 responses. Regional reachability, new wallet imports, a fresh paid run and
 the final submission SHA remain open.
+
+### Follow-up to the judge rehearsal · 2026-12-19 UTC
+
+Node 24.21.0, pnpm 10.33.1 and Chrome 155.0.8059.39. On the
+1366 × 768 desktop viewport, independent browser inspection measured
+editor y=463 and Check y=673 with height 54. The public English BIP-39
+vector and synthetic HTTP Bearer request each blocked and were absent
+after masking. The Testnet report availability GET returned 200.
+Payment evidence for a prior build remains in the FT02 record.
+
+| Command | Observed result |
+|---|---|
+| `pnpm test` | 121 passed |
+| `pnpm run build` | TypeScript, Vite and offline build passed |
+| `pnpm run test:bundle` | 30 matches, worker p95 2.95 ms at 256 KiB |
+| `CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser` | 36 passed, desktop p95 118.3 ms and mobile p95 124.7 ms, 100 runs per viewport |
+
+Offline HTML SHA-256
+`e5b41737c3f01854e13bed83b403a67d12f7465e40f201661664b7848590d615`.

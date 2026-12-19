@@ -91,3 +91,9 @@ GET /api/network accepts zecrocks and fastz via the static server maps in
 covers the initial target queries. POST remains restricted to zecrocks.
 Each comparison requires independent configured references distinct from
 the target. The same environment variables in `.env.example` apply.
+
+The preflight editor and its primary action precede the example list.
+The local scanner recognizes Basic and Bearer credentials in HTTP
+authorization fields and checks unlabeled English BIP-39 word sequences.
+Indexed payment validation checks the addresses and amounts per recipient.
+The browser order review and PNG release gate keep a single order reference.

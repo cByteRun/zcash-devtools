@@ -37,7 +37,6 @@ function parseURI(input: string): Map<string, string> | Finding[] {
   const pairs = p < 0 ? [] : input.slice(p + 1).split('&')
   const fields = new Map<string, string>()
   if (address) fields.set('address', address)
-  let multi = false
   for (const pair of pairs) {
     if (!pair) continue
     const m = /^([a-zA-Z][a-zA-Z0-9+-]*)(\.[1-9]\d{0,3})?(?:=([^&]*))?$/.exec(pair)
@@ -67,7 +66,6 @@ function parseURI(input: string): Map<string, string> | Finding[] {
     if (key === 'amount' && amount(value) === null) return bad('Check the amount and use up to eight decimal places')
     if (key === 'memo' && !validMemo(value)) return [{ code: 'INVALID_MEMO' }]
     fields.set(key + index, value)
-    if (index) multi = true
   }
   for (const key of fields.keys()) {
     const index = key.includes('.') ? key.slice(key.indexOf('.')) : ''
@@ -80,15 +78,18 @@ function parseURI(input: string): Map<string, string> | Finding[] {
         return [{ code: 'INVALID_MEMO' }]
     }
   }
-  if (multi || fields.has('req-asset')) return [{ code: 'UNSUPPORTED_SCOPE' }]
-  const to = fields.get('address')
-  if (!to) return bad('Recipient address missing')
+  if (![...fields.keys()].some(key => /^address(?:\.|$)/.test(key))) return bad('Recipient address missing')
+  if ([...fields.keys()].some(key => /^req-asset(?:\.|$)/.test(key))) return [{ code: 'UNSUPPORTED_SCOPE' }]
   return fields
 }
 
 export function checkURI(input: string, net: Network): Finding[] {
   const fields = parseURI(input)
-  if (!Array.isArray(fields)) return checkAddress(fields.get('address')!, net)
+  if (!Array.isArray(fields)) {
+    return [...fields.entries()].flatMap(([key, value]) =>
+      /^address(?:\.|$)/.test(key) ? checkAddress(value, net) : [],
+    )
+  }
   if (fields[0]?.code === 'INVALID_MEMO') {
     const recipient = input.slice(6).split('?')[0] || new URLSearchParams(input.split('?')[1]).get('address')
     if (recipient && /^tex(?:test)?1/i.test(recipient)) fields.push(...checkAddress(recipient, net))
@@ -99,7 +100,7 @@ export function checkURI(input: string, net: Network): Finding[] {
 // Used by the local release gate after the full preflight passes.
 export function paymentFields(input: string) {
   const fields = parseURI(input)
-  if (Array.isArray(fields)) return null
+  if (Array.isArray(fields) || !fields.has('address') || [...fields.keys()].some(key => key.startsWith('address.'))) return null
   const value = fields.get('amount')
   const memo = fields.get('memo')
   return {

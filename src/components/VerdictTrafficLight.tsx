@@ -1,3 +1,4 @@
+import { paymentFields } from '../engine/compatEngine'
 import { IncidentReview } from './IncidentReview'
 import { useState } from 'react'
 import {
@@ -142,7 +143,8 @@ export function VerdictTrafficLight(p: Props) {
   const duplicateAmount = first?.code === 'INVALID_URI' && first.detail === 'Duplicate amount'
   const observation = walletObservations.duplicateAmount
   const [image, setImage] = useState('')
-  const payment = p.audit.kind === 'ZIP-321' && !first
+  const validLink = p.audit.kind === 'ZIP-321' && !first
+  const payment = validLink && paymentFields(p.audit.copy.trim())
     ? new URL(p.audit.copy.trim())
     : null
   const comparing = !!p.reference.trim()
@@ -151,7 +153,7 @@ export function VerdictTrafficLight(p: Props) {
     : undefined
   const orderMatches = p.comparison?.length === 0
   const canShare = !comparing || orderMatches
-  const title = payment ? 'Payment link passed format checks' : secret
+  const title = validLink ? 'Payment link passed format checks' : secret
     ? 'Stop. Keep this log private'
     : !first || status === 'UNKNOWN'
       ? labels[status]
@@ -164,7 +166,7 @@ export function VerdictTrafficLight(p: Props) {
       ? 'This link specifies more than one amount. Confirm the intended amount against the order, keep one amount, then check again.'
       : first
         ? rules[first.code][2]
-        : payment
+        : validLink
           ? 'The link passed the ZIP-321 and address checks for the selected network.'
           : 'The supported checks found no issues. Review the text before sharing.'
   async function action() {
@@ -302,6 +304,7 @@ export function VerdictTrafficLight(p: Props) {
           {copied || 'Copy checked text'} <Copy />
         </button>
       )}
+      {validLink && !payment && <p>All indexed recipients passed format checks. Wallet import requires separate evidence.</p>}
       {payment && (
         <div className={c.stack}>
           <p>

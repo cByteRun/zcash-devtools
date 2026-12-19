@@ -136,3 +136,16 @@ covers actual payment and inference under its documented setup. [Forward plan](f
    example applies only to recipients that support memos.
 
 [Fixture data](../tests/fixtures/incidents.json) · [Acceptance](capacity-tests.md#incident-triage-acceptance-criteria)
+
+### Judge rehearsal
+
+At 1366 × 768, paste a synthetic HTTP request with a Bearer credential and
+run **Check**. Create a redacted copy and verify that the credential value
+is gone. Repeat with a public English BIP-39 test vector without a field
+label. Load **Indexed payment and memo** and show the Sapling warning and
+wallet import evidence. Open **Verify checkout QR**, select **Stale QR
+after order change**, switch to Order B and check before and after updating
+the QR. In the web build, use **Overpay AI analysis** to show the finding
+codes, consent and Testnet price. The recorded paid run covers verified
+payment, inference and recovery on a second process.
+[Paid Testnet evidence](../evidence/2026-12-19-ft02-browser.md)

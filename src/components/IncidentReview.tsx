@@ -42,6 +42,8 @@ function download(value: string) {
 
 function WalletMatrix({ uri, net }: { uri: string; net: Network }) {
   const [selected, setSelected] = useState('All wallets')
+  const [observed, setObserved] = useState<Record<string, string>>({})
+  const [testing, setTesting] = useState('')
   const [path, query] = uri.replace(/^zcash:/i, '').split('?')
   const params = new URLSearchParams(query)
   const address = decodeAddress(path || params.get('address') || '')
@@ -63,11 +65,35 @@ function WalletMatrix({ uri, net }: { uri: string; net: Network }) {
       <thead><tr><th>Wallet</th><th>Import evidence for this request</th></tr></thead>
       <tbody>{wallets.filter(name => selected === 'All wallets' || selected === name).map(name => {
         const record = observations.duplicateAmount.wallets.find(wallet => wallet.name === name)
-        return <tr key={name}><th>{name}</th><td>{record && (control || duplicate)
+        return <tr key={name}><th>{name}</th><td>{observed[name] || (record && (control || duplicate)
           ? record.version + ' · ' + record.path + ' · ' + (control ? record.controlResult : record.result)
-          : 'Unverified'}</td></tr>
+          : <button type="button" className={c.secondary} onClick={() => setTesting(name)}>
+            Record import test for {name}
+          </button>)}</td></tr>
       })}</tbody>
     </table>
+    {testing && <form key={testing} className={c.risk} onSubmit={event => {
+      event.preventDefault()
+      const fields = new FormData(event.currentTarget)
+      const version = String(fields.get('version')).trim()
+      const platform = String(fields.get('platform')).trim()
+      if (!version || !platform) return
+      const outcome = String(fields.get('outcome'))
+      setObserved(previous => ({
+        ...previous,
+        [testing]: 'Your test · ' + version + ' · ' + platform + ' · ' + fields.get('route') + ' · ' + outcome,
+      }))
+      setTesting('')
+    }}>
+      <strong>Record an import test for {testing}</strong>
+      <p>Open this request on {net === 'test' ? 'Testnet' : 'Mainnet'}. Compare the recipient, amount and memo shown by the wallet. Stop before signing.</p>
+      <label>Wallet version <input name="version" required maxLength={64} /></label>
+      <label>Platform <input name="platform" required maxLength={64} /></label>
+      <label>Import method <select name="route"><option>Payment link</option><option>QR scan</option><option>Paste</option></select></label>
+      <label>Observed result <select name="outcome"><option>Fields match</option><option>Fields differ</option><option>Import rejected</option></select></label>
+      <button className={c.secondary}>Save for this check</button>
+      <button type="button" className={c.link} onClick={() => setTesting('')}>Cancel</button>
+    </form>}
     <p>Recorded imports cover Testnet on Linux, December 19, 2026. Verify the wallet form before signing.</p>
   </details>
 }
@@ -115,6 +141,6 @@ export function IncidentReview({ audit, net, openNetwork, offline }: {
       <pre>{'const bytes = Buffer.from(memo, "utf8")\nif (bytes.length > 512) throw Error("Memo too long")\nparams.set("memo", bytes.toString("base64url"))'}</pre>
       <small>Use only with a memo-capable recipient. Recheck the generated link.</small>
     </div>}
-    {uri && !audit.masked && <WalletMatrix uri={uri} net={net} />}
+    {uri && !audit.masked && <WalletMatrix key={net + uri} uri={uri} net={net} />}
   </>
 }

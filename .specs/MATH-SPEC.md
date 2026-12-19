@@ -38,7 +38,7 @@ accepts PNG and JPEG. The checkout QR CLI accepts PNG on stdin.
 
 The automated Testnet invocation allows 30 seconds for the generator and bounds captured stdout to the existing 256 KiB limit, with one extra byte to detect overflow. A producer error or nonzero exit yields UNKNOWN and exit 2. A successful producer is subject to the same strict single-URI and reference checks below.
 
-**F1.3 · I03.** Treat a case-insensitive literal `undefined` recipient as missing and yield BLOCK / INVALID_URI before validating a following memo for that recipient. Preserve parameter pairs for duplicate detection. Validate the scheme, escaping, indices, and addresses. An index with parameters but without a recipient, duplicate amount for one index, unknown required `req-*`, or `req-asset` and `amount` for one index yields BLOCK / INVALID_URI. Unknown optional fields are allowed. Valid multiple recipients or an unsupported asset yields UNKNOWN / UNSUPPORTED_SCOPE.
+**F1.3 · I03.** Treat a case-insensitive literal `undefined` recipient as missing and yield BLOCK / INVALID_URI before validating a following memo for that recipient. Preserve parameter pairs for duplicate detection. Validate the scheme, escaping, indices, and addresses. An index with parameters but without a recipient, duplicate amount for one index, unknown required `req-*`, or `req-asset` and `amount` for one index yields BLOCK / INVALID_URI. Unknown optional fields are allowed. Validate every indexed recipient on the selected network. Unsupported assets yield UNKNOWN / UNSUPPORTED_SCOPE. The order comparator accepts a single unindexed recipient.
 
 - For a supplied amount, require integer digits and an optional fraction of one to eight digits. Zatoshis = BigInt(integer) × 100,000,000 + BigInt(fraction right-padded to eight digits). The maximum is 2,100,000,000,000,000 zatoshis. An omitted amount is distinct from zero. Example: 0.0005 is 50,000, while 0.123456789 is invalid.
 - Memo requires unpadded base64url, at most 512 decoded bytes, and a compatible recipient at the same index. Failure yields BLOCK / INVALID_MEMO, including a transparent recipient in an otherwise unsupported multi-recipient request.
@@ -153,3 +153,8 @@ a memo. Only exact W1/W5 Testnet fixtures receive recorded import results.
 run together for each allowed target. Rank only complete passing M05 results
 with valid timing and height. Expire comparison rows 60 seconds after
 request start. RPC timing includes transport and processing at the API host.
+
+M01 also recognizes English BIP-39 candidates of 12, 15, 18, 21 or 24
+whitespace-separated words using the published word list and checksum.
+HTTP Authorization and Proxy-Authorization fields mask Basic and Bearer
+credential values. Both rules yield SECRET_PATTERN and reuse local masking.

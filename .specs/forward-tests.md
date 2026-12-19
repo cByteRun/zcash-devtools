@@ -115,3 +115,8 @@ support files. Count false associations and residual identifiers. FT01b
 requires actual wallet versions and exact URI imports. FT01c requires
 fresh references and repeated probes with location recorded. FT02 still
 requires verified payment and final usage. Fixed examples are excluded.
+
+For FT01a, include sanitized HTTP request records with Authorization headers
+and English BIP-39 public vectors without key labels. Use checksum failures
+and ordinary request logs as controls. For FT01b, test each indexed URI in
+wallet import and compare all recipients and amounts before signing.

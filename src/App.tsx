@@ -36,7 +36,7 @@ const examples = [
     label: 'Indexed payment and memo',
     text: 'zcash:' + testSapling + '?amount=0.0005&memo=ZGVtbw&label=Test%20order&address.1=' + testRecipient + '&amount.1=0.01',
     reference: '',
-    note: 'Synthetic multi-payment request. Inspect the unsupported scope before relying on wallet import.',
+    note: 'Synthetic multi-payment request. Check both recipients, then inspect wallet import evidence.',
     source: 'https://zips.z.cash/zip-0321', sourceLabel: 'ZIP-321 indexed parameters and memo rules',
   },
   {

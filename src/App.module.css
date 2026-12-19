@@ -154,7 +154,7 @@
   justify-content: space-between;
 }
 .hero {
-  min-height: 156px;
+  min-height: 82px;
   position: relative;
 }
 .hero h1 {
@@ -168,7 +168,7 @@
   margin-top: 10px;
 }
 .layers {
-  width: 22.4%;
+  width: min(22.4%, 160px);
   margin-right: 4px;
 }
 .grid {
@@ -793,6 +793,11 @@
 .qrExamples {
   flex-wrap: wrap;
   margin-block: 12px;
+}
+.qrExamples button {
+  width: auto;
+  min-height: 40px;
+  padding: 8px 14px;
 }
 .qrExamples button[aria-pressed='true'] {
   border-color: var(--blue);

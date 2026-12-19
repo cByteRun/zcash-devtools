@@ -119,3 +119,8 @@ forward tests. [Walkthrough](USE-CASES.md#two-minute-checkout-incident-walkthrou
 | Optional guidance | F2.1 · M06/M07 · I06–I08 · IncidentReportCard → POST /api/ai-report | C16, FT02 |
 
 [Inputs](../tests/fixtures/incidents.json) · [Rules](MATH-SPEC.md#incident-triage)
+
+C01 covers unlabeled English BIP-39 and HTTP credentials through M01.
+C08 and G28 cover indexed ZIP-321 recipients through M03 and M04.
+The release comparator retains single-order semantics. FT01a/b still
+require independently collected samples and versioned wallet evidence.

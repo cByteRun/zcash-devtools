@@ -119,10 +119,11 @@ it('C07 · memo', () => {
 it('C08 · URI extensions', () => {
   expect(status('zcash:' + v.t1 + '?req-new=1')).toBe('BLOCK')
   expect(status('zcash:' + v.t1 + '?new=1')).toBe('PASS')
-  expect(status('zcash:' + v.t1 + '?address.1=' + v.t1)).toBe('UNKNOWN')
+  expect(status('zcash:' + v.t1 + '?address.1=' + v.t1)).toBe('PASS')
+  expect(codes('zcash:' + z.test + '?address.1=' + v.t1, 'test')).toContain('WRONG_NETWORK')
   expect(codes('zcash:' + z.test + '?amount.1=1', 'test')).toEqual(['INVALID_URI'])
   expect(codes('zcash:?address.1=' + z.test + '&amount=1', 'test')).toEqual(['INVALID_URI'])
-  expect(codes('zcash:?amount.1=1&address.1=' + z.test, 'test')).toEqual(['UNSUPPORTED_SCOPE'])
+  expect(codes('zcash:?amount.1=1&address.1=' + z.test, 'test')).toEqual([])
 })
 it('C09 · TEX on both networks', () => {
   expect(codes(v.tex)).toEqual(['TRANSPARENT_INPUTS_REQUIRED'])
@@ -801,4 +802,18 @@ it('C15 · the alternate server accepts public health checks only', async () => 
   const result = await network.fetch(post({ network: 'test', serverId: 'fastz', txid: 'ab'.repeat(32), consent: true }))
   expect(result.status).toBe(400)
   expect(rpc).toHaveBeenCalledTimes(2)
+})
+
+it('C01 · unlabeled mnemonic and authorization credentials block and redact', () => {
+  const mnemonic = 'abandon '.repeat(11) + 'about'
+  for (const input of [
+    'INFO restore ' + mnemonic,
+    'INFO POST /checkout Authorization: Bearer SYNTHETIC_TEST_TOKEN_0123456789',
+    '{"Proxy-Authorization":"Basic ZHVtbXk6ZHVtbXk="}',
+  ]) {
+    const result = audit(input, 'test')
+    expect(result.issues[0].code).toBe('SECRET_PATTERN')
+    expect(result.copy).not.toMatch(/abandon|SYNTHETIC_TEST_TOKEN|ZHVtbX/)
+    expect(scanSecrets(result.copy).masked).toBe(0)
+  }
 })

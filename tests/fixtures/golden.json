@@ -230,10 +230,8 @@
     "id": "G28",
     "text": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?address.1=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
     "network": "main",
-    "status": "UNKNOWN",
-    "codes": [
-      "UNSUPPORTED_SCOPE"
-    ]
+    "status": "PASS",
+    "codes": []
   },
   {
     "id": "G29",

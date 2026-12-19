@@ -65,35 +65,6 @@ export function PreflightInput(p: Props) {
           </form>
         </details>
       )}
-      {p.examples.length > 0 && (
-        <div className={c.examplePicker} role="group" aria-label="Synthetic Testnet examples">
-          <small>Synthetic examples · Testnet</small>
-          <div>
-            {p.examples.map((example) => (
-                <button
-                  key={example.label}
-                  type="button"
-                  className={c.link}
-                  aria-pressed={example.label === p.selectedExample}
-                  onClick={() => p.runExample(example)}
-                >
-                {example.label}
-              </button>
-            ))}
-          </div>
-          <details>
-            <summary>What the examples show and where they came from</summary>
-            <ul>
-              {p.examples.map(({ label, note, source, sourceLabel }) => (
-                <li key={label}>
-                  <strong>{label}</strong> · {note}{' '}
-                  <a href={source} target="_blank" rel="noreferrer">{sourceLabel}</a>
-                </li>
-              ))}
-            </ul>
-          </details>
-        </div>
-      )}
       <div className={c.editor}>
         <div className={c.toolbar}>
           <Code2 size={19} />
@@ -147,10 +118,6 @@ export function PreflightInput(p: Props) {
           {protectedText ? 'Redacted preview' : 'Keep real keys and seed phrases out of this field.'}
         </div>
       </div>
-      <div className={c.local}>
-        <LockKeyhole size={19} />
-        Your input stays in this tab
-      </div>
       {p.error && (
         <p role="alert" className={c.error}>
           {p.error}
@@ -168,6 +135,39 @@ export function PreflightInput(p: Props) {
               : 'Check'}
         {p.result ? <RefreshCw /> : <ScanLine />}
       </button>
+      <div className={c.local}>
+        <LockKeyhole size={19} />
+        Your input stays in this tab
+      </div>
+      {p.examples.length > 0 && (
+        <div className={c.examplePicker} role="group" aria-label="Synthetic Testnet examples">
+          <small>Synthetic examples · Testnet</small>
+          <div>
+            {p.examples.map((example) => (
+                <button
+                  key={example.label}
+                  type="button"
+                  className={c.link}
+                  aria-pressed={example.label === p.selectedExample}
+                  onClick={() => p.runExample(example)}
+                >
+                {example.label}
+              </button>
+            ))}
+          </div>
+          <details>
+            <summary>What the examples show and where they came from</summary>
+            <ul>
+              {p.examples.map(({ label, note, source, sourceLabel }) => (
+                <li key={label}>
+                  <strong>{label}</strong> · {note}{' '}
+                  <a href={source} target="_blank" rel="noreferrer">{sourceLabel}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </div>
+      )}
       <button className={c.bottom} disabled={p.offline} onClick={p.network}>
         <Server /> Check network <small>{p.offline ? 'Web version required' : 'Optional'}</small>
         <ChevronRight />

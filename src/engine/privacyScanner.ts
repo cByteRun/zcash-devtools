@@ -1,3 +1,5 @@
+import { sha256 } from '@noble/hashes/sha256'
+import { wordlist } from '@scure/bip39/wordlists/english.js'
 import { base58check, bech, decodeAddress } from './address.ts'
 import { mask, redact, type Range } from './localMasker.ts'
 import type { Finding } from '../../shared/contracts.ts'
@@ -11,13 +13,55 @@ export function entropy(s: string) {
 export const secretPrefix =
   /\b(?:secret-extended-key-(?:main|test)|zxviews(?:test)?|u(?:fvk|ivk)(?:test)?|secret-spending-key-(?:main|test))[a-z0-9_-]{4,}|\buview(?:test)?1[a-z0-9]{4,}|\b[xt]prv[a-z0-9]{29,}/gi
 const zgoSession = /\bZGO(?::|%3a){2}([\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12})(?=$|%20|[\s"',}&<>])/gi
+const mnemonicWords = new Map(wordlist.map((word, index) => [word, index]))
+const mnemonicLengths = [24, 21, 18, 15, 12]
+
+function mnemonicRanges(text: string): Range[] {
+  const ranges: Range[] = []
+  let words: { start: number; index: number }[] = []
+  let end = 0
+  for (const match of text.matchAll(/\b[a-z]+\b/gi)) {
+    if (match.index > end && !/^\s+$/.test(text.slice(end, match.index))) words = []
+    end = match.index + match[0].length
+    const index = mnemonicWords.get(match[0].toLowerCase())
+    if (index === undefined) {
+      words = []
+      continue
+    }
+    words.push({ start: match.index, index })
+    if (words.length > 24) words.shift()
+    for (const length of mnemonicLengths) {
+      if (words.length < length) continue
+      const candidate = words.slice(-length)
+      const checksumBits = length / 3
+      const entropy = new Uint8Array(checksumBits * 4)
+      let bit = 0
+      for (const word of candidate) {
+        for (let shift = 10; shift >= 0 && bit < entropy.length * 8; shift--, bit++) {
+          entropy[bit >>> 3] |= ((word.index >>> shift) & 1) << (7 - (bit & 7))
+        }
+      }
+      const mask = (1 << checksumBits) - 1
+      if ((sha256(entropy)[0] >>> (8 - checksumBits)) === (index & mask)) {
+        ranges.push([candidate[0].start, end])
+        break
+      }
+    }
+  }
+  return ranges
+}
+
 export function scanSecrets(text: string) {
   return inspectSecrets(text, true, true)
 }
 
 function inspectSecrets(text: string, inspectMemo: boolean, inspectEscapes: boolean) {
-  const ranges: Range[] = []
+  const ranges = mnemonicRanges(text)
   const evidence = new Set<string>()
+  for (const match of text.matchAll(/\b(?:proxy-)?authorization["']?[ \t]*[:=][ \t]*["']?(?:bearer|basic)[ \t]+([a-z0-9._~+/=-]+)/gi)) {
+    const end = match.index + match[0].length
+    if (match[1] !== mask) ranges.push([end - match[1].length, end])
+  }
   for (const m of text.matchAll(secretPrefix)) {
     ranges.push([m.index, m.index + m[0].length])
     const prefix = /^(uview(?:test)?|uivk(?:test)?|zxviews(?:test)?|secret-extended-key-(?:main|test))1/i.exec(m[0])
