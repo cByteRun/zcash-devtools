@@ -297,10 +297,21 @@ it('C16e · retry, review, and session lifetime', async () => {
     vi.stubGlobal('fetch', async (url: string) =>
       url.startsWith('https://payments.invalid') ? Response.json(paid) : new Response('', { status }),
     )
-    expect((await (await endpoint.fetch(post({ action: 'check' }, sign(t)))).json()).state).toBe(
-      status === 409 ? 'RETRYABLE' : 'REVIEW',
-    )
+    const result = await (await endpoint.fetch(post({ action: 'check' }, sign(t)))).json()
+    expect(result).toMatchObject(status === 409
+      ? { state: 'RETRYABLE', reason: 'report_retry' }
+      : { state: 'REVIEW' })
   }
+  const unavailable = vi.fn(async () => new Response('', { status: 503 }))
+  vi.stubGlobal('fetch', unavailable)
+  for (const [ticket, reason] of [
+    [t, 'payment_retry'],
+    [{ ...t, order: 'order-A' }, 'report_retry'],
+  ] as const) {
+    const response = await endpoint.fetch(post({ action: 'read' }, sign(ticket)))
+    expect(await response.json()).toMatchObject({ state: 'RETRYABLE', reason })
+  }
+  expect(unavailable).toHaveBeenCalledTimes(2)
   expect(() => receipt(sign({ ...t, issued: start - 43200000 }))).toThrow()
 })
 it('C16f · receipt and priorities', async () => {

@@ -469,6 +469,43 @@ test('C16e · same order refresh shows pending status and retries a failed check
   await expect.poll(() => actions).toEqual(['create', 'check', 'check', 'check', 'check', 'read'])
 })
 
+test('C16e · provider delay keeps the report button stable during background refresh', async ({ page }) => {
+  let release: () => void = () => {}
+  const heldResponse = new Promise<void>(resolve => { release = resolve })
+  const checks: string[] = []
+  await page.clock.install()
+  await page.route('**/api/ai-report', async route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { network: 'test' } })
+    checks.push(route.request().postDataJSON().action)
+    if (checks.length === 2) await heldResponse
+    return route.fulfill({ json: checks.length < 3
+      ? { state: 'RETRYABLE', reason: 'report_retry' }
+      : { state: 'GENERATING', network: 'test' } })
+  })
+  await page.goto('/')
+  await check(page, 0)
+  await page.getByRole('button', { name: 'Get an optional AI report', exact: true }).click()
+  await page.getByRole('button', { name: 'Check existing report' }).click()
+  await expect(page.getByRole('heading', { name: 'Overpay response delayed' })).toBeVisible()
+  const status = page.getByRole('button', { name: 'Check report status' })
+  const bounds = await status.boundingBox()
+  await page.clock.fastForward(20000)
+  await expect.poll(() => checks).toEqual(['read', 'check'])
+  try {
+    await expect(status).toBeEnabled()
+    expect(await status.boundingBox()).toEqual(bounds)
+    await status.click()
+    expect(checks).toEqual(['read', 'check'])
+    await expect(status).toBeDisabled()
+  } finally {
+    release()
+  }
+  await expect(status).toBeEnabled()
+  await page.clock.fastForward(20000)
+  await expect(page.getByRole('heading', { name: 'Generating report' })).toBeVisible()
+  expect(checks).toEqual(['read', 'check', 'check'])
+})
+
 test('FT01a/b · online local recheck and independent QR decode', async ({ page, context }) => {
   await page.goto('/', { waitUntil: 'networkidle' })
   const outgoing: string[] = []

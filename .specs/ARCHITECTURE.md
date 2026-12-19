@@ -35,6 +35,12 @@ React and TypeScript strict mode use CSS Modules. Zod validates structured reque
 | GET `/api/ai-report` | Availability check | Enabled payment network or null |
 | POST `/api/ai-report` | `create`, version, allowed flags, network, and consent. Other supported actions use the signed session. | EMPTY, UNAVAILABLE, PENDING, PAID, EXPIRED, GENERATING, RETRYABLE, REVIEW, or COMPLETE, according to the action and provider state |
 
+A retryable report response can include `payment_retry` for a temporary
+invoice verification failure or `report_retry` for a temporary Overpay
+failure after verified payment. The browser polls the same session after
+20 seconds for either result. Report creation continues to verify payment
+and use the existing provider idempotency key.
+
 Server handlers enforce route and body shape, same-origin operations where required, and supported targets. Responses are not cached for sessions. Server secrets remain outside Vite client configuration and bundles. Browser requests go to the same origin. No own application database is required. The legacy version 1 session preserves its original inference body. Version 2 requests English advice without changing how existing invoices are identified or read. [M06](MATH-SPEC.md#m06)
 
 ## Verification

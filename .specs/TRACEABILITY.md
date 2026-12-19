@@ -137,3 +137,9 @@ require independently collected samples and versioned wallet evidence.
 | Wallet import coverage | F1.3/F1.4 · M03/M04 · I03/I04 · `WalletMatrix` and W1/W5 | C08/C12, FT01b |
 | Get a fix | F1.1/F1.3/F1.4 · M01/M03/M04 · I01/I03/I04 · `IncidentReview` examples. F2.1 · M06/M07 · I06–I08 · existing paid review. | C01/C07/C08/C12/C16, FT01a/b and FT02 |
 | Compare servers | F1.5 · M05 · I05 · `App` comparison view → `NetworkStatusPill` → GET `/api/network` | C13–C15, FT01c |
+
+F2.1 / M06–M07 / I06–I08. `api/ai-report.ts` labels retryable payment and
+report phases. `IncidentReportCard.tsx` coalesces manual checks with an
+in-flight background request. C16e/f covers phase labels and retry pacing.
+FT02 retains independent verification of payment, provider order identity
+and final cost, including charged retries.

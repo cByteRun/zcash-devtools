@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { LockKeyhole } from 'lucide-react'
 import { report, availability } from '../api'
 import { qr, paymentURI } from '../engine/zip321Builder'
@@ -15,6 +15,7 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
     [consent, setConsent] = useState(false),
     [image, setImage] = useState(''),
     [net, setNet] = useState<Network | null>()
+  const inFlight = useRef(false)
   useEffect(() => {
     let current = true
     availability()
@@ -30,10 +31,15 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
   }, [])
   const price = net === 'main' ? '0.0005 ZEC' : '0.0005 TAZ'
   const chain = net === 'main' ? 'Mainnet' : 'Testnet'
-  async function run(action: 'create' | 'check' | 'read' | 'close') {
-    setBusy(true)
+  async function run(action: 'create' | 'check' | 'read' | 'close', background = false) {
+    if (!net) return
+    if (inFlight.current) {
+      if (!background) setBusy(true)
+      return
+    }
+    inFlight.current = true
+    if (!background) setBusy(true)
     try {
-      if (!net) return
       const response = await report(action, flags, net)
       if (action === 'close' && response.state === 'EMPTY') {
         close()
@@ -51,21 +57,23 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
       else setImage('')
       setOrder(response)
       if (response.state === 'EMPTY' || action === 'create') setPaymentConfirmed(false)
-      if (['PAID', 'GENERATING', 'COMPLETE'].includes(response.state)) setPaymentConfirmed(true)
+      if (['PAID', 'GENERATING', 'COMPLETE'].includes(response.state) ||
+          response.reason === 'report_retry') setPaymentConfirmed(true)
       setRetryAction(undefined)
       if (action === 'read' || action === 'check') setCheckedAt(new Date())
     } catch {
       setConsent(false)
       setRetryAction(action === 'check' ? 'check' : 'read')
     } finally {
+      inFlight.current = false
       setBusy(false)
     }
   }
   useEffect(() => {
-    if (!order || !['PENDING', 'PAID', 'GENERATING'].includes(order.state) || busy || retryAction) return
+    if (!order || !['PENDING', 'PAID', 'GENERATING', 'RETRYABLE'].includes(order.state) || busy || retryAction) return
     const timer = setTimeout(
-      () => run(order.state === 'GENERATING' ? 'read' : 'check'),
-      order.state === 'PENDING' ? 12000 : 5000,
+      () => run(order.state === 'GENERATING' ? 'read' : 'check', true),
+      order.state === 'RETRYABLE' ? 20000 : order.state === 'PENDING' ? 12000 : 5000,
     )
     return () => clearTimeout(timer)
   }, [order, busy, retryAction])
@@ -75,6 +83,8 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
     return () => clearTimeout(timer)
   }, [order, image])
   const state = order?.state
+  const reportDelayed = order?.reason === 'report_retry' ||
+    (order?.reason !== 'payment_retry' && paymentConfirmed)
   const checkLabel = paymentConfirmed || state === 'REVIEW' || state === 'EXPIRED'
     ? 'Check report status'
     : 'Check report payment'
@@ -92,7 +102,7 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
         </button>
       </div>
     )
-  if (retryAction)
+  if (retryAction && (!state || state === 'EMPTY' || state === 'UNAVAILABLE'))
     return (
       <div className={c.stack}>
         <h2>Optional AI report</h2>
@@ -100,7 +110,7 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
           Keep this browser session. Check the report before trying to pay again.
         </Banner>
         <button className={c.primary} disabled={busy} onClick={() => run(retryAction)}>
-          {busy ? 'Requesting…' : checkLabel}
+          {checkLabel}
         </button>
       </div>
     )
@@ -244,21 +254,21 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
             </div>
           )}
           <Banner
-            status={state === 'REVIEW' || state === 'RETRYABLE' ? 'WARN' : 'UNKNOWN'}
+            status={retryAction || state === 'REVIEW' || state === 'RETRYABLE' ? 'WARN' : 'UNKNOWN'}
             title={
-              {
+              retryAction ? 'Could not check the report service' : {
                 COMPLETE: 'Report ready',
                 PENDING: order?.reason === 'underpaid' ? 'Underpayment'
                   : order?.reason === 'confirming' ? 'Awaiting confirmation' : 'Waiting for payment',
                 PAID: 'Payment confirmed',
                 EXPIRED: 'Invoice expired',
                 GENERATING: 'Generating report',
-                RETRYABLE: 'Response delayed',
+                RETRYABLE: reportDelayed ? 'Overpay response delayed' : 'Payment verification delayed',
                 REVIEW: order?.reason === 'active' ? 'Another report order is active' : 'Review required',
               }[state]
             }
           >
-            {{
+            {retryAction ? 'Keep this browser session. Check the report again before paying.' : {
               PENDING: order?.reason === 'confirming'
                 ? 'The gateway found the payment. Wait for more confirmations from the network.'
                 : order?.reason === 'underpaid'
@@ -266,22 +276,24 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
                   : 'The gateway has yet to see a confirmed payment. If you already sent it, check its status in your wallet and wait.',
               PAID: 'Your report payment is verified. Overpay will start the analysis.',
               GENERATING: 'Overpay is preparing the report. This page checks report status automatically.',
-              RETRYABLE: 'The provider has not finished checking this order. You can check it again here.',
+              RETRYABLE: reportDelayed
+                ? 'Your report payment is verified. Guard will retry this report automatically.'
+                : 'The payment gateway is temporarily unavailable. Guard will check the same invoice again automatically.',
               REVIEW: 'Keep this browser session and save the payment details for the operator.',
               EXPIRED: 'The invoice window has ended. If you paid, keep this session and contact the operator.',
               COMPLETE: 'Your report is ready.',
             }[state]}
           </Banner>
-          {checkedAt && <p role="status">Last checked at {checkedAt.toLocaleTimeString()}</p>}
           <button
             className={c.primary}
             disabled={busy}
             onClick={() =>
-              run(state === 'REVIEW' || state === 'GENERATING' || state === 'EXPIRED' ? 'read' : 'check')
+              run(retryAction ?? (state === 'REVIEW' || state === 'GENERATING' || state === 'EXPIRED' ? 'read' : 'check'))
             }
           >
-            {busy ? 'Requesting…' : checkLabel}
+            {checkLabel}
           </button>
+          {checkedAt && <p role="status">Last checked at {checkedAt.toLocaleTimeString()}</p>}
         </>
       )}
     </div>

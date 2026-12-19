@@ -464,3 +464,24 @@ on the same base revision as the startup smoke above. Node 24.21.0.
 `pnpm test` passed 121 cases, `pnpm run build` passed with the chunk-size
 warning, `pnpm run test:bundle` matched 30 cases, and the full headless
 Chrome suite passed 42 cases.
+
+### C16e–f · background refresh and delayed providers
+
+Expected. Background status checks keep the report button label and layout
+stable. Clicking during a background check shares that refresh. A retryable
+gateway result identifies payment verification as delayed. A retryable
+Overpay result after verified payment keeps the report in its paid phase.
+Transient responses are rechecked after a 20-second pause in the same
+session. The server revalidates payment before resuming a submission with
+the existing idempotency key.
+
+Observed 2026-12-19 UTC on base `8cb729b`. Client JavaScript SHA-256
+`566519a818ce35fd10dc2590b20bf77887754189ac198dfd1720b0e5571d9658`.
+Node 24.21.0 and Chrome 155.0.8059.39. `pnpm test` passed 121 cases,
+`pnpm run build` passed with a chunk-size warning, `pnpm run test:bundle`
+matched 30 cases, and headless Chrome passed 44 cases. With substituted
+provider responses, a held background request preserved the button's
+position and label, clicking it sent no second request, and the next
+retry transitioned to report generation. The live local wallet returned a
+synchronized Testnet chain and Guard returned Testnet availability. No
+new payment or Overpay inference was initiated for this verification.

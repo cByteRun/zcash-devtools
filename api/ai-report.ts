@@ -11,6 +11,7 @@ export default {
       return json({ network: configured() ? network : null })
     if (req.method !== 'POST' || new URL(req.url).search) return json({ error: 'unsupported' }, 405)
     let data, ticket
+    let paymentVerified = false
     try {
       data = operation.parse(await input(req))
     } catch {
@@ -59,20 +60,27 @@ export default {
       }
       if (data.action === 'create' && JSON.stringify(ticket.flags) !== JSON.stringify(data.flags))
         return json({ state: 'REVIEW', reason: 'active' })
-      if (ticket.order) return send(ticket, await readReport(ticket))
+      if (ticket.order) {
+        const result = await readReport(ticket)
+        return send(ticket, result.state === 'RETRYABLE' ? { ...result, reason: 'report_retry' } : result)
+      }
       const status = await paymentStatus(ticket)
       if (status.state !== 'PAID' || data.action !== 'check') return send(ticket, status)
+      paymentVerified = true
       const order = await place(ticket)
-      return send({ ...ticket, order }, { state: order ? 'GENERATING' : 'RETRYABLE' })
+      return send({ ...ticket, order }, order
+        ? { state: 'GENERATING' }
+        : { state: 'RETRYABLE', reason: 'report_retry' })
     } catch (e) {
-      return json({
-        state: !ticket
-          ? 'UNAVAILABLE'
-          : e instanceof PaymentProviderUnavailable ||
-              (e instanceof Error && ['TimeoutError', 'TypeError'].includes(e.name))
-            ? 'RETRYABLE'
-            : 'REVIEW',
-      })
+      if (!ticket) return json({ state: 'UNAVAILABLE' })
+      if (e instanceof PaymentProviderUnavailable ||
+          (e instanceof Error && ['TimeoutError', 'TypeError'].includes(e.name))) {
+        return json({
+          state: 'RETRYABLE',
+          reason: ticket.order || paymentVerified ? 'report_retry' : 'payment_retry',
+        })
+      }
+      return json({ state: 'REVIEW' })
     }
   },
 }
