@@ -1,0 +1,452 @@
+import { expect, it, vi, afterEach } from 'vitest'
+import { renderToString } from 'react-dom/server'
+import { createElement } from 'react'
+import App from '../src/App'
+import { audit, verdict, MAX } from '../src/engine/decide'
+import { amount, checkAddress } from '../src/engine/compatEngine'
+import { scanSecrets, entropy } from '../src/engine/privacyScanner'
+import { examples, link } from './fixtures/examples'
+import { paymentURI, qr } from '../src/engine/zip321Builder'
+import { compare, txStatus } from '../lib/networkReadiness'
+import { fields, uint } from '../lib/grpc'
+import { zecdInvoices } from '../lib/zecdInvoices'
+import { evaluate } from '../lib/payment'
+import { priority, type Network } from '../shared/contracts'
+import { requestFor } from '../lib/overpay'
+import { receipt, sign, type Receipt } from '../lib/receipt'
+import network from '../api/network'
+import endpoint from '../api/ai-report'
+import z from './fixtures/zip321-vectors.json'
+import v from './fixtures/zip320-vectors.json'
+import leaks from './fixtures/leak-samples.json'
+const codes = (s: string, n: Network = 'main') => audit(s, n).issues.map((x) => x.code)
+const status = (s: string, n: Network = 'main') => verdict(audit(s, n).issues)
+afterEach(() => {
+  vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+it('Рендерит первый экран без сети и без демонстрационных данных', () => {
+  const html = renderToString(createElement(App))
+  for (const [name] of examples) expect(html).not.toContain(name)
+  expect(html).toContain('Проверка платежей Zcash')
+})
+it('C01 · маска и повторный анализ', () => {
+  for (const value of [...leaks, v.synthetic.wif]) {
+    const { copy, masked } = scanSecrets(value)
+    expect(masked, value).toBeGreaterThan(0)
+    expect(copy).toContain('[REDACTED_ZEC_KEY]')
+    expect(scanSecrets(copy).masked).toBe(0)
+  }
+  const first = audit(examples[2][1], 'main')
+  expect(first.issues[0].code).toBe('SECRET_PATTERN')
+  expect(codes(first.copy)).toEqual(['INVALID_URI', 'LOG_METADATA'])
+  expect(first.copy).not.toContain('DEMO_NOT')
+})
+it('C02 · энтропия, размер, пустой ввод', () => {
+  expect(entropy('AAAA')).toBe(0)
+  expect(entropy('ABAB')).toBe(1)
+  expect(status('INFO event=QwR124zTtt')).toBe('PASS')
+  expect(status('INFO' + 'x'.repeat(0) + ' ' + 'x'.repeat(MAX - 5))).toBe('PASS')
+  expect(() => audit('я'.repeat(MAX / 2 + 1), 'main')).toThrow()
+  expect(() => audit('', 'main')).toThrow()
+})
+it('C03 · совместное появление в одной записи', () => {
+  expect(codes(JSON.stringify([v.t1, z.unified]))).toContain('ADDRESS_COEXPOSURE')
+  expect(codes('INFO ' + v.t1 + '\nINFO ' + z.unified)).toEqual(['LOG_METADATA'])
+})
+it('C04 · метаданные', () => {
+  expect(codes('INFO https://example.invalid/?memo=YQ txid=' + 'a'.repeat(64))).toEqual(['LOG_METADATA'])
+  expect(status('INFO cleaned')).toBe('PASS')
+})
+it('C05 · целые затоши', () => {
+  for (const [s, n] of [
+    ['050', 5000000000n],
+    ['0.0005', 50000n],
+    ['21000000', 2100000000000000n],
+  ] as const) {
+    expect(amount(s)).toBe(n)
+    expect(status('zcash:' + v.t1 + '?amount=' + s)).toBe('PASS')
+  }
+  expect(status('zcash:' + v.t1)).toBe('PASS')
+})
+it('C06 · суммы без округления', () => {
+  for (const a of ['.5', '50.', '-2', '0.123456789', '21000000.00000001', '1&req-asset=b', '1&amount=1'])
+    expect(codes('zcash:' + v.t1 + '?amount=' + a)).toContain('INVALID_URI')
+  expect(status(link)).toBe('BLOCK')
+})
+it('C07 · memo', () => {
+  const m = (n: number) => Buffer.alloc(n).toString('base64url')
+  expect(status('zcash:' + z.unified + '?memo=' + m(512))).toBe('PASS')
+  for (const x of [m(513), '==', '?', 'AB'])
+    expect(codes('zcash:' + z.unified + '?memo=' + x)).toContain('INVALID_MEMO')
+  expect(status('zcash:' + v.t1 + '?memo=YQ')).toBe('BLOCK')
+})
+it('C08 · расширения', () => {
+  expect(status('zcash:' + v.t1 + '?req-new=1')).toBe('BLOCK')
+  expect(status('zcash:' + v.t1 + '?new=1')).toBe('PASS')
+  expect(status('zcash:' + v.t1 + '?address.1=' + v.t1)).toBe('UNKNOWN')
+})
+it('C09 · обе сети TEX', () => {
+  expect(codes(v.tex)).toEqual(['TRANSPARENT_INPUTS_REQUIRED'])
+  expect(status(v.synthetic.textest, 'test')).toBe('WARN')
+})
+it('C10 · контрольная сумма и сеть', () => {
+  expect(codes(v.tex.slice(0, -1) + 'a')).toEqual(['INVALID_BECH32M'])
+  expect(status(v.tex.slice(0, -8))).toBe('BLOCK')
+  expect(codes(v.tex, 'test')).toEqual(['WRONG_NETWORK'])
+})
+it('C11 · типы адресов', () => {
+  for (const a of [v.t1, v.synthetic.t3, z.unified]) expect(status(a)).toBe('PASS')
+  expect(status(z.unified + 'a')).toBe('BLOCK')
+  expect(status('unrecognized')).toBe('UNKNOWN')
+})
+it('C12 · Sapling до и после NU8', () => {
+  for (const [s, n, h] of [
+    [z.sapling, 'test', 4726000],
+    [v.synthetic.zs, 'main', 3685000],
+  ] as const) {
+    expect(checkAddress(s, n, h - 1)).toEqual([])
+    expect(checkAddress(s, n, h)[0].code).toBe('NU8_SAPLING_DEPRECATED')
+  }
+})
+const ref = { height: 3685100, at: 100000, chain: 'main', branch: '42e13092', hash: 'a'.repeat(64) }
+const pair = [ref, { ...ref, height: ref.height + 2 }]
+it('C13 · сверка двух профилей и конфликтов', () => {
+  for (const step of [10, 11])
+    expect(compare('main', { ...ref, height: ref.height - step }, pair, ref.at)).toBe(
+      step === 10 ? undefined : 'LAGGING',
+    )
+  const prev = { ...ref, height: 3684999, branch: '77190ad9' }
+  expect(compare('main', prev, [prev, prev], ref.at)).toBeUndefined()
+  for (const [field, val, reason] of [
+    ['chain', 'test', 'WRONG_NETWORK'],
+    ['branch', 'aaaaaaaa', 'BRANCH_MISMATCH'],
+    ['hash', 'b'.repeat(64), 'HASH_MISMATCH'],
+  ])
+    expect(compare('main', { ...ref, [field]: val }, pair, ref.at)).toBe(reason)
+})
+it('C14 · недостаток данных', () => {
+  expect(compare('main', ref, pair, ref.at + 60000)).toBeUndefined()
+  for (const value of [{ height: 0 }, { branch: '' }, { at: ref.at - 61000 }])
+    expect(compare('main', { ...ref, ...value }, pair, ref.at)).toBe('INSUFFICIENT_DATA')
+  for (const refs of [
+    [],
+    [ref, { ...ref, height: ref.height + 3 }],
+    [ref, { ...ref, hash: 'b'.repeat(64) }],
+  ])
+    expect(compare('main', ref, refs, ref.at)).toBe('INSUFFICIENT_DATA')
+})
+const origin = 'https://devguard.example'
+const post = (payload: unknown, cookie = '', site = origin) =>
+  new Request(origin + '/api/ai-report', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: site, cookie },
+    body: JSON.stringify(payload),
+  })
+it('C15 · приоритет, статусы и границы RPC', async () => {
+  expect(verdict([{ code: 'RPC_TIMEOUT' }, { code: 'SECRET_PATTERN' }])).toBe('BLOCK')
+  expect(verdict([{ code: 'RPC_ERROR' }])).toBe('UNKNOWN')
+  for (const s of [
+    'network=test&serverId=https://evil.invalid',
+    'network=main&serverId=zecrocks&address=hello',
+  ])
+    expect((await network.fetch(new Request(origin + '?' + s))).status).toBeGreaterThanOrEqual(400)
+  expect([0n, (1n << 64n) - 1n, 8n, 12n].map((h) => txStatus(h, 10))).toEqual([
+    'MEMPOOL',
+    'OFF_CHAIN',
+    'MINED',
+    'UNKNOWN',
+  ])
+  for (const h of [0n, 4726000n, 2n ** 64n - 1n])
+    expect(fields(Buffer.concat([Buffer.of(8), uint(h)])).nums.get(1)).toBe(h)
+  expect(() => fields(Buffer.of(10, 30))).toThrow()
+})
+const flags = [{ code: 'SECRET_PATTERN', priority: priority('SECRET_PATTERN') }] as const
+const creation = { action: 'create', network: 'test', version: 'v1', consent: true, flags }
+const start = Date.now() - 500
+const t: Receipt = {
+  invoice: 'invoice-12345',
+  network: 'test',
+  address: z.test,
+  flags: [...flags],
+  issued: start,
+  expires: start + 600000,
+  v: 1,
+  model: 'test-model',
+  budget: 25,
+}
+const output = { amount: 50000, active: true, exclusive: true, includedAt: start, block: 100, tip: 102 }
+const paid = {
+  id: t.invoice,
+  address: t.address,
+  expires: t.expires,
+  amount: 50000,
+  network: 'test',
+  outputs: [output],
+}
+function config() {
+  for (const [k, v] of Object.entries({
+    APP_ORIGIN: origin,
+    ENABLE_TESTNET_REPORTS: 'true',
+    ENABLE_MAINNET_REPORTS: 'false',
+    PAYMENT_API_URL: 'https://payments.invalid',
+    PAYMENT_API_KEY: 'example',
+    OVERPAY_API_KEY: 'example',
+    OVERPAY_MODEL: t.model,
+    OVERPAY_BUDGET_USD: '0.25',
+    PAYMENT_CONFIRMATIONS: '3',
+    RECEIPT_SIGNING_KEY: 'demo-signing-secret'.repeat(3),
+  }))
+    vi.stubEnv(k, v)
+}
+it('C16a · закрытый контракт и Origin', async () => {
+  config()
+  const spy = vi.fn()
+  vi.stubGlobal('fetch', spy)
+  for (const val of [
+    { ...creation, raw: leaks[0] },
+    { ...creation, flags: [{ code: leaks[0], priority: 'P0' }] },
+    { ...creation, paid: true },
+    { ...creation, flags: [{ code: 'SECRET_PATTERN', priority: 'P2' }] },
+  ])
+    expect((await endpoint.fetch(post(val))).status).toBe(400)
+  expect((await endpoint.fetch(post(creation, '', 'https://other.example'))).status).toBe(400)
+  expect(spy).not.toHaveBeenCalled()
+  expect(requestFor(t).body).not.toContain(t.address)
+})
+it('C16b · QR и сумма Testnet', async () => {
+  expect(paymentURI(z.test)).toBe('zcash:' + z.test + '?amount=0.0005')
+  expect(await qr(z.test)).toMatch(/^data:image\/png/)
+  expect(() => paymentURI(v.t1)).toThrow()
+})
+it('C16c · подтверждения и недоплата', () => {
+  expect(evaluate(t, paid, 3)).toBe('PAID')
+  expect(evaluate(t, paid, 4)).toBe('PENDING')
+  expect(evaluate(t, { ...paid, network: 'main' }, 3)).toBe('REVIEW')
+  expect(evaluate(t, { ...paid, outputs: [{ ...output, amount: 1 }] }, 3)).toBe('PENDING')
+  expect(evaluate(t, { ...paid, outputs: [] }, 3, t.expires + 1)).toBe('EXPIRED')
+  expect(evaluate(t, { ...paid, outputs: [{ ...output, exclusive: false }] }, 3)).toBe('REVIEW')
+})
+it('C16d · повторяется только один ключ для конкурентных запросов', async () => {
+  config()
+  const cookie = sign(t)
+  expect(() => receipt(cookie.replace('dg=', 'dg=x'))).toThrow()
+  const keys = new Set()
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    if (url.startsWith('https://payments.invalid')) return Response.json(paid)
+    keys.add(new Headers(init.headers).get('Idempotency-Key'))
+    return Response.json({ data: { id: 'order-A' }, payment: { status: 'paid' } })
+  })
+  for (const n of [1, 5, 20])
+    await Promise.all(
+      Array.from({ length: n }, async () => {
+        const r = await endpoint.fetch(post({ action: 'check' }, cookie))
+        expect((await r.json()).state).toBe('GENERATING')
+      }),
+    )
+  expect(keys.size).toBe(1)
+  expect(evaluate({ ...t, invoice: 'other' }, paid, 3)).toBe('REVIEW')
+})
+it('C16e · повтор, сверка и срок сессии', async () => {
+  config()
+  for (const status of [409, 422]) {
+    vi.stubGlobal('fetch', async (url: string) =>
+      url.startsWith('https://payments.invalid') ? Response.json(paid) : new Response('', { status }),
+    )
+    expect((await (await endpoint.fetch(post({ action: 'check' }, sign(t)))).json()).state).toBe(
+      status === 409 ? 'RETRYABLE' : 'REVIEW',
+    )
+  }
+  expect(() => receipt(sign({ ...t, issued: start - 43200000 }))).toThrow()
+})
+it('C16f · квитанция и приоритеты', async () => {
+  config()
+  for (const priority of ['P0', 'P2']) {
+    const description = JSON.stringify([
+      { ...flags[0], priority, impact: 'Риск', fix: 'Скрыть', test: 'Повторить' },
+    ])
+    vi.stubGlobal('fetch', async () =>
+      Response.json({ data: { id: 'order-A', fulfillment_status: 'delivered',
+        delivered_content: { usage: { cost: 0.02 }, description } } }),
+    )
+    const data = await (
+      await endpoint.fetch(post({ action: 'read' }, sign({ ...t, order: 'order-A' })))
+    ).json()
+    expect(data.state).toBe(priority === 'P0' ? 'COMPLETE' : 'REVIEW')
+    if (priority === 'P0') expect(data.cost).toBe('0.02')
+  }
+})
+import { economics } from '../lib/economics'
+it('C16f · точная сумма затрат и отсутствие маржи для TAZ', () => {
+  expect(economics(['0.015', '0.005'], { zecUnits: 50000n, rateUsd: '200' })).toEqual({
+    cost: '0.02',
+    revenue: '0.10',
+    balance: '0.08',
+    percent: 80,
+  })
+  expect(economics(['0.01'])).toEqual({ cost: '0.01' })
+  expect(economics([undefined])).toEqual({})
+})
+import * as grpc from '../lib/grpc'
+it('C15 · отказ gRPC, резервная высота и запрет передачи txid резерву', async () => {
+  config()
+  vi.stubEnv('TEST_HEIGHT_URL', 'https://height.invalid')
+  vi.spyOn(grpc, 'rpc').mockRejectedValue(Error('timeout'))
+  const fallback = vi.fn(async () => Response.json({ height: 4726100, network: 'test' }))
+  vi.stubGlobal('fetch', fallback)
+  const result = await network.fetch(new Request(origin + '?network=test&serverId=zecrocks'))
+  expect(await result.json()).toMatchObject({
+    code: 'RPC_TIMEOUT',
+    source: 'height.invalid',
+    fallbackHeight: 4726100,
+  })
+  const payload = { network: 'test', serverId: 'zecrocks', txid: '00'.repeat(32), consent: true }
+  expect((await network.fetch(post({ ...payload, consent: false }))).status).toBe(400)
+  expect(await (await network.fetch(post(payload))).json()).toMatchObject({ tx: 'UNKNOWN' })
+  expect(fallback).toHaveBeenCalledTimes(1)
+})
+it('C15 · справочный txid передаётся ровно одной цели в wire-порядке', async () => {
+  config()
+  const rpc = vi.spyOn(grpc, 'rpc').mockImplementation(async (_, method) => {
+    if (method === 'GetLightdInfo')
+      return fields(Buffer.concat([Buffer.of(34, 4), Buffer.from('test'), Buffer.of(56, 42)]))
+    if (method === 'GetLatestBlock') return fields(Buffer.of(8, 42))
+    return fields(Buffer.of(10, 1, 8, 16, 40))
+  })
+  const txid = '01' + '00'.repeat(31)
+  const response = await network.fetch(
+    post({ network: 'test', serverId: 'zecrocks', txid, consent: true }),
+  )
+  const data = await response.json()
+  expect(data.tx).toBe('MINED')
+  expect(data.height).toBe(40)
+  expect(JSON.stringify(data)).not.toContain(txid)
+  const calls = rpc.mock.calls.filter(([, m]) => m === 'GetTransaction')
+  expect(calls).toHaveLength(1)
+  expect(calls[0][0]).toBe('testnet.zec.rocks')
+  expect(calls[0][2]).toEqual(Buffer.concat([Buffer.of(26, 32), Buffer.alloc(31), Buffer.of(1)]))
+})
+it('C16 · счёт → подтверждение → заказ → повторное чтение у поставщика', async () => {
+  config()
+  let charges = 0
+  const responses = vi.fn(async (url: string, init: RequestInit) => {
+    if (url.startsWith('https://payments.invalid'))
+      return Response.json({ ...paid, outputs: [{ ...output, includedAt: Date.now() }] })
+    if (init.method === 'POST') {
+      charges++
+      expect(init.body).not.toContain('invoice-12345')
+      return Response.json({ order_id: 'test-id' })
+    }
+    return Response.json({
+      id: 'test-id',
+      delivered_content: JSON.stringify({
+        usage: { cost: '0.013' },
+        description: JSON.stringify([
+          { ...flags[0], impact: 'Риск раскрытия', fix: 'Скрыть ключ', test: 'Проверить копию' },
+        ]),
+      }),
+    })
+  })
+  vi.stubGlobal('fetch', responses)
+  const inv = await endpoint.fetch(post(creation))
+  expect((await inv.json()).state).toBe('PENDING')
+  expect(charges).toBe(0)
+  const paidRes = await endpoint.fetch(post({ action: 'check' }, inv.headers.get('set-cookie')!))
+  expect((await paidRes.json()).state).toBe('GENERATING')
+  for (let i = 0; i < 2; i++) {
+    const result = await endpoint.fetch(post({ action: 'read' }, paidRes.headers.get('set-cookie')!))
+    expect(await result.json()).toMatchObject({ state: 'COMPLETE', cost: '0.013' })
+  }
+  const unfinished = await endpoint.fetch(post({ action: 'close' }, inv.headers.get('set-cookie')!))
+  expect(unfinished.headers.get('set-cookie')).toBeNull()
+  const closed = await endpoint.fetch(post({ action: 'close' }, paidRes.headers.get('set-cookie')!))
+  expect(closed.headers.get('set-cookie')).toContain('Max-Age=0')
+  expect(charges).toBe(1)
+})
+it('C01 compound and escaped seed fields never expose the tail in the preview', () => {
+  for (const text of [
+    '{"seed": ["one", "TAIL"]}',
+    JSON.stringify(JSON.stringify({ private_key: 'TAIL' })),
+    '{"mnemonic": { "words":"TAIL" }}',
+  ]) {
+    const { copy, masked } = scanSecrets(text)
+    expect(masked).toBeGreaterThan(0)
+    expect(copy).not.toContain('TAIL')
+    expect(scanSecrets(copy).masked).toBe(0)
+  }
+})
+it('C16 Mainnet · explicit network, signed receipt and independent confirmation', async () => {
+  config()
+  vi.stubEnv('ENABLE_MAINNET_REPORTS', 'true')
+  const discover = async () => (await endpoint.fetch(new Request(origin))).json()
+  expect((await discover()).network).toBeNull()
+  vi.stubEnv('ENABLE_TESTNET_REPORTS', 'false')
+  expect((await discover()).network).toBe('main')
+  const spy = vi.fn(async () => Response.json({ ...paid, network: 'main', address: v.t1 }))
+  vi.stubGlobal('fetch', spy)
+  expect((await endpoint.fetch(post(creation))).status).toBe(409)
+  expect(spy).not.toHaveBeenCalled()
+  const res = await endpoint.fetch(post({ ...creation, network: 'main' }))
+  const ticket = receipt(res.headers.get('set-cookie'))!
+  expect(ticket.network).toBe('main')
+  expect(evaluate(ticket, paid, 3)).toBe('REVIEW')
+  expect(
+    evaluate(
+      ticket,
+      { ...paid, network: 'main', address: v.t1, outputs: [{ ...output, includedAt: ticket.issued }] },
+      3,
+    ),
+  ).toBe('PAID')
+  expect(requestFor(ticket).key).not.toBe(requestFor(t).key)
+  expect(paymentURI(ticket.address, 'main')).toBe('zcash:' + v.t1 + '?amount=0.0005')
+})
+
+it('C16 · zecd восстанавливает Testnet-счёт и отклоняет смену цепи и подмену ID', async () => {
+  const key = 'synthetic-gateway-token'.repeat(2)
+  vi.stubEnv('PAYMENT_API_KEY', key)
+  vi.stubEnv('ZECD_INVOICE_SIGNING_KEY', 'synthetic-signing-key'.repeat(2))
+  vi.stubEnv('ZECD_RPC_URL', 'https://wallet.invalid')
+  vi.stubEnv('ZECD_RPC_USER', 'synthetic')
+  vi.stubEnv('ZECD_RPC_PASSWORD', 'synthetic')
+  const hash = 'a'.repeat(64)
+  const output = {
+    address: z.test, category: 'receive', confirmations: 3,
+    amount: 0.0005, blockheight: 98, blocktime: Math.floor(Date.now() / 1000),
+    blockhash: hash, txid: 'b'.repeat(64), vout: 0,
+  }
+  let chain = 'test'
+  let transactions: unknown[] = []
+  const rpc = vi.fn(async (_url: string, init: RequestInit) => {
+    const { method } = JSON.parse(String(init.body))
+    const results: Record<string, unknown> = {
+      getblockchaininfo: { chain, blocks: 100, headers: 100, bestblockhash: hash, initialblockdownload: false },
+      getnewaddress: z.test,
+      listsinceblock: { lastblock: hash, transactions },
+      getblockhash: hash,
+    }
+    return Response.json({ id: 'invoice', error: null, result: results[method] })
+  })
+  vi.stubGlobal('fetch', rpc)
+  const headers = { Authorization: 'Bearer ' + key }
+  const call = (path: string, init?: RequestInit) =>
+    zecdInvoices(new Request('https://gateway.invalid/invoices' + path, { headers, ...init }))
+  const create = await call('', { method: 'POST', body: JSON.stringify({ network: 'test', amount: 50000 }) })
+  expect(create.status).toBe(201)
+  const invoice = await create.json()
+  expect((await (await call('/' + invoice.id)).json()).outputs).toEqual([])
+  transactions = [output]
+  vi.resetModules()
+  const { zecdInvoices: restarted } = await import('../lib/zecdInvoices')
+  const paid = await restarted(new Request('https://gateway.invalid/invoices/' + invoice.id, { headers }))
+  expect(await paid.json()).toEqual({
+    ...invoice, outputs: [{ amount: 50000, includedAt: output.blocktime * 1000,
+      block: 98, tip: 100, active: true, exclusive: true }],
+  })
+  const forged = (invoice.id[0] === 'A' ? 'B' : 'A') + invoice.id.slice(1)
+  expect((await call('/' + forged)).status).toBe(404)
+  transactions = [output, { ...output, vout: 1 }]
+  expect((await (await call('/' + invoice.id)).json()).outputs).toHaveLength(2)
+  chain = 'main'
+  expect((await call('/' + invoice.id)).status).toBe(503)
+})

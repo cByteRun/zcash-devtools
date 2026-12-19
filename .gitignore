@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env*
+!.env.example
+.vercel/
+coverage/
+test-results/
+playwright-report/
+*.local
+*.log
+DevGuard.html
+
+# Local payment artifacts may contain personal data
+*.uri

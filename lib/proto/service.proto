@@ -1,0 +1,16 @@
+// Wire subset of https://github.com/zcash/lightwallet-protocol/tree/main/walletrpc
+syntax = "proto3";
+package cash.z.wallet.sdk.rpc;
+import "compact_formats.proto";
+message Empty {}
+message ChainSpec {}
+message BlockID { uint64 height = 1; bytes hash = 2; }
+message LightdInfo { string version = 1; string chainName = 4; string consensusBranchId = 6; uint64 blockHeight = 7; }
+message TxFilter { bytes hash = 3; }
+message RawTransaction { bytes data = 1; uint64 height = 2; }
+service CompactTxStreamer {
+ rpc GetLightdInfo(Empty) returns (LightdInfo);
+ rpc GetLatestBlock(ChainSpec) returns (BlockID);
+ rpc GetBlock(BlockID) returns (CompactBlock);
+ rpc GetTransaction(TxFilter) returns (RawTransaction);
+}

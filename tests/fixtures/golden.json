@@ -1,0 +1,258 @@
+[
+  {
+    "id": "G01",
+    "text": "INFO complete",
+    "network": "main",
+    "status": "PASS",
+    "codes": []
+  },
+  {
+    "id": "G02",
+    "text": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+    "network": "main",
+    "status": "PASS",
+    "codes": []
+  },
+  {
+    "id": "G03",
+    "text": "u1snf9yr883aj2hm8pksp9aymnqdwzy42rpzuffevj35hhxeckays5pcpeq7vy2mtgzlcuc4mnh9443qnuyje0yx6h59angywka4v2ap6kchh2j96ezf9w0c0auyz3wwts2lx5gmk2sk9",
+    "network": "main",
+    "status": "PASS",
+    "codes": []
+  },
+  {
+    "id": "G04",
+    "text": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.00000001",
+    "network": "main",
+    "status": "PASS",
+    "codes": []
+  },
+  {
+    "id": "G05",
+    "text": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?label=A%20B",
+    "network": "main",
+    "status": "PASS",
+    "codes": []
+  },
+  {
+    "id": "G06",
+    "text": "zcash:u1snf9yr883aj2hm8pksp9aymnqdwzy42rpzuffevj35hhxeckays5pcpeq7vy2mtgzlcuc4mnh9443qnuyje0yx6h59angywka4v2ap6kchh2j96ezf9w0c0auyz3wwts2lx5gmk2sk9?memo=YQ",
+    "network": "main",
+    "status": "PASS",
+    "codes": []
+  },
+  {
+    "id": "G07",
+    "text": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?extra",
+    "network": "main",
+    "status": "PASS",
+    "codes": []
+  },
+  {
+    "id": "G08",
+    "text": "tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+    "network": "test",
+    "status": "PASS",
+    "codes": []
+  },
+  {
+    "id": "G09",
+    "text": "viewing_key=PRIVATE_MARKER",
+    "network": "main",
+    "status": "BLOCK",
+    "codes": [
+      "SECRET_PATTERN"
+    ]
+  },
+  {
+    "id": "G10",
+    "text": "{\"seed\":[\"one\",\"two\"]}",
+    "network": "main",
+    "status": "BLOCK",
+    "codes": [
+      "SECRET_PATTERN"
+    ]
+  },
+  {
+    "id": "G11",
+    "text": "DEBUG zxviews1exampleonly",
+    "network": "main",
+    "status": "BLOCK",
+    "codes": [
+      "SECRET_PATTERN"
+    ]
+  },
+  {
+    "id": "G12",
+    "text": "zcash:u1snf9yr883aj2hm8pksp9aymnqdwzy42rpzuffevj35hhxeckays5pcpeq7vy2mtgzlcuc4mnh9443qnuyje0yx6h59angywka4v2ap6kchh2j96ezf9w0c0auyz3wwts2lx5gmk2sk9?memo=cHJpdmF0ZV9rZXk9UFJJVkFURV9NQVJLRVI",
+    "network": "main",
+    "status": "BLOCK",
+    "codes": [
+      "SECRET_PATTERN"
+    ]
+  },
+  {
+    "id": "G13",
+    "text": "INFO u1snf9yr883aj2hm8pksp9aymnqdwzy42rpzuffevj35hhxeckays5pcpeq7vy2mtgzlcuc4mnh9443qnuyje0yx6h59angywka4v2ap6kchh2j96ezf9w0c0auyz3wwts2lx5gmk2sk9 t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+    "network": "main",
+    "status": "WARN",
+    "codes": [
+      "ADDRESS_COEXPOSURE"
+    ]
+  },
+  {
+    "id": "G14",
+    "text": "INFO txid=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "network": "main",
+    "status": "WARN",
+    "codes": [
+      "LOG_METADATA"
+    ]
+  },
+  {
+    "id": "G15",
+    "text": "tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte",
+    "network": "main",
+    "status": "WARN",
+    "codes": [
+      "TRANSPARENT_INPUTS_REQUIRED"
+    ]
+  },
+  {
+    "id": "G16",
+    "text": "textest1s2rt77ggv6q989lr49rkgzmh5slsksa90ej7wz",
+    "network": "test",
+    "status": "WARN",
+    "codes": [
+      "TRANSPARENT_INPUTS_REQUIRED"
+    ]
+  },
+  {
+    "id": "G17",
+    "text": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+    "network": "test",
+    "status": "BLOCK",
+    "codes": [
+      "WRONG_NETWORK"
+    ]
+  },
+  {
+    "id": "G18",
+    "text": "tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgta",
+    "network": "main",
+    "status": "BLOCK",
+    "codes": [
+      "INVALID_BECH32M"
+    ]
+  },
+  {
+    "id": "G19",
+    "text": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=-1",
+    "network": "main",
+    "status": "BLOCK",
+    "codes": [
+      "INVALID_URI"
+    ]
+  },
+  {
+    "id": "G20",
+    "text": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.000000001",
+    "network": "main",
+    "status": "BLOCK",
+    "codes": [
+      "INVALID_URI"
+    ]
+  },
+  {
+    "id": "G21",
+    "text": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?req-new=ok",
+    "network": "main",
+    "status": "BLOCK",
+    "codes": [
+      "INVALID_URI"
+    ]
+  },
+  {
+    "id": "G22",
+    "text": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1&amount=2",
+    "network": "main",
+    "status": "BLOCK",
+    "codes": [
+      "INVALID_URI"
+    ]
+  },
+  {
+    "id": "G23",
+    "text": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?label=%ZZ",
+    "network": "main",
+    "status": "BLOCK",
+    "codes": [
+      "INVALID_URI"
+    ]
+  },
+  {
+    "id": "G24",
+    "text": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+    "network": "main",
+    "status": "BLOCK",
+    "codes": [
+      "INVALID_URI"
+    ]
+  },
+  {
+    "id": "G25",
+    "text": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?message=<tag>",
+    "network": "main",
+    "status": "BLOCK",
+    "codes": [
+      "INVALID_URI"
+    ]
+  },
+  {
+    "id": "G26",
+    "text": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?memo=YQ",
+    "network": "main",
+    "status": "BLOCK",
+    "codes": [
+      "INVALID_MEMO"
+    ]
+  },
+  {
+    "id": "G27",
+    "text": "zcash:u1snf9yr883aj2hm8pksp9aymnqdwzy42rpzuffevj35hhxeckays5pcpeq7vy2mtgzlcuc4mnh9443qnuyje0yx6h59angywka4v2ap6kchh2j96ezf9w0c0auyz3wwts2lx5gmk2sk9?memo=QQ==",
+    "network": "main",
+    "status": "BLOCK",
+    "codes": [
+      "INVALID_MEMO"
+    ]
+  },
+  {
+    "id": "G28",
+    "text": "zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?address.1=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+    "network": "main",
+    "status": "UNKNOWN",
+    "codes": [
+      "UNSUPPORTED_SCOPE"
+    ]
+  },
+  {
+    "id": "G29",
+    "text": "unrecognized",
+    "network": "main",
+    "status": "UNKNOWN",
+    "codes": [
+      "UNSUPPORTED_SCOPE"
+    ]
+  },
+  {
+    "id": "G30",
+    "text": "INFO viewing_key=PRIVATE_MARKER\nuri=zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=1&amount=2",
+    "network": "main",
+    "status": "BLOCK",
+    "codes": [
+      "SECRET_PATTERN",
+      "INVALID_URI",
+      "LOG_METADATA"
+    ]
+  }
+]

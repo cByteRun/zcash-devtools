@@ -1,0 +1,11 @@
+{
+  "source": "https://zips.z.cash/zip-0320",
+  "tex": "tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte",
+  "t1": "t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+  "synthetic": {
+    "textest": "textest1s2rt77ggv6q989lr49rkgzmh5slsksa90ej7wz",
+    "t3": "t3JZcvsuaXE6ygokL4XUiZSTrQBUoPYFnXJ",
+    "wif": "5HpHagT65TZzG1PH3CSu63k8DbpvD8s5ip4nEB3kEsreAbuatmU",
+    "zs": "zs10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfs72c47k"
+  }
+}

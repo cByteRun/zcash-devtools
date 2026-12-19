@@ -1,0 +1,7 @@
+{
+ "source":"https://zips.z.cash/zip-0321",
+ "test":"tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+ "sapling":"ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+ "unifiedSource":"https://github.com/zcash/zcash-test-vectors/blob/master/test-vectors/json/unified_address.json",
+ "unified":"u1snf9yr883aj2hm8pksp9aymnqdwzy42rpzuffevj35hhxeckays5pcpeq7vy2mtgzlcuc4mnh9443qnuyje0yx6h59angywka4v2ap6kchh2j96ezf9w0c0auyz3wwts2lx5gmk2sk9"
+}

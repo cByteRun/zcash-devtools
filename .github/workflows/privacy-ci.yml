@@ -1,0 +1,28 @@
+name: Zcash payment privacy
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run build && npm run test:bundle
+      - name: Check payment artifacts with the same local engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for input in payments/*.uri payments/*.log; do
+            node scripts/privacy-ci.mjs --strict < "$input"
+          done
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser

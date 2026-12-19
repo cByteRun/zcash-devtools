@@ -1,0 +1,24 @@
+{
+  "scope": "Node worker round trip, no browser rendering",
+  "node": "v24.21.0",
+  "matches": 30,
+  "corpusSha256": "58d76c3f153d001375f7e9fcf1471e3bacda75ed51035b5bfa4c3a03c663f2f7",
+  "sha256": "b1a618ab53579f053b2b92a5f8f0fe8292c8354ea35d94fd2f344095ee36ce4c",
+  "results": [
+    {
+      "kb": 1,
+      "samples": 100,
+      "p95Ms": 0.14
+    },
+    {
+      "kb": 64,
+      "samples": 100,
+      "p95Ms": 0.38
+    },
+    {
+      "kb": 256,
+      "samples": 100,
+      "p95Ms": 1.32
+    }
+  ]
+}
