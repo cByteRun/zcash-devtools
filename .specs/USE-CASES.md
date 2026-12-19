@@ -20,6 +20,7 @@ Add a stable UC ID and links to the applicable C and FT cases for each new scena
 | UC12 · FT01a, FT02 | Compare manual and Guard workflows, then identify an additional action from the paid report. | Measure time, missed issues, prompts, and incremental paid value. | Open. The synthetic flow shows what remains to fix after redaction. Participant comparison has yet to be run. [Study method](USEFULNESS-AND-CREATIVITY.md#usefulness-study) |
 | UC13 · C01, FT01b | Open the duplicate-amount detail and review W5 and W1 on both builds. | Both control rows and the import-stage limit are visible. | Display passed both viewports on the local candidate. Wallet results retain their original observation date. |
 | UC14 · C08, FT01b | Copy the public regression and run the single-URI check against synthetic generator output. | Public control passes. Valid Testnet output returns 0. Duplicate amount and wrong network return 1. Empty, log-only and multiple links return 2. Output omits the input. | Automated C08 passed both viewports. Independent generator setup remains open. [Candidate verification](USEFULNESS-AND-CREATIVITY.md#w5w1-display-verification--december-19-2026-utc) |
+| UC14 · inline example revision | Run the public Testnet example in the duplicate-amount detail. | See the actual BLOCK and PASS outcomes while preserving the current input and verdict. Use the README for the generator release check. | See C08 for verification. |
 
 ## Jury Rubric Assessment
 

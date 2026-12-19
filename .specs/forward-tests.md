@@ -44,7 +44,7 @@ Run identical Testnet requests from the [ZIP-321 fixtures](../tests/fixtures/zip
 | W4 | `zcash:<textest>?amount=0.0005` | TEX handling and any transparent-input requirement |
 | W5 | `zcash:<test>?amount=0.0005&amount=0.01` | Rejection or the exact amount selected by the wallet |
 
-For FT01b, give a fresh reviewer the W5 browser result and a clean matching checkout. Ask them to copy and run the public regression check and record whether both expected results reproduce without help. Keep this reproducibility task separate from independent ZIP labels and wallet imports.
+For FT01b on the inline-example revision, give a fresh reviewer the W5 browser result. Ask them to run the Testnet example and record whether they identify both outcomes without help. Evaluate generator setup separately with the README command. Keep both tasks separate from independent ZIP labels and wallet imports.
 
 For an FT01a support-log extension, freeze independent sanitized checkout and walletd examples with and without a populated `VK`, invoice ID and gateway ID. Label the expected masking spans and metadata categories before replay. Treat the checked-in excerpts as capacity cases.
 

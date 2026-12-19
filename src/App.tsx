@@ -195,21 +195,46 @@ export default function App() {
     setText(audit.copy)
     execute(audit.copy, net)
   }
-  function edit(line = 1) {
+  function edit(line?: number) {
     if (audit?.kind === 'Error') {
       reset('')
       return
     }
     const textarea = document.querySelector<HTMLTextAreaElement>('#source')
-    const start = text
-      .split('\n')
-      .slice(0, line - 1)
-      .reduce((s, l) => s + l.length + 1, 0)
-    textarea?.focus()
-    textarea?.setSelectionRange(
-      start,
-      text.indexOf('\n', start) < 0 ? text.length : text.indexOf('\n', start),
-    )
+    if (!textarea) return
+
+    const value = textarea.value
+    const start = line === undefined
+      ? Math.max(0, value.search(/\S/))
+      : value.split('\n').slice(0, line - 1).reduce((offset, row) => offset + row.length + 1, 0)
+    const newline = value.indexOf('\n', start)
+
+    // Count visual rows using the editor's width and font, including wrapped log lines.
+    const style = getComputedStyle(textarea)
+    const measure = document.createElement('div')
+    Object.assign(measure.style, {
+      position: 'fixed',
+      visibility: 'hidden',
+      width: textarea.clientWidth + 'px',
+      paddingInline: style.paddingInline,
+      font: style.font,
+      lineHeight: style.lineHeight,
+      letterSpacing: style.letterSpacing,
+      tabSize: style.tabSize,
+      whiteSpace: 'pre-wrap',
+      overflowWrap: 'break-word',
+    })
+    const rowStart = start === 0 ? 0 : value.lastIndexOf('\n', start - 1) + 1
+    measure.textContent = value.slice(0, rowStart) + 'x'
+    document.body.append(measure)
+    const rowHeight = parseFloat(style.lineHeight)
+    const rowTop = measure.getBoundingClientRect().height - rowHeight + parseFloat(style.paddingTop)
+    measure.remove()
+
+    textarea.focus({ preventScroll: true })
+    textarea.setSelectionRange(start, newline < 0 ? value.length : newline)
+    textarea.scrollTop = rowTop - (textarea.clientHeight - rowHeight) / 2
+    textarea.scrollIntoView({ block: 'center' })
   }
   const issues: Finding[] = [...(audit?.issues ?? [])]
   issues.sort(order)

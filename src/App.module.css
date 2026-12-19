@@ -488,22 +488,6 @@
   font-size: 17px;
   margin: 12px 0 4px;
 }
-.regression {
-  margin-top: 16px;
-}
-.regression pre {
-  max-height: 12rem;
-  overflow: auto;
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--bg);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  user-select: text;
-}
-.regression [role='status']:empty {
-  display: none;
-}
 .checked {
   min-height: 78px;
   font-size: 18px;

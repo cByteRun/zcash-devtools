@@ -16,10 +16,10 @@ import {
 import { rules, type Finding, type Audit, type Status } from '../../shared/contracts'
 import { localQr } from '../engine/zip321Builder'
 import walletObservations from '../engine/walletObservations.json'
-import w5Regression from '../../tests/fixtures/w5-regression.sh?raw'
+import { test as testRecipient } from '../../tests/fixtures/zip321-vectors.json'
 import type { NetResult, Network } from '../../shared/contracts'
 import { MAX, verdict } from '../engine/decide'
-import type { comparePaymentOrder } from '../engine/sdk'
+import { inspectPayment, type comparePaymentOrder } from '../engine/sdk'
 import c from '../App.module.css'
 const labels: Record<Status, string> = {
   BLOCK: 'Stop',
@@ -77,34 +77,35 @@ export function Empty() {
     </>
   )
 }
-function W5Regression() {
-  const [message, setMessage] = useState('')
+const testPayment = `zcash:${testRecipient}?amount=0.0005`
+const paymentExamples = [
+  { label: 'Two amounts', uri: testPayment + '&amount=0.01' },
+  { label: 'One amount', uri: testPayment },
+]
 
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(w5Regression)
-      setMessage('CI regression check copied.')
-    } catch {
-      setMessage('Clipboard unavailable. Select and copy the script above.')
-    }
-  }
+function PaymentRuleExample() {
+  const [results, setResults] = useState<ReturnType<typeof inspectPayment>[]>([])
 
   return (
-    <div className={c.regression}>
-      <p>Run from the Guard repository root in a POSIX shell with Node 24+ and dependencies installed.</p>
-      <ul>
-        <li>Duplicate amount · BLOCK / INVALID_URI (exit 1)</li>
-        <li>Single amount · PASS (exit 0)</li>
-      </ul>
-      <p>The script uses public Testnet fixtures.</p>
-      <pre aria-label="W5 regression script" tabIndex={0}><code>{w5Regression}</code></pre>
-      <button type="button" className={c.secondary} onClick={copy}>
-        Copy CI regression check <Copy aria-hidden="true" />
+    <>
+      <button type="button" className={c.secondary} onClick={() =>
+        setResults(paymentExamples.map(({ uri }) => inspectPayment(uri, 'test')))
+      }>
+        Run Testnet example
       </button>
-      <p role="status">{message}</p>
-      <p>Release CI runs the Testnet generator and compares its output with an independent order fixture.</p>
-      <pre><code>pnpm run test:checkout</code></pre>
-    </div>
+      {results.length > 0 && (
+        <div role="status" aria-label="Testnet example results">
+          <ul>
+            {results.map(({ status, findings }, index) => (
+              <li key={paymentExamples[index].label}>
+                {paymentExamples[index].label} → {status}
+                {findings.map(({ code }) => ` · ${code}`).join('')}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
   )
 }
 
@@ -243,8 +244,10 @@ export function VerdictTrafficLight(p: Props) {
                 </div>
                 <ChevronRight />
               </summary>
-              <p>{why}</p>
-              {!secret && f.code === 'LOG_METADATA' && f.line && (
+              <p>{f.code === 'INVALID_URI' && f.detail === 'Duplicate amount'
+                ? 'Confirm the intended amount against the order or with the sender, then keep one amount and recheck.'
+                : why}</p>
+              {!secret && f.line && (
                 <button className={c.link} onClick={() => p.edit(f.line)}>
                   Review line {f.line} in input
                 </button>
@@ -261,7 +264,7 @@ export function VerdictTrafficLight(p: Props) {
                       </li>
                     ))}
                   </ul>
-                  {observation.caseId === 'W5' && observation.wallets.length > 0 && <W5Regression />}
+                  {observation.caseId === 'W5' && observation.wallets.length > 0 && <PaymentRuleExample />}
                 </>
               )}
             </details>

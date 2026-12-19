@@ -69,9 +69,9 @@ C08 retains the payment finding on every affected log line. Rechecking after cor
 
 ### Usefulness regression acceptance · F1.1/F1.3
 
-C01/C07 preserve the exact surrounding JSON, address, amount, and benign memo for a secret inside a complete JSON string. A secret-bearing memo masks its encoded value and keeps the rest of the URI for review. C08 shows an explicit amount repair action on the affected line. The two versioned W5 observations remain context for the failure and do not change the verdict or choose an amount. The expanded W5 finding previews the fixed public script. C08 expects byte-for-byte clipboard equality, no input sentinels or diagnostic requests, exact CLI exits and findings, selectable text on clipboard failure, and removal of the action on edit. A payment URI checked separately shows a payment-specific PASS and keeps the redacted log available for return.
+C01/C07 preserve the exact surrounding JSON, address, amount, and benign memo for a secret inside a complete JSON string. A secret-bearing memo masks its encoded value and keeps the rest of the URI for review. C08 shows an explicit amount repair action on the affected line. For C03/C08, each line action focuses the editor, selects the reported row, and reveals it within both the editor scroll area and viewport. Include wrapped rows, jumps in both directions, line 118 after redaction, and a standalone URI below blank rows. The two versioned W5 observations remain context for the failure and do not change the verdict or choose an amount. The expanded W5 finding runs two public Testnet samples on request. C08 expects BLOCK with INVALID_URI and PASS with zero findings, zero diagnostic requests, preservation of the editor and main verdict, and removal of the action on edit. A payment URI checked separately shows a payment-specific PASS and keeps the redacted log available for return.
 
-C08 producer check expects strict exit 0 for a passing Testnet link, exit 1 with INVALID_URI for the duplicate and WRONG_NETWORK for a Mainnet URI, and exit 2 with EXPECTED_URI for empty output, a log line, or two links. None of the replies may echo the input. The browser displays the command beside the W5 control script.
+C08 producer check expects strict exit 0 for a passing Testnet link, exit 1 with INVALID_URI for the duplicate and WRONG_NETWORK for a Mainnet URI, and exit 2 with EXPECTED_URI for empty output, a log line, or two links. None of the replies may echo the input. The README documents the release command.
 
 C01 expects the expanded W5 detail to show one W1 matching-recipient and matching-amount row per recorded wallet and the import-stage scope.
 
@@ -207,3 +207,37 @@ Chrome 155.0.8059.39. At 256 KiB the click-to-result p95 over 100 runs per
 viewport was 121.5 ms desktop and 121.9 ms mobile. The built browser JavaScript
 SHA-256 was `411c2a7a274ae9b39c3032b6c7f239da28b3083b80c16ad7ced2f398bdc57709`.
 The tested working tree has no submission SHA.
+
+### C08 · Inline example verification
+
+Observed December 19, 2026 UTC on working changes based on
+`f0c984b6f88621e95510ec10f33490992524ff19`, with Node 24.21.0, pnpm 10.33.1,
+and Chrome 155.0.8059.39 in headless mode. The standalone build SHA-256 was
+`6024d952cf9dddb56011c1ffb6b0458ec54368a7079d5d681cfa3def5f582b69`.
+`pnpm test` passed 114 tests, `pnpm run build` succeeded,
+`pnpm run test:bundle` matched all 30 cases, and `pnpm run test:checkout`
+returned PASS. `pnpm run test:browser` passed 24 tests. At 256 KiB, browser p95
+was 116.2 ms on desktop and 119.2 ms at the mobile viewport, with 100 runs
+per viewport.
+
+Both viewports displayed BLOCK / INVALID_URI for the two-amount sample and
+PASS for the one-amount sample. The editor and active verdict were preserved
+and no diagnostic request was observed. The check used public Testnet
+fixtures and exercised local validation only.
+
+### C03/C08 · Result-to-editor navigation verification
+
+Observed December 19, 2026 UTC on working changes based on
+`f0c984b6f88621e95510ec10f33490992524ff19`. Node 24.21.0, pnpm 10.33.1 and
+Chrome 155.0.8059.39. Standalone build SHA-256
+`36a5e23d0c114dcc3e39e3115a4d30fdeba5ea7a36dccd5c07e1fc46bb357170`.
+`pnpm test` passed 114 tests, `pnpm run build` succeeded,
+`pnpm run test:bundle` matched 30 cases, and `pnpm run test:checkout`
+returned PASS. `pnpm run test:browser` passed 28 tests. Browser p95 at 256 KiB
+was 120.9 ms on desktop and 124.0 ms at the mobile viewport.
+
+The browser asserted focus, selected text, editor visibility in the viewport,
+and target row visibility within the editor. The exercised actions included
+duplicate amount repair, metadata review, generic input review, and payment-link
+review. The wrapped-log fixture covered upward and downward jumps, and the
+redacted checkout fixture reached line 118.

@@ -36,7 +36,7 @@ The automated Testnet invocation allows 30 seconds for the generator and bounds 
 - Memo requires unpadded base64url, at most 512 decoded bytes, and a compatible recipient at the same index. Failure yields BLOCK / INVALID_MEMO, including a transparent recipient in an otherwise unsupported multi-recipient request.
 - Run M04 on the recipient. Keep unsupported and damaged encodings distinct. Show the recipient and exact entered amount, or an unspecified amount, before creating the local QR. Encode the unchanged payment URI. [ZIP-321](https://zips.z.cash/zip-0321)
 
-The W5 regression export is a constant public Testnet script for a duplicate amount finding with recorded W5 evidence. Its two expectations are strict CLI exit 1 with BLOCK and INVALID_URI for the duplicate, and exit 0 with PASS and zero findings for the single amount. The export does not participate in the verdict or select the intended amount.
+The W5 browser example evaluates two public URIs on Testnet through M00. The duplicate case expects BLOCK with INVALID_URI. The single-amount case expects PASS with zero findings. M03 thresholds and the active verdict are independent of this demonstration.
 
 With `--require-uri`, the stdin CLI first trims the UTF-8 document and requires one nonempty `zcash:` URI without internal whitespace. A shape failure yields exit 2 and UNKNOWN / EXPECTED_URI. The existing 256 KiB limit and invalid UTF-8 input path still apply. After the shape check, M03 and the existing local secret checks determine the verdict. Combined with `--strict`, only PASS yields exit 0.
 
