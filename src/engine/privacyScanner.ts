@@ -10,48 +10,32 @@ export function entropy(s: string) {
 }
 export const secretPrefix =
   /\b(?:secret-extended-key-(?:main|test)|zxviews(?:test)?|u(?:fvk|ivk)(?:test)?|secret-spending-key-(?:main|test))[a-z0-9_-]{4,}/gi
-export function scanSecrets(text: string, inspectMemo = true) {
+export function scanSecrets(text: string) {
+  return inspectSecrets(text, true, true)
+}
+
+function inspectSecrets(text: string, inspectMemo: boolean, inspectEscapes: boolean) {
   const ranges: Range[] = []
   for (const m of text.matchAll(secretPrefix)) ranges.push([m.index, m.index + m[0].length])
   const named =
-    /(?:^|[^\w-])(?:[\w-]{0,128}[_-])?(?:viewing[_-]?key|spending[_-]?key|private[_-]?key|secret[_-]?key|seed(?:[_-]?phrase)?|mnemonic|wif|ufvk|uivk|api[_-]?key)["']?\s*[:=]\s*("[^"\n]*"|'[^'\n]*'|[^\n,}]+)/gi
+    /(?:^|[^\w-])(?:[\w-]{0,128}[_-])?(?:viewing[_-]?key|spending[_-]?key|private[_-]?key|secret[_-]?key|seed(?:[_-]?phrase)?|mnemonic|wif|ufvk|uivk|api[_-]?key)["']?\s*[:=]\s*(?:(?<quoted>"(?:[^"\\\r\n]|\\[^\r\n])*"|'(?:[^'\\\r\n]|\\[^\r\n])*')|(?<bare>[^\n,}]+))/gi
   for (const m of text.matchAll(named)) {
-    let val = m[1].trim()
-    // Compound fields and escaped strings cannot safely be masked up to the first comma or quote.
-    if (
-      val !== mask &&
-      (val.startsWith('[') ||
-        val.startsWith('{') ||
-        val.includes('\\') ||
-        (/^["']/.test(val) && val.at(-1) !== val[0]))
-    ) {
+    const quoted = m.groups?.quoted
+    const captured = quoted ?? m.groups!.bare
+    const value = quoted ? quoted.slice(1, -1) : captured.trim()
+    // Without a complete string or a bounded scalar, the rest of the field may be sensitive.
+    if (value !== mask && !quoted && (/^['"[{]/.test(value) || value.includes('\\'))) {
       ranges.push([0, text.length])
       break
     }
-    if (/^(['"]).*\1$/.test(val)) val = val.slice(1, -1)
-    if (!val || val === mask) continue
-    const pos = m.index + m[0].lastIndexOf(m[1]) + m[1].indexOf(val)
-    ranges.push([pos, pos + val.length])
+    if (!value || value === mask) continue
+    const start = m.index + m[0].length - captured.length + (quoted ? 1 : captured.indexOf(value))
+    ranges.push([start, start + value.length])
   }
   for (const m of text.matchAll(/\b[5KL9c][1-9A-HJ-NP-Za-km-z]{50,51}\b/g)) {
     const b = base58check(m[0])
     if (b && [128, 239].includes(b[0]) && (b.length === 33 || (b.length === 34 && b[33] === 1)))
       ranges.push([m.index, m.index + m[0].length])
-  }
-  // Avoid translating offsets across JSON or URL escaping.
-  if (/\\"|\\u[0-9a-f]{4}|%[0-9a-f]{2}/i.test(text)) {
-    const decoded = text
-      .replace(/\\"/g, '"')
-      .replace(/\\u([0-9a-f]{4})/gi, (_, v) => String.fromCharCode(parseInt(v, 16)))
-      .replace(/%([0-9a-f]{2})/gi, (_, v) => String.fromCharCode(parseInt(v, 16)))
-    if (
-      decoded !== text &&
-      (decoded.search(secretPrefix) >= 0 ||
-        /\b(?:mnemonic|seed(?:[_-]?phrase)?|(?:viewing|private|secret|spending|api)[_-]?key|wif|ufvk|uivk)["']?\s*[:=]/i.test(
-          decoded,
-        ))
-    )
-      ranges.push([0, text.length])
   }
   // A directly encoded secret in a memo is still visible to anyone with the URI.
   if (inspectMemo)
@@ -60,7 +44,7 @@ export function scanSecrets(text: string, inspectMemo = true) {
         const bytes = Uint8Array.from(atob(m[1].replaceAll('-', '+').replaceAll('_', '/')), (x) =>
           x.charCodeAt(0),
         )
-        if (scanSecrets(new TextDecoder().decode(bytes), false).masked) {
+        if (inspectSecrets(new TextDecoder().decode(bytes), false, true).masked) {
           const end = m.index + m[0].length
           ranges.push([end - m[1].length, end])
         }
@@ -68,6 +52,16 @@ export function scanSecrets(text: string, inspectMemo = true) {
         /* syntax is checked by checkURI */
       }
     }
+  if (inspectEscapes && /\\"|\\u[0-9a-f]{4}|%[0-9a-f]{2}/i.test(text)) {
+    // Check only the remainder. Escapes in unrelated fields must not discard a bounded copy.
+    const copy = redact(text, ranges).copy
+    const decoded = copy
+      .replace(/\\"/g, '"')
+      .replace(/\\u([0-9a-f]{4})/gi, (_, v) => String.fromCharCode(parseInt(v, 16)))
+      .replace(/%([0-9a-f]{2})/gi, (_, v) => String.fromCharCode(parseInt(v, 16)))
+    if (decoded !== copy && inspectSecrets(decoded, inspectMemo, false).masked)
+      ranges.push([0, text.length])
+  }
   const first = ranges.length ? ranges.reduce((a, b) => (a[0] < b[0] ? a : b))[0] : 0
   return { ...redact(text, ranges), first }
 }

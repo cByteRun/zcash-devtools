@@ -4,7 +4,7 @@ Timing, lag, and freshness thresholds are project parameters. Formats are define
 
 ## M00
 
-Aggregate local F1.1–F1.4 in the order BLOCK → UNKNOWN → WARN → PASS. Include all reasons. Within a status, prioritize by rule, then source position. Secret exposure precedes a URI error. Input edits invalidate stale results by run ID. Blank input does not start a scan. Reject UTF-8 input larger than 262,144 bytes. Unrecognized input or Worker failure yields UNKNOWN. M05 is separate and never overrides the local verdict.
+Aggregate local F1.1–F1.4 in the order BLOCK → UNKNOWN → WARN → PASS. Include all reasons. Within a status, prioritize by rule, then source position. Secret exposure precedes a URI error. Keep distinct payment findings by code, line, and reason. Repeated metadata findings retain their first position. M06 receives unique codes. Input edits invalidate stale results by run ID. Blank input does not start a scan. Reject UTF-8 input larger than 262,144 bytes. Unrecognized input or Worker failure yields UNKNOWN. M05 is separate and never overrides the local verdict.
 
 For 100 runs at a given input size, p95 is the 95th element of the sorted one-based series. Target ≤ 3,000 ms from click to rendered result. Keep failures in the evidence and measure RPC, payment, and inference separately.
 
@@ -12,7 +12,7 @@ For 100 runs at a given input size, p95 is the 95th element of the sorted one-ba
 
 **F1.1 · I01.** Scan logs, JSON text, and environment fragments locally for supported spending and viewing key formats, WIF, and seed or mnemonic fields. Use synthetic test inputs. A recognized sensitive pattern or populated secret field yields BLOCK / SECRET_PATTERN. For optional entropy analysis, H = −Σ pᵢ log₂ pᵢ, where pᵢ is the relative count of each observed byte. Empty input has H = 0. AAAA and ABAB yield 0 and 1 bit per byte. Entropy alone does not trigger BLOCK.
 
-Scan supported decoded memo text up to 512 bytes. Redact the whole encoded field if it contains a secret. Merge overlapping source spans and substitute `[REDACTED_ZEC_KEY]` from left to right in a copy. If mapping decoded offsets is ambiguous, redact the enclosing field. Redaction is idempotent. Unknown formats and nested or binary encodings may evade detection.
+Scan supported decoded memo text up to 512 bytes. Redact the whole encoded field if it contains a secret. Merge overlapping source spans and substitute `[REDACTED_ZEC_KEY]` from left to right in a copy. For complete quoted fields, replace the raw value span between delimiters, including any escaped characters. Check the remaining copy for recognized patterns revealed by one decoding pass. A compound, incomplete, or ambiguously encoded secret can require masking the whole input. A secret-bearing memo remains invalid until the user removes or replaces its redacted value. Redaction is idempotent. Unknown formats and nested or binary encodings may evade detection.
 
 ## M02
 
@@ -23,8 +23,8 @@ Scan supported decoded memo text up to 512 bytes. Redact the whole encoded field
 **F1.3 · I03.** Preserve parameter pairs for duplicate detection. Validate the scheme, escaping, indices, and addresses. An index with parameters but without a recipient, duplicate amount for one index, unknown required `req-*`, or `req-asset` and `amount` for one index yields BLOCK / INVALID_URI. Unknown optional fields are allowed. Valid multiple recipients or an unsupported asset yields UNKNOWN / UNSUPPORTED_SCOPE.
 
 - For a supplied amount, require integer digits and an optional fraction of one to eight digits. Zatoshis = BigInt(integer) × 100,000,000 + BigInt(fraction right-padded to eight digits). The maximum is 2,100,000,000,000,000 zatoshis. An omitted amount is distinct from zero. Example: 0.0005 is 50,000, while 0.123456789 is invalid.
-- Memo requires unpadded base64url, at most 512 decoded bytes, and a compatible recipient at the same index. Failure yields BLOCK / INVALID_MEMO.
-- Run M04 on the recipient. Keep unsupported and damaged encodings distinct. No automatic changes to the payment request. [ZIP-321](https://zips.z.cash/zip-0321)
+- Memo requires unpadded base64url, at most 512 decoded bytes, and a compatible recipient at the same index. Failure yields BLOCK / INVALID_MEMO, including a transparent recipient in an otherwise unsupported multi-recipient request.
+- Run M04 on the recipient. Keep unsupported and damaged encodings distinct. Show the recipient and exact entered amount, or an unspecified amount, before creating the local QR. Encode the unchanged payment URI. [ZIP-321](https://zips.z.cash/zip-0321)
 
 ## M04
 

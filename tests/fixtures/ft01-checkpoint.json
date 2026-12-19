@@ -1,0 +1,200 @@
+[
+  {
+    "net": "main",
+    "text": "private_key=FIXTURE_ONLY_01",
+    "expected": [
+      "SECRET_PATTERN"
+    ]
+  },
+  {
+    "net": "main",
+    "text": "viewingKey: FIXTURE_ONLY_02",
+    "expected": [
+      "SECRET_PATTERN"
+    ]
+  },
+  {
+    "net": "main",
+    "text": "mnemonic = FIXTURE_ONLY_03",
+    "expected": [
+      "SECRET_PATTERN"
+    ]
+  },
+  {
+    "net": "main",
+    "text": "{\"seed_phrase\":\"FIXTURE_ONLY_04\"}",
+    "expected": [
+      "SECRET_PATTERN"
+    ]
+  },
+  {
+    "net": "main",
+    "text": "wallet_spending_key=FIXTURE_ONLY_05",
+    "expected": [
+      "SECRET_PATTERN"
+    ]
+  },
+  {
+    "net": "main",
+    "text": "export WIF=FIXTURE_ONLY_06",
+    "expected": [
+      "SECRET_PATTERN"
+    ]
+  },
+  {
+    "net": "main",
+    "text": "ERROR api-key: FIXTURE_ONLY_07",
+    "expected": [
+      "SECRET_PATTERN"
+    ]
+  },
+  {
+    "net": "main",
+    "text": "{\"uivk\":\"FIXTURE_ONLY_08\"}",
+    "expected": [
+      "SECRET_PATTERN"
+    ]
+  },
+  {
+    "net": "main",
+    "text": "INFO owner=zXviewsFixtureOnly09",
+    "expected": [
+      "SECRET_PATTERN"
+    ]
+  },
+  {
+    "net": "main",
+    "text": "INFO secret_key=FIXTURE_ONLY_10",
+    "expected": [
+      "SECRET_PATTERN"
+    ]
+  },
+  {
+    "net": "main",
+    "text": "INFO ready",
+    "expected": []
+  },
+  {
+    "net": "main",
+    "text": "DEBUG count=3",
+    "expected": []
+  },
+  {
+    "net": "main",
+    "text": "INFO private_key=[REDACTED_ZEC_KEY]",
+    "expected": []
+  },
+  {
+    "net": "main",
+    "text": "INFO seed_count=4",
+    "expected": []
+  },
+  {
+    "net": "main",
+    "text": "WARN view_key_type=unknown",
+    "expected": []
+  },
+  {
+    "net": "main",
+    "text": "INFO address=t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC",
+    "expected": [
+      "LOG_METADATA"
+    ]
+  },
+  {
+    "net": "main",
+    "text": "INFO t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC u1snf9yr883aj2hm8pksp9aymnqdwzy42rpzuffevj35hhxeckays5pcpeq7vy2mtgzlcuc4mnh9443qnuyje0yx6h59angywka4v2ap6kchh2j96ezf9w0c0auyz3wwts2lx5gmk2sk9",
+    "expected": [
+      "ADDRESS_COEXPOSURE"
+    ]
+  },
+  {
+    "net": "main",
+    "text": "INFO t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC\nINFO u1snf9yr883aj2hm8pksp9aymnqdwzy42rpzuffevj35hhxeckays5pcpeq7vy2mtgzlcuc4mnh9443qnuyje0yx6h59angywka4v2ap6kchh2j96ezf9w0c0auyz3wwts2lx5gmk2sk9",
+    "expected": [
+      "LOG_METADATA"
+    ]
+  },
+  {
+    "net": "main",
+    "text": "INFO tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte",
+    "expected": [
+      "LOG_METADATA"
+    ]
+  },
+  {
+    "net": "main",
+    "text": "INFO token=fixture-id",
+    "expected": [
+      "LOG_METADATA"
+    ]
+  },
+  {
+    "net": "test",
+    "text": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=123.456",
+    "expected": []
+  },
+  {
+    "net": "test",
+    "text": "zcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=1&memo=VGhpcyBpcyBhIHNpbXBsZSBtZW1vLg&message=Thank%20you%20for%20your%20purchase",
+    "expected": [
+      "NU8_SAPLING_DEPRECATED"
+    ]
+  },
+  {
+    "net": "test",
+    "text": "zcash:?amount=3491405.05201255&address.1=ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez&amount.1=5740296.87793245",
+    "expected": [
+      "INVALID_URI"
+    ]
+  },
+  {
+    "net": "test",
+    "text": "zcash:?address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU&amount=1&amount.1=2&address.2=ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez",
+    "expected": [
+      "INVALID_URI"
+    ]
+  },
+  {
+    "net": "test",
+    "text": "zcash:?address.0=ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez&amount.0=2",
+    "expected": [
+      "INVALID_URI"
+    ]
+  },
+  {
+    "net": "test",
+    "text": "zcash:?amount=1.234&amount=2.345&address=tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU",
+    "expected": [
+      "INVALID_URI"
+    ]
+  },
+  {
+    "net": "test",
+    "text": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1%30",
+    "expected": [
+      "INVALID_URI"
+    ]
+  },
+  {
+    "net": "main",
+    "text": "zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=1",
+    "expected": [
+      "WRONG_NETWORK"
+    ]
+  },
+  {
+    "net": "main",
+    "text": "tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte",
+    "expected": [
+      "TRANSPARENT_INPUTS_REQUIRED"
+    ]
+  },
+  {
+    "net": "test",
+    "text": "tex1s2rt77ggv6q989lr49rkgzmh5slsksa9khdgte",
+    "expected": [
+      "WRONG_NETWORK"
+    ]
+  }
+]

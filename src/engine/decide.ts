@@ -40,7 +40,14 @@ export function audit(text: string, net: Network): Audit {
     copy,
     masked,
     kind,
-    issues: issues.filter((v) => !seen.has(v.code) && seen.add(v.code)).sort(order),
+    issues: issues
+      .filter(({ code, line, detail }) => {
+        const key = code === 'LOG_METADATA' || code === 'ADDRESS_COEXPOSURE'
+          ? code
+          : JSON.stringify([code, line, detail])
+        return !seen.has(key) && seen.add(key)
+      })
+      .sort(order),
     elapsed: Math.ceil(performance.now() - start),
   }
 }

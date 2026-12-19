@@ -29,3 +29,19 @@ Include failures in the denominator. Verify Vercel gRPC packaging and both proto
 Set `BUILD_SHA` to the full submission SHA, `FORWARD_ORIGIN` to the matching HTTPS origin without a trailing slash, and `FORWARD_START` to a future UTC ISO timestamp. Run `pnpm run test:forward freeze`. Prepare the independently labeled sample outside the repository as objects with `net`, `text`, and ordered `expected` codes. Then run `pnpm run test:forward collect PLAN_DIR SAMPLE.json` before the window. The script verifies plan, profile, and service.proto hashes, waits for the start, compares local cases, and records twelve response pairs at five-minute intervals. Collect reference-node snapshots, browser timings, consented txid, and FT02 evidence separately.
 
 Report each branch as passed, failed, or unconfirmed, with case counts, actual and expected outcomes, costs, exclusions, and evidence SHA-256. Remove secrets, complete payment IDs, and tokens before publishing. Retain earlier reports and verify corrections on a new SHA. [Prior local Testnet run](../evidence/2026-12-19-testnet-zecd.md)
+
+### Local FT01 checkpoint and wallet observation
+
+The [pre-labelled local corpus](../tests/fixtures/ft01-checkpoint.json) contains twenty synthetic records and ten ZIP cases. The first ten contain synthetic secrets. The ten controls cover ordinary records, an already-masked field and isolated or co-occurring metadata. The next ten pin outcomes for published ZIP-320/321 examples and network variants. These author-labelled cases supplement the fixed golden corpus. FT01 independent human labels and its scheduled HTTPS observations are separate acceptance requirements.
+
+Run identical Testnet requests from the [ZIP-321 fixtures](../tests/fixtures/zip321-vectors.json) and [TEX fixtures](../tests/fixtures/zip320-vectors.json) in Zingo PC and Zkool. Get the installed version from the About dialog or the verified release tag and record platform and network.
+
+| Case | Request | Record at the review screen |
+|---|---|---|
+| W1 | `zcash:<test>?amount=0.0005` | Exact recipient and 50,000 zatoshis |
+| W2 | `zcash:?address=<test>&amount=0.0005` | Same fields as W1 or the observed import failure |
+| W3 | `zcash:<sapling>?amount=0.0005&memo=SGk` | Exact fields, decoded memo and any Sapling or epoch restriction |
+| W4 | `zcash:<textest>?amount=0.0005` | TEX handling and any transparent-input requirement |
+| W5 | `zcash:<test>?amount=0.0005&amount=0.01` | Rejection or the exact amount selected by the wallet |
+
+Use a fresh empty profile. Attempt each import through the wallet’s link handler or scan workflow and record the specific entry point. Cancel before signing. Record accepted with exact fields, accepted with changed fields, rejected, or unavailable with the observed reason. Use only these public addresses. Keep account creation, seed display, balances, and wallet identifiers out of captures. Browser QR decoding establishes the payload separately. [Zingo PC releases](https://github.com/zingolabs/zingo-pc/releases) · [Zkool releases](https://github.com/hhanh00/zkool2/releases)

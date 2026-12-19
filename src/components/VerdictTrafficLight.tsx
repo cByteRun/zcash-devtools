@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { rules, type Finding, type Audit, type Status } from '../../shared/contracts'
 import { localQr } from '../engine/zip321Builder'
+import walletObservations from '../engine/walletObservations.json'
 import type { NetResult, Network } from '../../shared/contracts'
 import { verdict } from '../engine/decide'
 import c from '../App.module.css'
@@ -78,6 +79,7 @@ type Props = {
   audit: Audit
   issues: Finding[]
   hasCopy: boolean
+  backToLog?: () => void
   isolate: (uri: string) => void
   remote?: NetResult
   offline: boolean
@@ -93,18 +95,29 @@ export function VerdictTrafficLight(p: Props) {
     status = verdict(p.issues),
     first = p.issues[0],
     secret = first?.code === 'SECRET_PATTERN'
-  const urls = p.hasCopy && !secret ? p.audit.copy.match(/zcash:[^\s"'<>}\]]+/gi) : null
+  const urls = p.hasCopy && !secret && p.audit.kind === 'Log'
+    ? p.audit.copy.match(/zcash:[^\s"'<>}\]]+/gi)
+    : null
+  const duplicateAmount = first?.code === 'INVALID_URI' && first.detail === 'Duplicate amount'
+  const observation = walletObservations.duplicateAmount
   const [image, setImage] = useState('')
-  const title = secret
+  const payment = p.audit.kind === 'ZIP-321' && !first
+    ? new URL(p.audit.copy.trim())
+    : null
+  const title = payment ? 'Payment link passed' : secret
     ? 'Stop. Keep this log private'
     : !first || status === 'UNKNOWN'
       ? labels[status]
       : labels[status] + '. ' + (first.detail || rules[first.code][1])
   const description = secret
     ? 'The log may contain a secret. Remove it from the copy before sharing.'
-    : first
-      ? rules[first.code][2]
-      : 'The supported checks found no issues. Review the text before sharing.'
+    : duplicateAmount
+      ? 'This link specifies more than one amount. Confirm the intended amount against the order, keep one amount, then check again.'
+      : first
+        ? rules[first.code][2]
+        : payment
+          ? 'This payment link passed the supported local checks. Review the recipient and amount below.'
+          : 'The supported checks found no issues. Review the text before sharing.'
   async function action() {
     if (secret) return p.mask()
 
@@ -128,7 +141,7 @@ export function VerdictTrafficLight(p: Props) {
         {description}
       </Banner>
       <div className={c.findings}>
-        {p.hasCopy && !secret && (
+        {p.hasCopy && p.audit.kind === 'Log' && !secret && (
           <div className={c.checked}>
             <CircleCheck />
             Key redacted in the copy
@@ -139,7 +152,7 @@ export function VerdictTrafficLight(p: Props) {
             Icon =
               f.code === 'SECRET_PATTERN' ? KeyRound : f.code === 'INVALID_URI' ? Code2 : icons[level]
           return (
-            <details key={f.code}>
+            <details key={JSON.stringify([f.code, f.line, f.detail])}>
               <summary>
                 <span className={c[level]}>
                   <Icon />
@@ -154,6 +167,18 @@ export function VerdictTrafficLight(p: Props) {
                 <ChevronRight />
               </summary>
               <p>{why}</p>
+              {f.code === 'INVALID_URI' && f.detail === 'Duplicate amount' && (
+                <>
+                  <p>Recorded case {observation.caseId} · {observation.network} · {observation.platform} · {observation.date}. One link contained {observation.firstAmount} and {observation.secondAmount}.</p>
+                  <ul>
+                    {observation.wallets.map((wallet) => (
+                      <li key={wallet.name}>
+                        <strong>{wallet.name} {wallet.version}</strong> ({wallet.path}). {wallet.result}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
             </details>
           )
         })}
@@ -174,22 +199,33 @@ export function VerdictTrafficLight(p: Props) {
         {secret
           ? 'Create redacted copy'
           : first
-            ? 'Go to input'
-            : copied || 'Copy checked text'}
+            ? duplicateAmount
+              ? first.line ? 'Fix amount on line ' + first.line : 'Fix payment amount'
+              : first.line ? 'Review line ' + first.line : 'Review input'
+            : copied || (payment ? 'Copy checked payment link' : 'Copy checked text')}
         {secret || !first ? <Copy /> : <ArrowRight />}
       </button>
       <div className={c.note}>
         {secret ? 'A separate copy preserves the original' : 'Local result · browser checks only'}
       </div>
-      {urls?.length === 1 && p.audit.kind === 'Log' && (
+      {p.backToLog && (
+        <button className={c.link} onClick={p.backToLog}>Back to redacted log</button>
+      )}
+      {urls?.length === 1 && (
         <button className={c.link} onClick={() => p.isolate(urls[0])}>
-          Check payment URI separately
+          Check payment link separately
         </button>
       )}
-      {p.audit.kind === 'ZIP-321' && !first && (
+      {payment && (
         <div className={c.stack}>
           <p>
-            Anyone who can see the QR code can read the entire ZIP-321 URI, including the amount and memo. Verify the recipient before paying.
+            Review the recipient and amount before creating the QR code. Anyone with the QR code can read the entire payment request, including the memo.
+          </p>
+          <p>
+            Recipient <strong>{payment.pathname || payment.searchParams.get('address')}</strong><br />
+            Amount <strong>{payment.searchParams.has('amount')
+              ? payment.searchParams.get('amount') + (p.net === 'test' ? ' TAZ' : ' ZEC')
+              : 'Unspecified'}</strong>
           </p>
           {image === 'error' ? (
             <p role="alert">The URI is too long for a QR code or failed validation.</p>

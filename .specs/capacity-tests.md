@@ -62,3 +62,11 @@ One direct read-only F1.5 check reached each configured target without reference
 2026-12-19 UTC. Local changes on base `bd41465690a6ee740b3dfece8c1eafb0e56e77ed`, Node 24.21.0 and pnpm 10.33.1. The new C16f fixture initially failed because REVIEW dropped the reported charge. After the change, `pnpm test` passed 71 cases, including eight handler cases with zero inference calls for ineligible outputs. `pnpm run build` passed and `pnpm run test:bundle` matched 30 cases. The artifact SHA-256 was `b3f3b1bdc91a149fa2113b083ae9d48ba63c37a38a4ef413426feda9f0a6c3d3`.
 
 On Chrome 155.0.8059.39, the 12-case browser suite passed, and the new REVIEW case then passed separately on both viewports. The 256 KiB browser p95 was 199.1 ms desktop and 135.9 ms mobile. The payment gateway and Overpay responses in these tests are fixtures. The live FT02 run and the comparative participant study remain open.
+
+### F1.3 regression acceptance
+
+C08 retains the payment finding on every affected log line. Rechecking after correction of one broken URI must still find the other. C05–C08 include multiple recipients with an invalid transparent memo and distinguish a known invalid URI from an unsupported request. For a passing single-recipient URI, C06 verifies recipient and amount before generation and independently decodes the QR to the original URI. C01 also captures requests with the browser online after load and requires zero diagnostic requests during checking, masking, rechecking, and QR generation.
+
+### Usefulness regression acceptance · F1.1/F1.3
+
+C01/C07 preserve the exact surrounding JSON, address, amount, and benign memo for a secret inside a complete JSON string. A secret-bearing memo masks its encoded value and keeps the rest of the URI for review. C08 shows an explicit amount repair action on the affected line. The two versioned W5 observations remain context for the failure and do not change the verdict or choose an amount. A payment URI checked separately shows a payment-specific PASS and keeps the redacted log available for return.

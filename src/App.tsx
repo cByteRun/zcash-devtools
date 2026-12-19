@@ -47,6 +47,7 @@ export default function App() {
   const offline = typeof location !== 'undefined' && location.protocol === 'file:'
   const [text, setText] = useState(''),
     [original, setOriginal] = useState(''),
+    [redactedLog, setRedactedLog] = useState(''),
     [audit, setAudit] = useState<Audit | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
@@ -182,13 +183,15 @@ export default function App() {
         <div className={c.grid}>
           <PreflightInput
             {...{ text, busy, net, error }}
-            original={!!original}
+            original={!!original && !redactedLog}
+            paymentLink={!!redactedLog}
             result={audit}
             change={reset}
             run={() => execute(text, net)}
             clear={() => {
               reset('')
               setOriginal('')
+              setRedactedLog('')
             }}
             restore={() => {
               reset(original)
@@ -229,10 +232,16 @@ export default function App() {
                   key={runId.current}
                   audit={audit}
                   isolate={(uri) => {
+                    setRedactedLog(text)
                     reset(uri)
                     execute(uri, net)
                   }}
-                  hasCopy={!!original}
+                  backToLog={redactedLog ? () => {
+                    setRedactedLog('')
+                    reset(redactedLog)
+                    execute(redactedLog, net)
+                  } : undefined}
+                  hasCopy={!!original && !redactedLog}
                   remote={remote}
                   offline={offline}
                   net={net}
@@ -250,7 +259,7 @@ export default function App() {
             {panel === 'report' && (
               <IncidentReportCard
                 close={() => open('result')}
-                flags={issues.map(({ code }) => ({ code, priority: priority(code) }))}
+                flags={[...new Set(issues.map(({ code }) => code))].map((code) => ({ code, priority: priority(code) }))}
               />
             )}
             {panel === 'rules' && (

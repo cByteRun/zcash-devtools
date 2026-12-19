@@ -384,6 +384,31 @@ it('C01 compound and escaped seed fields never expose the tail in the preview', 
     expect(scanSecrets(copy).masked).toBe(0)
   }
 })
+it('C01 · escaped nested JSON preserves the exact recipient, amount and benign memo', () => {
+  const uri = 'zcash:' + z.unified + '?amount=0.02&memo=SGk&label=Example%20wallet'
+  const source = JSON.stringify({ wallet: { viewing_key: 'FIXTURE_"SECRET"\\TAIL' }, uri }, null, 2)
+  const expected = JSON.stringify({ wallet: { viewing_key: '[REDACTED_ZEC_KEY]' }, uri }, null, 2)
+  expect(scanSecrets(source).copy).toBe(expected)
+  expect(scanSecrets(expected).masked).toBe(0)
+  expect(audit(expected, 'main').issues.map(({ code }) => code)).toEqual(['LOG_METADATA'])
+})
+
+it('C07 · a secret-bearing memo masks its value and preserves the other fields', () => {
+  const memo = btoa('viewing_key=FIXTURE_MEMO_SECRET').replace(/=+$/, '')
+  const uri = 'zcash:' + z.unified + '?amount=0.02&memo='
+  const label = '&label=Example%20wallet'
+  const result = audit(uri + memo + label, 'main')
+  expect(result.issues.map(({ code }) => code)).toContain('SECRET_PATTERN')
+  expect(result.copy).toBe(uri + '[REDACTED_ZEC_KEY]' + label)
+  expect(audit(result.copy, 'main').issues.map(({ code }) => code)).toEqual(['INVALID_MEMO'])
+})
+
+it('C08 · the observed W5 duplicate remains a pre-publication block', () => {
+  const uri = 'zcash:' + z.test + '?amount=0.0005&amount=0.01'
+  expect(codes(uri, 'test')).toEqual(['INVALID_URI'])
+  expect(status(uri, 'test')).toBe('BLOCK')
+  expect(status('zcash:' + z.test + '?amount=0.0005', 'test')).toBe('PASS')
+})
 it('C16 Mainnet · explicit network, signed receipt and independent confirmation', async () => {
   config()
   vi.stubEnv('ENABLE_MAINNET_REPORTS', 'true')

@@ -6,7 +6,7 @@ Detect privacy leaks and payment compatibility issues before they reach producti
 
 ## 1. Team
 
-Participant names, roles, and pre-event contributions still need to be confirmed for submission. The team supplied the research and problem definition. Codex assisted with documentation, implementation, and testing. Dependencies are pinned in `pnpm-lock.yaml`. The font license is under `public/fonts/`, and test vector sources are under `tests/fixtures/`.
+Daniil — author and project lead. No project implementation before the event was identified. Daniil supplied the research and problem definition. Codex materially assisted with the prototype implementation, documentation, and verification. Project code and original material are all rights reserved by the author. Third-party components retain their own terms. Dependencies are pinned in `pnpm-lock.yaml`, the font license is under `public/fonts/`, and test vector sources are under `tests/fixtures/`.
 
 ## 2. Project Description
 
@@ -40,7 +40,7 @@ Open the generated `DevGuard.html` for offline checks. The standalone file block
 
 ### Browser
 
-Choose a network, paste a log, address, or URI, and select **Check**. Use synthetic keys and seed phrases in test inputs. If the checker finds a secret, create a redacted copy and review it for remaining metadata. A passing standalone URI can be turned into a QR code locally. Verify the recipient and amount in your wallet before paying.
+Choose a network, paste a log, address, or URI, and select **Check**. Use synthetic keys and seed phrases in test inputs. If the checker finds a secret, create a redacted copy and review it for remaining metadata. For a duplicate amount, open the affected line and confirm the intended amount against your order or request source. The expanded finding shows the observed behavior of two versioned wallets. You can check the link separately and return to the redacted log. A passing standalone URI can be turned into a QR code locally. Review the recipient and amount before creating the QR code, then verify both in your wallet before paying.
 
 ### CI and TypeScript
 
@@ -72,10 +72,10 @@ pnpm exec playwright install chromium
 pnpm run test:browser
 ```
 
-Set `CHROME_PATH` to use an existing Chrome executable. The 30 fixed cases cover SDK, CLI, and the bundled Worker. The Worker timing report measures Node execution. Browser acceptance, live RPC, payment, and inference have their own evidence. [Fixed corpus](tests/fixtures/golden.json) · [Worker timing](evidence/worker.json) · [Use cases](.specs/USE-CASES.md) · [Capacity tests](.specs/capacity-tests.md) · [Forward tests](.specs/forward-tests.md)
+Set `CHROME_PATH` to use an existing Chrome executable. The 30 fixed cases cover SDK, CLI, and the bundled Worker. The Worker timing report measures Node execution. Browser acceptance, live RPC, payment, and inference have their own evidence. [Fixed corpus](tests/fixtures/golden.json) · [Worker timing](evidence/worker.json) · [Use cases](.specs/USE-CASES.md) · [Capacity tests](.specs/capacity-tests.md) · [Forward tests](.specs/forward-tests.md) · [FT02 paid browser run](evidence/2026-12-19-ft02-browser.md) · [Category VI checkpoint and two-wallet results](evidence/2026-12-19-category-vi-checkpoint.md)
 
 ## 7. Project Limitations
 
 Preflight supports one recipient and up to 256 KiB of input. It checks supported address structures and checksums. Its conclusions are limited to supported rules and do not establish ownership, anonymity, spend eligibility, or absence of unknown secrets. The app neither signs transactions nor recovers private shielded payment data. Finding codes can disclose the type of issue.
 
-Recovery requires an active order cookie, up to 12 hours, and a reachable provider. A local Testnet gateway and an Overpay order were exercised through the server API. Public judge access, an independent live browser payment run, and operating profitability remain unverified. [Testnet evidence](evidence/2026-12-19-testnet-zecd.md)
+Recovery requires an active order cookie, up to 12 hours, and a reachable provider. The recorded local FT02 browser run used revision `fafb0cff70756274a44d4e3a5418ed4961a4a11b`. The run confirmed payment of 0.0005 TAZ, a billed inference cost of USD 0.000222, and reopening the existing report through a second local process. Public judge access, independent human review, wallet-native QR import, and operating profitability remain unverified. [FT02 browser evidence](evidence/2026-12-19-ft02-browser.md)

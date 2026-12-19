@@ -1,3 +1,4 @@
+import jsQR from 'jsqr'
 import { examples } from './fixtures/examples'
 import { test, expect, type Page } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
@@ -19,13 +20,26 @@ test('C01 · offline redaction, rerun, and correction', async ({ page, context }
   await page.getByText('Create redacted copy').click()
   await expect(page.getByText('Key redacted in the copy')).toBeVisible()
   const field = page.locator('textarea')
-  expect(await field.inputValue()).not.toContain('DEMO_NOT')
+  const redactedLog = await field.inputValue()
+  expect(redactedLog).not.toContain('DEMO_NOT')
   await expect(page.getByRole('heading', { name: 'Stop. Duplicate amount' })).toBeVisible()
+  await page.getByRole('button', { name: 'Fix amount on line 3' }).click()
+  await expect(field).toBeFocused()
+  expect(await field.evaluate((element: HTMLTextAreaElement) =>
+    element.value.slice(element.selectionStart, element.selectionEnd))).toContain('amount=0.02&amount=0.03')
+  await page.locator('summary').filter({ hasText: 'Duplicate amount' }).click()
+  await expect(page.getByText('Zingo PC 3.1.1 (210)')).toBeVisible()
+  await expect(page.getByText('Zkool 6.40.1 (416)')).toBeVisible()
+  await page.getByRole('button', { name: 'Check payment link separately' }).click()
   await field.fill('zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.02')
-  await page.getByRole('button', { name: 'Check copy' }).click()
-  await expect(page.getByText('Checks passed')).toBeVisible()
+  await page.getByRole('button', { name: 'Check payment link', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Payment link passed' })).toBeVisible()
   await page.getByText('Create QR code locally').click()
   await expect(page.getByAltText('QR code for the validated payment URI')).toBeVisible()
+  await expect(page.getByText('Key redacted in the copy')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Back to redacted log' }).click()
+  await expect(field).toHaveValue(redactedLog)
+  await expect(page.getByRole('heading', { name: 'Stop. Duplicate amount' })).toBeVisible()
   await context.setOffline(false)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   expect(sent).toEqual([])
@@ -118,4 +132,43 @@ test('C16f · review shows the known charge and preserves local findings', async
   await expect.poll(() => actions).toEqual(['read', 'read'])
   await page.getByText('Back to results').click()
   await expect(page.getByText('Stop. Keep this log private')).toBeVisible()
+})
+
+test('FT01a/b · online local recheck and independent QR decode', async ({ page, context }) => {
+  await page.goto('/', { waitUntil: 'networkidle' })
+  const outgoing: string[] = []
+  context.on('request', (request) => {
+    const url = new URL(request.url())
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return
+    if (url.href === new URL('/guard.svg', page.url()).href && request.method() === 'GET') return
+    outgoing.push(request.method())
+  })
+
+  const input = page.locator('textarea')
+  const recipient = 't1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC'
+  const uri = 'zcash:' + recipient + '?label=Alice%20Example&amount=00.02000000'
+  const diagnostics = await input.inputValue()
+  expect(diagnostics).toBe('')
+  await check(page, 2)
+  await page.getByText('Create redacted copy').click()
+  await expect(page.getByRole('heading', { name: 'Stop. Duplicate amount' })).toBeVisible()
+  await input.fill(uri)
+  await page.getByRole('button', { name: 'Check copy' }).click()
+  await expect(page.getByText(recipient, { exact: true })).toBeVisible()
+  await expect(page.getByText('00.02000000 ZEC', { exact: true })).toBeVisible()
+  const qr = page.getByAltText('QR code for the validated payment URI')
+  await expect(qr).toHaveCount(0)
+  await page.getByRole('button', { name: 'Create QR code locally' }).click()
+  await expect(qr).toBeVisible()
+  const { data, width, height } = await qr.evaluate(async (element: HTMLImageElement) => {
+    await element.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = element.naturalWidth
+    canvas.height = element.naturalHeight
+    const context = canvas.getContext('2d')!
+    context.drawImage(element, 0, 0)
+    return { data: Array.from(context.getImageData(0, 0, canvas.width, canvas.height).data), width: canvas.width, height: canvas.height }
+  })
+  expect(jsQR(new Uint8ClampedArray(data), width, height)?.data).toBe(uri)
+  expect(outgoing).toEqual([])
 })

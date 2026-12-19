@@ -40,3 +40,5 @@ Server handlers enforce route and body shape, same-origin operations where requi
 ## Verification
 
 The acceptance matrix covers usability, negative branches, and the rubric. Tests with substituted provider responses establish app behavior under those responses. The earlier local zecd Testnet run demonstrates actual server-side payment and inference. A new frozen public deployment and independent live browser test are open. [Use cases](USE-CASES.md) · [Testnet evidence](../evidence/2026-12-19-testnet-zecd.md)
+
+F1.3 presents the verified single recipient and entered amount in `VerdictTrafficLight` before `localQr` encodes the same URI. M00 carries distinct payment positions to the result, and the report consent boundary projects those findings to unique codes. The browser keeps a temporary redacted log when editing an isolated URI. The UI reads static W5 evidence from `src/engine/walletObservations.json`, independent of the deterministic rule outcome and the report API.

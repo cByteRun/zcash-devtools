@@ -7,6 +7,7 @@ type Props = {
   offline: boolean
   text: string
   original: boolean
+  paymentLink: boolean
   net: Network
   busy: boolean
   result: Audit | null
@@ -22,7 +23,7 @@ type Props = {
 }
 export function PreflightInput(p: Props) {
   const protectedText = p.busy || !!p.result?.masked || p.result?.kind === 'Error'
-  const label = p.original ? 'Redacted copy' : (p.result?.kind ?? 'Input')
+  const label = p.paymentLink ? 'Payment link' : p.original ? 'Redacted copy' : (p.result?.kind ?? 'Input')
   return (
     <section className={c.card}>
       <div className={c.heading}>
@@ -99,8 +100,10 @@ export function PreflightInput(p: Props) {
       <button className={p.result ? c.secondary : c.primary} disabled={p.busy} onClick={p.run}>
         {p.busy
           ? 'Checking…'
-          : p.original
-            ? 'Check copy'
+          : p.paymentLink
+            ? 'Check payment link'
+            : p.original
+              ? 'Check copy'
             : p.result
               ? 'Check again'
               : 'Check'}

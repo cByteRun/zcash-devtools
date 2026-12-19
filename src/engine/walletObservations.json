@@ -1,0 +1,24 @@
+{
+  "duplicateAmount": {
+    "caseId": "W5",
+    "network": "Testnet",
+    "platform": "Linux x86-64",
+    "date": "2026-12-19",
+    "firstAmount": "0.0005 TAZ",
+    "secondAmount": "0.01 TAZ",
+    "wallets": [
+      {
+        "name": "Zingo PC",
+        "version": "3.1.1 (210)",
+        "path": "desktop link",
+        "result": "Filled in the first amount, 0.0005 TAZ."
+      },
+      {
+        "name": "Zkool",
+        "version": "6.40.1 (416)",
+        "path": "paste into Recipient",
+        "result": "Left the link in the address field and the amount blank."
+      }
+    ]
+  }
+}

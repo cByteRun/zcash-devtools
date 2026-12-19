@@ -72,12 +72,14 @@ export function checkURI(input: string, net: Network): Finding[] {
     if (!fields.has('address' + index)) return bad('Recipient address missing')
     if (fields.has('amount' + index) && fields.has('req-asset' + index))
       return bad('Conflicting amount and asset')
+    if (key === 'address' + index && fields.has('memo' + index)) {
+      const recipient = decodeAddress(fields.get(key)!)
+      if (typeof recipient === 'object' && ['Transparent', 'TEX'].includes(recipient.kind))
+        return [{ code: 'INVALID_MEMO' }]
+    }
   }
   if (multi || fields.has('req-asset')) return [{ code: 'UNSUPPORTED_SCOPE' }]
   const to = fields.get('address')
   if (!to) return bad('Recipient address missing')
-  const decoded = decodeAddress(to)
-  if (typeof decoded === 'object' && fields.has('memo') && ['Transparent', 'TEX'].includes(decoded.kind))
-    return [{ code: 'INVALID_MEMO' }]
   return checkAddress(to, net)
 }
