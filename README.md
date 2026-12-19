@@ -42,6 +42,8 @@ Open the generated `DevGuard.html` for offline checks. The standalone file block
 
 Choose a network, paste a log, address, or URI, and select **Check**. Use synthetic keys and seed phrases in test inputs. If the checker finds a secret, create a redacted copy and review it for remaining metadata. For a duplicate amount, open the affected line and confirm the intended amount against your order or request source. The expanded finding shows the observed behavior of two versioned wallets. You can check the link separately and return to the redacted log. A passing standalone URI can be turned into a QR code locally. Review the recipient and amount before creating the QR code, then verify both in your wallet before paying.
 
+In the expanded duplicate-amount finding, use **Copy CI regression check** to capture the public W5 failure and its passing correction. Run the script from this repository root using a POSIX shell and Node 24+. The preview contains public Testnet fixtures.
+
 ### CI and TypeScript
 
 Send one UTF-8 document through stdin. Keep sensitive files local and outside version control.

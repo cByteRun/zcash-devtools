@@ -16,6 +16,7 @@ import {
 import { rules, type Finding, type Audit, type Status } from '../../shared/contracts'
 import { localQr } from '../engine/zip321Builder'
 import walletObservations from '../engine/walletObservations.json'
+import w5Regression from '../../tests/fixtures/w5-regression.sh?raw'
 import type { NetResult, Network } from '../../shared/contracts'
 import { verdict } from '../engine/decide'
 import c from '../App.module.css'
@@ -75,6 +76,35 @@ export function Empty() {
     </>
   )
 }
+function W5Regression() {
+  const [message, setMessage] = useState('')
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(w5Regression)
+      setMessage('CI regression check copied.')
+    } catch {
+      setMessage('Clipboard unavailable. Select and copy the script above.')
+    }
+  }
+
+  return (
+    <div className={c.regression}>
+      <p>Run from the Guard repository root in a POSIX shell with Node 24+ and dependencies installed.</p>
+      <ul>
+        <li>Duplicate amount · BLOCK / INVALID_URI (exit 1)</li>
+        <li>Single amount · PASS (exit 0)</li>
+      </ul>
+      <p>The script uses public Testnet fixtures.</p>
+      <pre aria-label="W5 regression script" tabIndex={0}><code>{w5Regression}</code></pre>
+      <button type="button" className={c.secondary} onClick={copy}>
+        Copy CI regression check <Copy aria-hidden="true" />
+      </button>
+      <p role="status">{message}</p>
+    </div>
+  )
+}
+
 type Props = {
   audit: Audit
   issues: Finding[]
@@ -177,6 +207,7 @@ export function VerdictTrafficLight(p: Props) {
                       </li>
                     ))}
                   </ul>
+                  {observation.caseId === 'W5' && observation.wallets.length > 0 && <W5Regression />}
                 </>
               )}
             </details>

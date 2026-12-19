@@ -3,6 +3,9 @@ import { examples } from './fixtures/examples'
 import { test, expect, type Page } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import zip321 from './fixtures/zip321-vectors.json' with { type: 'json' }
 async function check(page: Page, i: number) {
   await page.locator('textarea').fill(examples[i][1])
   await page.getByRole('button', { name: 'Check', exact: true }).click()
@@ -90,7 +93,62 @@ test('C08 · orphan indexed amount blocks the URI and QR', async ({ page }) => {
   await page.locator('textarea').fill('zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount.1=1')
   await page.getByRole('button', { name: 'Check', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Stop. Recipient address missing' })).toBeVisible()
+  await page.locator('summary').filter({ hasText: 'Recipient address missing' }).click()
+  await expect(page.getByRole('button', { name: 'Copy CI regression check' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Create QR code locally' })).toHaveCount(0)
+})
+
+test('C08 · copy and run the public W5 regression check', async ({ page, context }) => {
+  await page.goto('/')
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const requests: string[] = []
+  page.on('request', (request) => {
+    if (request.url().startsWith('http') && new URL(request.url()).pathname !== '/guard.svg')
+      requests.push(request.url())
+  })
+
+  const input = page.getByRole('textbox')
+  const privateUri = 'zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.271828&amount=0.314159&label=W5_PRIVATE'
+  await input.fill('INFO ticket=PRIVATE_W5_TICKET uri=' + privateUri)
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
+  const copy = page.getByRole('button', { name: 'Copy CI regression check' })
+  await expect(copy).toBeHidden()
+  await page.locator('summary').filter({ hasText: 'Duplicate amount' }).click()
+  await expect(page.getByText('Duplicate amount · BLOCK / INVALID_URI (exit 1)')).toBeVisible()
+  await expect(page.getByText('Single amount · PASS (exit 0)')).toBeVisible()
+
+  const fixture = readFileSync('tests/fixtures/w5-regression.sh', 'utf8')
+  const preview = page.locator('pre[aria-label="W5 regression script"]')
+  expect(await preview.textContent()).toBe(fixture)
+  await copy.click()
+  await expect(page.getByText('CI regression check copied.')).toBeVisible()
+  const copied = await page.evaluate(() => navigator.clipboard.readText())
+  expect(copied).toBe(fixture)
+  for (const sentinel of ['t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC', '0.271828', '0.314159', 'W5_PRIVATE', 'PRIVATE_W5_TICKET'])
+    expect(copied).not.toContain(sentinel)
+  expect(copied).toContain(`'zcash:${zip321.test}?amount=0.0005&amount=0.01'`)
+  expect(copied).toContain(`'zcash:${zip321.test}?amount=0.0005'`)
+  const run = spawnSync('sh', { input: copied, encoding: 'utf8' })
+  expect(run.status, run.stderr).toBe(0)
+  expect(run.stdout.trim().split('\n')).toEqual([
+    'Duplicate amount: BLOCK (exit 1) / INVALID_URI',
+    'Single amount: PASS (exit 0)',
+  ])
+
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('Clipboard unavailable'))
+  })
+  await copy.click()
+  await expect(page.getByText('Clipboard unavailable. Select and copy the script above.')).toBeVisible()
+  await expect(preview).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+
+  await input.fill(privateUri.replace('&amount=0.314159', ''))
+  await expect(copy).toHaveCount(0)
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Payment link passed' })).toBeVisible()
+  await expect(copy).toHaveCount(0)
+  expect(requests).toEqual([])
 })
 
 test('M00 · maximum input browser p95', async ({ page }) => {

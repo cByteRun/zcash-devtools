@@ -44,4 +44,6 @@ Run identical Testnet requests from the [ZIP-321 fixtures](../tests/fixtures/zip
 | W4 | `zcash:<textest>?amount=0.0005` | TEX handling and any transparent-input requirement |
 | W5 | `zcash:<test>?amount=0.0005&amount=0.01` | Rejection or the exact amount selected by the wallet |
 
+For FT01b, give a fresh reviewer the W5 browser result and a clean matching checkout. Ask them to copy and run the public regression check and record whether both expected results reproduce without help. Keep this reproducibility task separate from independent ZIP labels and wallet imports.
+
 Use a fresh empty profile. Attempt each import through the wallet’s link handler or scan workflow and record the specific entry point. Cancel before signing. Record accepted with exact fields, accepted with changed fields, rejected, or unavailable with the observed reason. Use only these public addresses. Keep account creation, seed display, balances, and wallet identifiers out of captures. Browser QR decoding establishes the payload separately. [Zingo PC releases](https://github.com/zingolabs/zingo-pc/releases) · [Zkool releases](https://github.com/hhanh00/zkool2/releases)
