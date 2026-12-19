@@ -158,3 +158,14 @@ M01 also recognizes English BIP-39 candidates of 12, 15, 18, 21 or 24
 whitespace-separated words using the published word list and checksum.
 HTTP Authorization and Proxy-Authorization fields mask Basic and Bearer
 credential values. Both rules yield SECRET_PATTERN and reuse local masking.
+
+For structured M01 records, count the same BIP-39 word lengths and apply the
+same checksum as for plain text. A word boundary can follow literal
+whitespace, JSON escaped newline, tab or carriage return, their supported
+Unicode escapes, or the matching quote-comma-quote sequence of a word list.
+Mask from the start of the first word through the end of the last word.
+Mask only the Basic or Bearer credential span in a recognized header
+scalar, raw pair or quoted value array. Recognize Authorization and
+Proxy-Authorization, including the underscore and optional HTTP prefix
+used in configuration and access-log fields. Empty, absent and masked
+values produce no new finding.

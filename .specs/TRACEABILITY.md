@@ -143,3 +143,9 @@ report phases. `IncidentReportCard.tsx` coalesces manual checks with an
 in-flight background request. C16e/f covers phase labels and retry pacing.
 FT02 retains independent verification of payment, provider order identity
 and final cost, including charged retries.
+
+F1.1 / M01 / I01 / C01 now exercises structured English mnemonic and
+authorization formats. The capacity case compares exact masked copies
+and CLI-safe output. The browser case pairs both format variants with an
+independent ZIP-321 defect and checks for zero outgoing requests. The
+FT01a independent labelling requirement remains applicable.

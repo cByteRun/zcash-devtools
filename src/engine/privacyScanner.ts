@@ -15,13 +15,19 @@ export const secretPrefix =
 const zgoSession = /\bZGO(?::|%3a){2}([\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12})(?=$|%20|[\s"',}&<>])/gi
 const mnemonicWords = new Map(wordlist.map((word, index) => [word, index]))
 const mnemonicLengths = [24, 21, 18, 15, 12]
+const mnemonicSeparator = /^(?:(?:\s|\\[nrt]|\\u00(?:09|0a|0d|20))+|["']\s*,\s*["'])$/i
+const authorizationField = /(?:^|[^\w-])(?:http_)?(?:proxy[-_])?authorization(?:(?:"|')?[ \t]*[:=][ \t]*|["'][ \t]*,[ \t]*(?=["']))/gi
+const quotedHeader = String.raw`(?:"(?:[^"\\\r\n]|\\[^\r\n])*"|'(?:[^'\\\r\n]|\\[^\r\n])*')`
+const authorizationValues = new RegExp(String.raw`\[\s*${quotedHeader}(?:\s*,\s*${quotedHeader})*\s*\]`, 'y')
+const authorizationCredential = /(?:bearer|basic)(?:[ \t]|\\t|\\u00(?:09|20))+([a-z0-9._~+/=-]+)/iy
 
 function mnemonicRanges(text: string): Range[] {
   const ranges: Range[] = []
   let words: { start: number; index: number }[] = []
   let end = 0
-  for (const match of text.matchAll(/\b[a-z]+\b/gi)) {
-    if (match.index > end && !/^\s+$/.test(text.slice(end, match.index))) words = []
+  for (const match of text.matchAll(/\\(?:[nrt]|u00(?:09|0a|0d|20))|(?:\b|(?<=\\[nrt]|\\u00(?:09|0a|0d|20)))[a-z]+\b/gi)) {
+    if (match[0].startsWith('\\')) continue
+    if (match.index > end && !mnemonicSeparator.test(text.slice(end, match.index))) words = []
     end = match.index + match[0].length
     const index = mnemonicWords.get(match[0].toLowerCase())
     if (index === undefined) {
@@ -51,17 +57,40 @@ function mnemonicRanges(text: string): Range[] {
   return ranges
 }
 
+function authorizationRanges(text: string): Range[] {
+  const ranges: Range[] = []
+  function addCredential(start: number) {
+    authorizationCredential.lastIndex = start
+    const match = authorizationCredential.exec(text)
+    if (match) {
+      const end = authorizationCredential.lastIndex
+      ranges.push([end - match[1].length, end])
+    }
+  }
+  for (const field of text.matchAll(authorizationField)) {
+    const start = field.index + field[0].length
+    if (text[start] === '[') {
+      authorizationValues.lastIndex = start
+      const values = authorizationValues.exec(text)
+      if (values) {
+        for (const value of values[0].matchAll(new RegExp(quotedHeader, 'g'))) {
+          addCredential(start + value.index + 1)
+        }
+      }
+    } else {
+      addCredential(start + (/["']/.test(text[start] ?? '') ? 1 : 0))
+    }
+  }
+  return ranges
+}
+
 export function scanSecrets(text: string) {
   return inspectSecrets(text, true, true)
 }
 
 function inspectSecrets(text: string, inspectMemo: boolean, inspectEscapes: boolean) {
-  const ranges = mnemonicRanges(text)
+  const ranges = [...mnemonicRanges(text), ...authorizationRanges(text)]
   const evidence = new Set<string>()
-  for (const match of text.matchAll(/\b(?:proxy-)?authorization["']?[ \t]*[:=][ \t]*["']?(?:bearer|basic)[ \t]+([a-z0-9._~+/=-]+)/gi)) {
-    const end = match.index + match[0].length
-    if (match[1] !== mask) ranges.push([end - match[1].length, end])
-  }
   for (const m of text.matchAll(secretPrefix)) {
     ranges.push([m.index, m.index + m[0].length])
     const prefix = /^(uview(?:test)?|uivk(?:test)?|zxviews(?:test)?|secret-extended-key-(?:main|test))1/i.exec(m[0])

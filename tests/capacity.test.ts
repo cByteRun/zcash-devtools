@@ -406,7 +406,16 @@ it('C16 · invoice, confirmation, provider order, and repeat read', async () => 
   const inv = await endpoint.fetch(post(creation))
   expect((await inv.json()).state).toBe('PENDING')
   expect(charges).toBe(0)
-  const paidRes = await endpoint.fetch(post({ action: 'check' }, inv.headers.get('set-cookie')!))
+  const invoiceCookie = inv.headers.get('set-cookie')!
+  const active = await endpoint.fetch(post({
+    ...creation, flags: [{ code: 'INVALID_URI', priority: priority('INVALID_URI') }],
+  }, invoiceCookie))
+  expect(await active.json()).toMatchObject({ state: 'REVIEW', reason: 'active' })
+  expect(responses).toHaveBeenCalledTimes(1)
+  const paidRead = await endpoint.fetch(post({ action: 'read' }, invoiceCookie))
+  expect(await paidRead.json()).toMatchObject({ state: 'PAID' })
+  expect(charges).toBe(0)
+  const paidRes = await endpoint.fetch(post({ action: 'check' }, invoiceCookie))
   expect((await paidRes.json()).state).toBe('GENERATING')
   for (let i = 0; i < 2; i++) {
     const result = await endpoint.fetch(post({ action: 'read' }, paidRes.headers.get('set-cookie')!))
@@ -827,4 +836,43 @@ it('C01 · unlabeled mnemonic and authorization credentials block and redact', (
     expect(result.copy).not.toMatch(/abandon|SYNTHETIC_TEST_TOKEN|ZHVtbX/)
     expect(scanSecrets(result.copy).masked).toBe(0)
   }
+})
+
+it('C01 · preserves surrounding fields when masking structured mnemonic and HTTP logs', () => {
+  const words = ('abandon '.repeat(11) + 'about').split(' ')
+  const redacted = '[REDACTED_ZEC_KEY]'
+  const cases = [
+    [JSON.stringify({ restoreWords: words, status: 'failed' }),
+      JSON.stringify({ restoreWords: [redacted], status: 'failed' })],
+    [JSON.stringify({ message: words.join('\n'), attempt: 2 }),
+      JSON.stringify({ message: redacted, attempt: 2 })],
+    [JSON.stringify({ rawHeaders: ['Authorization', 'Bearer TEST_A', 'Host', 'example.test'] }),
+      JSON.stringify({ rawHeaders: ['Authorization', 'Bearer ' + redacted, 'Host', 'example.test'] })],
+    [JSON.stringify({ headersDistinct: { 'proxy-authorization': ['Basic ZHVtbXk6ZHVtbXk=', 'Bearer TEST_B'] }, status: 407 }),
+      JSON.stringify({ headersDistinct: { 'proxy-authorization': ['Basic ' + redacted, 'Bearer ' + redacted] }, status: 407 })],
+    ['GET /orders 401 http_authorization="Bearer TEST_C"',
+      'GET /orders 401 http_authorization="Bearer ' + redacted + '"'],
+  ]
+  for (const [input, expected] of cases) {
+    expect(codes(input, 'test')).toContain('SECRET_PATTERN')
+    expect(scanSecrets(input).copy).toBe(expected)
+    expect(scanSecrets(expected).masked).toBe(0)
+  }
+
+  for (const control of [
+    JSON.stringify({ restoreWords: Array(12).fill('abandon') }),
+    JSON.stringify({ notes: ['Authorization', 'required'], status: 401 }),
+    'GET /orders 401 http_authorization="-"',
+    'client-authorization: Bearer public-status',
+  ]) {
+    expect(scanSecrets(control).copy).toBe(control)
+  }
+
+  const cli = spawnSync(process.execPath, ['scripts/privacy-ci.mjs', '--testnet'], {
+    input: cases[3][0],
+    encoding: 'utf8',
+  })
+  expect(cli.status).toBe(1)
+  expect(cli.stdout).toContain('SECRET_PATTERN')
+  expect(cli.stdout).not.toMatch(/ZHVtbXk6ZHVtbXk|TEST_B/)
 })

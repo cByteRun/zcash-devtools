@@ -485,3 +485,18 @@ position and label, clicking it sent no second request, and the next
 retry transitioned to report generation. The live local wallet returned a
 synchronized Testnet chain and Guard returned Testnet availability. No
 new payment or Overpay inference was initiated for this verification.
+
+### Structured logs and paid-order actions
+
+C01 expects redaction for a public English BIP-39 word list and escaped
+scalar, a raw HTTP header pair, distinct proxy header values and an
+access-log authorization field. Expect exact preservation of neighboring
+fields, no new finding after masking and no credential in CLI output.
+Checksum-invalid words and noncredential status fields are controls.
+Browser acceptance also expects the duplicate amount to remain blocked
+after masking and no diagnostic network requests.
+
+C16 expects a changed finding set to leave the active invoice in place.
+A read of a confirmed invoice may return PAID. Only check can start
+inference. Repeated reads of the resulting report must preserve the
+charge and cause zero additional inference orders.

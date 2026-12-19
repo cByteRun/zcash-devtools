@@ -126,3 +126,11 @@ Use the same dedicated wallet and signing material across restarts.
 gateway, and Vite together. It keeps the dedicated Testnet wallet and
 signing material in the ignored local setup directory across restarts.
 [Demo launcher](../README.md#run-the-whole-testnet-demo-in-one-terminal)
+
+F1.1 recognizes English mnemonic words in whitespace-separated text and
+quoted word lists, and in scalar strings with common escaped whitespace.
+HTTP credentials can appear in plain headers, serialized scalar fields,
+Node.js raw header pairs and arrays of distinct header values. The scanner
+uses ranges in the original text to preserve neighboring fields. A matched
+word list collapses to one redaction marker. These formats use the existing
+Worker, SDK and stdin CLI path described under M00.

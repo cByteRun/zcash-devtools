@@ -128,3 +128,21 @@ them three seconds to identify their next action. Record interpretation of
 the leading verdict, first action and task completion separately. Include
 an unobserved wallet import and an incomplete server comparison. A
 Playwright timing run measures scan performance separately from this task.
+
+### Structured log and regional collection extensions
+
+For FT01a, label the expected raw spans in Node.js-style scalar headers,
+raw pairs and arrays of distinct headers, plus quoted and escaped mnemonic
+representations. Include benign controls and mixed payment cases. Use
+synthetic credentials. If a maintainer supplies real formats, request
+sanitized copies with private values replaced before transfer. Keep inputs
+and labels on the review machine, share only aggregate outcomes and
+the corpus digest, and verify deletion of temporary copies after review.
+The repository C01 fixtures remain author-labelled.
+
+For FT01c, record the location and provider of the probe host and the API
+deployment separately. Measure direct gRPC from the regional host and
+browser-to-HTTPS latency to the matching deployment as distinct samples.
+Do not publish client IPs. Record source, transport, timeout, status,
+reference completeness and all elapsed times. Repeat the frozen cadence
+on each network and preserve failures in the denominator.

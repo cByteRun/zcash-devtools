@@ -782,3 +782,32 @@ test('switching log examples keeps the picker in place and preserves focus', asy
   await editor.press('Control+Enter')
   await expect(page.getByRole('heading', { name: 'Checks passed' })).toBeVisible()
 })
+
+test('C01 · structured secrets are masked locally and the payment defect survives', async ({ page, context }) => {
+  await page.goto('/', { waitUntil: 'networkidle' })
+  const requests: string[] = []
+  context.on('request', (request) => {
+    if (/^https?:/.test(request.url()) && new URL(request.url()).pathname !== '/guard.svg') {
+      requests.push(request.method())
+    }
+  })
+  const editor = page.getByRole('textbox', { name: 'Log, address, or payment URI' })
+  const uri = 'zcash:' + zip321.test + '?amount=0.0005&amount=0.01'
+  const record = {
+    words: [...Array<string>(11).fill('abandon'), 'about'],
+    headersDistinct: { authorization: ['Bearer TEST_ONLY_TOKEN'] },
+    status: 401,
+  }
+  await editor.fill(JSON.stringify(record) + '\n' + uri)
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Stop. Keep this log private' })).toBeVisible()
+  await page.getByRole('button', { name: 'Create redacted copy' }).click()
+  const redacted = '[REDACTED_ZEC_KEY]'
+  await expect(editor).toHaveValue(JSON.stringify({
+    ...record,
+    words: [redacted],
+    headersDistinct: { authorization: ['Bearer ' + redacted] },
+  }) + '\n' + uri)
+  await expect(page.getByRole('heading', { name: 'Stop. Duplicate amount' })).toBeVisible()
+  expect(requests).toEqual([])
+})
