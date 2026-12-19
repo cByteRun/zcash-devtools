@@ -1,0 +1,54 @@
+{
+  "events": [
+    {
+      "instance": 1,
+      "action": "read",
+      "state": "PAID",
+      "at": "2026-12-19T20:21:52.758Z"
+    },
+    {
+      "instance": 1,
+      "action": "check",
+      "state": "GENERATING",
+      "at": "2026-12-19T20:21:58.289Z"
+    },
+    {
+      "instance": 1,
+      "action": "read",
+      "state": "COMPLETE",
+      "at": "2026-12-19T20:22:03.673Z",
+      "cost": "0.000222"
+    },
+    {
+      "instance": 2,
+      "action": "read",
+      "state": "COMPLETE",
+      "at": "2026-12-19T20:22:04.298Z",
+      "cost": "0.000222"
+    }
+  ],
+  "eligible": {
+    "block": 4763516,
+    "tip": 4763523,
+    "confirmations": 8,
+    "outputIndex": 0,
+    "amount": 50000,
+    "fee": "10000",
+    "observedAt": "2026-12-19T20:21:28.007Z"
+  },
+  "cost": "0.000222",
+  "flags": [
+    {
+      "code": "SECRET_PATTERN",
+      "priority": "P0"
+    }
+  ],
+  "recovery": "same provider order from second process",
+  "localVerdict": "BLOCK",
+  "provider": {
+    "sameOrder": true,
+    "usageCost": "0.000222",
+    "checkedAt": "2026-12-19T20:22:15.566Z",
+    "createdAt": "2026-12-19T20:21:59.125Z"
+  }
+}
