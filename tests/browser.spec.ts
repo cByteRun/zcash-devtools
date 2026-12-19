@@ -25,6 +25,18 @@ test('C01 · offline redaction, rerun, and correction', async ({ page, context }
   const field = page.locator('textarea')
   const redactedLog = await field.inputValue()
   expect(redactedLog).not.toContain('DEMO_NOT')
+  for (const label of [
+    'Review the transaction ID before sharing',
+    'Review client network and block-range fields before sharing',
+    'Review payment timing and amount fields before sharing',
+  ]) {
+    await expect(page.locator('summary').filter({ hasText: label })).toBeVisible()
+  }
+  await page.locator('summary').filter({ hasText: 'Review the transaction ID before sharing' }).click()
+  await page.getByRole('button', { name: 'Review line 4 in input' }).click()
+  await expect(field).toBeFocused()
+  expect(await field.evaluate((element: HTMLTextAreaElement) =>
+    element.value.slice(element.selectionStart, element.selectionEnd))).toBe('DEBUG CommitTransaction: ' + 'a'.repeat(64))
   await expect(page.getByRole('heading', { name: 'Stop. Duplicate amount' })).toBeVisible()
   await page.getByRole('button', { name: 'Fix amount on line 3' }).click()
   await expect(field).toBeFocused()
@@ -33,10 +45,20 @@ test('C01 · offline redaction, rerun, and correction', async ({ page, context }
   await page.locator('summary').filter({ hasText: 'Duplicate amount' }).click()
   await expect(page.getByText('Zingo PC 3.1.1 (210)')).toBeVisible()
   await expect(page.getByText('Zkool 6.40.1 (416)')).toBeVisible()
+  await expect(page.getByText('Wallet import observations. The form check ended before signing or broadcast.')).toBeVisible()
+  await expect(page.getByText(/W1 with one amount: Matched the recipient and amount/)).toHaveCount(2)
   await page.getByRole('button', { name: 'Check payment link separately' }).click()
   await field.fill('zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.02')
   await page.getByRole('button', { name: 'Check payment link', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Payment link passed' })).toBeVisible()
+  const cli = spawnSync(process.execPath, ['scripts/privacy-ci.mjs', '--strict', '--require-uri'], {
+    input: await field.inputValue(),
+    encoding: 'utf8',
+  })
+  expect(cli.error).toBeUndefined()
+  expect(cli.status).toBe(0)
+  expect(JSON.parse(cli.stdout)).toMatchObject({ status: 'PASS', findings: [] })
+
   await page.getByText('Create QR code locally').click()
   await expect(page.getByAltText('QR code for the validated payment URI')).toBeVisible()
   await expect(page.getByText('Key redacted in the copy')).toHaveCount(0)
@@ -134,6 +156,27 @@ test('C08 · copy and run the public W5 regression check', async ({ page, contex
     'Duplicate amount: BLOCK (exit 1) / INVALID_URI',
     'Single amount: PASS (exit 0)',
   ])
+
+  await expect(page.getByText('node scripts/privacy-ci.mjs --strict --testnet --require-uri < payment-uri.txt', { exact: true })).toBeVisible()
+  await expect(page.getByText('node scripts/privacy-ci.mjs --strict --testnet --require-uri --expect-uri=order.uri < payment-uri.txt', { exact: true })).toBeVisible()
+  const testUri = 'zcash:' + zip321.test + '?amount=0.0005'
+  for (const [output, exit, code] of [
+    [testUri + '\n', 0, undefined],
+    [testUri + '&amount=0.01', 1, 'INVALID_URI'],
+    ['', 2, 'EXPECTED_URI'],
+    ['INFO generated', 2, 'EXPECTED_URI'],
+    [testUri + '\n' + testUri, 2, 'EXPECTED_URI'],
+    [privateUri.replace('&amount=0.314159', ''), 1, 'WRONG_NETWORK'],
+  ] as const) {
+    const check = spawnSync(process.execPath, ['scripts/privacy-ci.mjs', '--strict', '--testnet', '--require-uri'], {
+      input: output,
+      encoding: 'utf8',
+    })
+    expect(check.status, check.stderr).toBe(exit)
+    expect(check.stdout).not.toContain(output.trim() || 'PRIVATE_W5_TICKET')
+    const result = JSON.parse(check.stdout)
+    expect(result.error ?? result.findings?.[0]?.code).toBe(code)
+  }
 
   await page.evaluate(() => {
     navigator.clipboard.writeText = () => Promise.reject(new Error('Clipboard unavailable'))

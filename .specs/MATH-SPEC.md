@@ -16,7 +16,7 @@ Scan supported decoded memo text up to 512 bytes. Redact the whole encoded field
 
 ## M02
 
-**F1.2 · I02.** Build sets T and U of transparent and Unified Addresses per record. If both are nonempty, add WARN / ADDRESS_COEXPOSURE. Keep records separate. Address, txid, nonempty memo, or sensitive URL parameters in a log can yield WARN / LOG_METADATA. A standalone address is outside this metadata rule. Co-occurrence establishes possible disclosure only.
+**F1.2 · I02.** Build sets T and U of transparent and Unified Addresses per record. If both are nonempty, add WARN / ADDRESS_COEXPOSURE. Keep records separate. Address, txid, nonempty memo, or sensitive URL parameters in a log can yield WARN / LOG_METADATA. Named order ID, order reference and invoice ID fields, and nonempty ZIP-321 labels, yield a review finding with the line and category. Values stay out of the finding. A standalone address is outside this metadata rule. Co-occurrence establishes possible disclosure only.
 
 ## M03
 
@@ -27,6 +27,16 @@ Scan supported decoded memo text up to 512 bytes. Redact the whole encoded field
 - Run M04 on the recipient. Keep unsupported and damaged encodings distinct. Show the recipient and exact entered amount, or an unspecified amount, before creating the local QR. Encode the unchanged payment URI. [ZIP-321](https://zips.z.cash/zip-0321)
 
 The W5 regression export is a constant public Testnet script for a duplicate amount finding with recorded W5 evidence. Its two expectations are strict CLI exit 1 with BLOCK and INVALID_URI for the duplicate, and exit 0 with PASS and zero findings for the single amount. The export does not participate in the verdict or select the intended amount.
+
+With `--require-uri`, the stdin CLI first trims the UTF-8 document and requires one nonempty `zcash:` URI without internal whitespace. A shape failure yields exit 2 and UNKNOWN / EXPECTED_URI. The existing 256 KiB limit and invalid UTF-8 input path still apply. After the shape check, M03 and the existing local secret checks determine the verdict. Combined with `--strict`, only PASS yields exit 0.
+
+### Release compatibility evidence
+
+For the public W5 duplicate, W1 is the single-amount control. It preserves the public recipient and the intended 50,000 zatoshis. In the browser, display the two observed import outcomes for each pinned wallet and entry path. The static evidence contributes no finding to M00 and provides no verdict on the checked input.
+
+For optional `--expect-uri=order.uri`, freeze the reference URI independently of the generator. Derive the expected tuple E from the reference, which must also pass supported rules on the selected network. For a supported single URI with a passing strict verdict, extract A = (recipient text, amount in integer zatoshis, decoded memo bytes) with M03 and M04. Distinguish absent amount from 0 and absent memo from an empty decoded memo. Require exact equality in each field. Compare the address text without automatic normalization or receiver substitution. A mismatch yields BLOCK, exit 1 and the mismatched field names. A passing producer with an unreadable, malformed or unsupported reference yields UNKNOWN / EXPECTED_ORDER and exit 2. A match yields PASS and exit 0. Both inputs are limited to 256 KiB of UTF-8 and both tuples stay local. The order option requires strict single-URI mode.
+
+For the next evidence expansion, key each observation by fixture ID, wallet build, platform, network, entry path, and stage. At import, compare the observed tuple with the independently frozen tuple (recipient, integer zatoshis, decoded memo bytes), preserving absent fields. A required route matches only if all fields match and the wallet presents the expected import state. A rejection or fully observed field mismatch is a failure. An absent or ambiguous observation is UNKNOWN. Aggregate required routes by failing on any known failure, yielding UNKNOWN when a required row is missing or ambiguous, and passing only when all required rows match. Keep public negative-fixture behavior and strict CLI expectations separate. A wallet can accept an invalid negative fixture while the producer check correctly rejects it. Keep signing, broadcast and chain confirmation separate stages, and report import scope on any import result. This expanded route aggregation is planned.
 
 ## M04
 
@@ -72,3 +82,14 @@ The signed invoice session binds network, invoice, codes, prompt version, model,
 ## M07
 
 **F2.1 · I08.** Record final decimal USD usage cost per attempt. C = total final cost across attempts, including charged errors. Unknown cost leaves the total incomplete. When a delivered order reports valid usage and its advice fails validation, preserve the reported cost in REVIEW with the same order and without advice. Reconcile provider errors and refunds against the provider ledger. Reserves and startup credits are excluded. For verified Mainnet revenue, R = received ZEC × USD/ZEC rate at confirmation. Proceeds after inference are R − C. Margin is 100 × (R − C) / R if R > 0 and all values are known. TAZ and simulations have no revenue. A synthetic $0.10 receipt and $0.015 + $0.005 in costs yield $0.08 and 80%. [Overpay Inference](https://overpay.com/docs/services/inference)
+
+M02 recognizes a 64-hex TXID on a `CommitTransaction:` record or in a
+`txid` field. It also recognizes named client IP, remote address, block range
+and start/end height fields with an address-like value prefix, and named
+payment amount/time fields with a digit-leading value. These are heuristics
+for review. Each warning category retains its first line and emits fixed text.
+
+The checkout study measures a separate absolute amount error in zatoshis
+as |submitted − intended| when a single valid decimal parses. Otherwise the
+measurement is unknown. The exposure count is the number of five fixture
+classes with remaining values. These measures do not change M02 or M03 verdicts.

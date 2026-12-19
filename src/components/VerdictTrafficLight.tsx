@@ -101,6 +101,11 @@ function W5Regression() {
         Copy CI regression check <Copy aria-hidden="true" />
       </button>
       <p role="status">{message}</p>
+      <p>To check your own generator in release CI, write its Testnet payment link to a local file and run:</p>
+      <pre><code>node scripts/privacy-ci.mjs --strict --testnet --require-uri &lt; payment-uri.txt</code></pre>
+      <p>Use a synthetic order. Exit 0 requires a passing payment link. Any other exit blocks the check.</p>
+      <p>To verify the recipient, amount and memo, write the expected link from the synthetic order separately from the generator output.</p>
+      <pre><code>node scripts/privacy-ci.mjs --strict --testnet --require-uri --expect-uri=order.uri &lt; payment-uri.txt</code></pre>
     </div>
   )
 }
@@ -197,13 +202,20 @@ export function VerdictTrafficLight(p: Props) {
                 <ChevronRight />
               </summary>
               <p>{why}</p>
+              {f.code === 'LOG_METADATA' && f.line && (
+                <button className={c.link} onClick={() => p.edit(f.line)}>
+                  Review line {f.line} in input
+                </button>
+              )}
               {f.code === 'INVALID_URI' && f.detail === 'Duplicate amount' && (
                 <>
                   <p>Recorded case {observation.caseId} · {observation.network} · {observation.platform} · {observation.date}. One link contained {observation.firstAmount} and {observation.secondAmount}.</p>
+                  <p>Wallet import observations. The form check ended before signing or broadcast.</p>
                   <ul>
                     {observation.wallets.map((wallet) => (
                       <li key={wallet.name}>
-                        <strong>{wallet.name} {wallet.version}</strong> ({wallet.path}). {wallet.result}
+                        <strong>{wallet.name} {wallet.version}</strong> ({wallet.path}). {observation.caseId}: {wallet.result}{' '}
+                        {observation.controlCaseId} with one amount: {wallet.controlResult}
                       </li>
                     ))}
                   </ul>

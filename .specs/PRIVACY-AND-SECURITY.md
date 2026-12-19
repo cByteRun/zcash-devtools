@@ -25,3 +25,13 @@ Validate request Origin and content type before provider calls. Keep keys out of
 Codes can reveal an error type. URLs and QR codes can expose payment details to observers. Providers may observe IPs, retain order records, or return incomplete payment snapshots. Session loss can require operator reconciliation, and users should check wallet history before another payment. A compromised runtime or wallet is outside the guarantees of local scanning.
 
 Use isolated Preview credentials, verify build boundaries and logs, validate provider allocation across instances, and run FT02 before exposing paid operations to judges. Testnet evidence is distinct from Mainnet readiness. [Traceability](TRACEABILITY.md) · [Forward tests](forward-tests.md) · [Browser use cases](USE-CASES.md)
+
+## Checkout release artifacts
+
+The browser shows bundled public W5/W1 evidence. Copy sends only the fixed public script to the device clipboard after an explicit action. The strict CLI receives the generator output on local stdin and emits a compact result without the source. Use synthetic orders in CI. If the integrator saves a local output file, the integrator controls retention and can verify deletion by checking the file and any attached job artifacts. The optional order comparator reads an independently prepared local reference URI. Output contains mismatched field names. The study stores synthetic support artifacts and order links in a facilitator-selected local directory and publishes coded outcomes only. Delete temporary files after scoring and verify their absence from the directory, CI artifacts and published rows. F1.5 and F2 retain their own consent boundaries. [Runtime flow](ARCHITECTURE.md#runtime-data-flows) · [Checkout release decision trace](TRACEABILITY.md#checkout-release-decision-trace)
+
+Contextual support-ticket warnings report a fixed category and the first matching
+line. Transaction IDs, IPs, heights, timestamps and amounts remain in the local
+copy for review. The rule uses visible named fields and does not infer links
+between records. The local check adds no recipient or retention. The existing
+paid-report consent preview continues to use the shared LOG_METADATA code.

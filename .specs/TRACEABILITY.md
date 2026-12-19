@@ -19,7 +19,7 @@ M00 combines F1.1–F1.4 in `src/engine/decide.ts`. Check C01, C02, C15, and FT0
 |---|---|
 | I01 | F1.1–F1.4 input and redacted copies stay in the browser. Keep the original separate and matching secrets out of results. |
 | I02 | Co-disclosure indicates possible privacy exposure. Ownership remains unknown. |
-| I03 | Checking preserves the amount, recipient, and memo. Invalid requests cannot pass. |
+| I03 | Checking does not alter payment fields. A known invalid URI cannot pass. A producer exit 0 in strict single-URI mode establishes supported URI rules for the selected network. Order intent and wallet import evidence have separate acceptance criteria. |
 | I04 | Encoding, network, and ability to fund a payment are distinct. Address structure alone cannot determine transaction composition. |
 | I05 | Network PASS requires sufficient independent evidence. RPC never overrides local BLOCK. Transaction status requires separate consent and does not grant report access. |
 | I06 | Count each confirmed output once. A paid invoice grants one report and free reading while the session is active. Unresolved recovery requires reconciliation. |
@@ -65,3 +65,33 @@ Expected results in the new capacity checks use literal findings, exact amounts,
 | Use of Zcash (25%) and Functionality (30%) | I06. A missing, underconfirmed, underpaid, overpaid, duplicate, inactive, nonexclusive, or late output results in zero inference calls through the handler. | FT02 output attribution, wallet QR interpretation, provider exclusivity and recovery on distinct runtime instances. |
 | Functionality (30%) and Privacy and security (15%) | I07–I08. Rejected delivered advice stays withheld. Its reported cost and original order remain available on subsequent checks without another purchase. | Provider ledger reconciliation including errors and refunds, and an independent usefulness judgment on actual advice. |
 | Code and documentation (10%) | Assertions run through the documented test command with no provider credentials. | Judge reproduction on a clean checkout and exact submission SHA. |
+
+F1.3 / M03 / I03 / C08 also connects W5 to application output through the optional stdin CLI `--require-uri` check. The browser provides instructions. The local CLI applies the single-link shape requirement and then delegates to the same SDK. FT01b can independently test whether a developer can attach this check to a generator's output.
+
+The F1.3 W5 detail presents the W1 positive control for the same pinned versions and entry paths. The result is scoped to import and remains separate from M00, M05 and F2. C01 checks both control rows and FT01b covers the evidence replay. [Checkout scope](USEFULNESS-AND-CREATIVITY.md#category-vi-scope-decision--checkout-release-checks)
+
+## Checkout release decision trace
+
+The decision rows below refine existing IDs. C cases are capacity acceptance, FT cases are independent plans, and UTC observations are linked separately.
+
+| Decision | Feature, rule, invariant | Validation and evidence |
+|---|---|---|
+| Prepare an artifact for sharing | F1.1/F1.2 · M00–M02 · I01/I02. A supported secret blocks and is masked in a copy. Residual metadata and payment defects remain reviewable. | C01–C04, C07, FT01a, UC01. |
+| Correct a request before release | F1.3/F1.4 · M03/M04 · I03/I04. Reject ambiguity and wrong network. Preserve the user's intended fields and encode only the reviewed URI in the QR. | C05–C12, FT01b, UC01. |
+| Interpret wallet behavior | F1.3 · M03 · I03. Match evidence to fixture, build, platform, network, entry path and stage. W5 and W1 are public import observations. | C01 and UC13 validate display. FT01b plans an independent replay. [Original observation](../evidence/2026-12-19-category-vi-checkpoint.md) |
+| Check generator output | F1.3 · M03 · I03. Strict single-URI mode returns 0 only for a passing supported link, 1 for BLOCK or WARN, 2 for UNKNOWN or unsuitable input. | C08 and UC14. FT01b plans independent setup and replay. |
+| Check order intent | F1.3 · M03 · I03. Compare three exact fields in the local CLI using the same parser. | C08 field mutations. FT01b independent replay is open. |
+| Check required wallet routes | Planned F1.3 · M03 · I03. Require matching observations for every required import route. | Planned FT01b extension. |
+| Decide whether to investigate an endpoint | F1.5 · M05 · I05. Apply two independent references and preserve incomplete results and consent boundaries. | C13–C15, FT01c, UC05/UC06. |
+| Get and reopen additional guidance | F2.1 · M06/M07 · I06–I08. Require exclusive verified payment, preserve entitlement and count all charged attempts. | C16, FT02, UC07–UC12. Comparative value of the advice is open. |
+
+[Capacity acceptance](capacity-tests.md) · [Forward plans](forward-tests.md) · [Use cases](USE-CASES.md) · [Local candidate verification](USEFULNESS-AND-CREATIVITY.md#w5w1-display-verification--december-19-2026-utc)
+
+F1.2 / M02 / I02 extends C03 and FT01a with the contextual support-ticket fixture
+in `tests/fixtures/examples.ts`. C01 checks the browser redaction and recheck
+while W5 stays blocked. C08 covers the strict isolated payment check.
+
+C01 / C03 verifies the F1.2 metadata detail can select its original source
+line in the locally redacted working copy. The paired F1.2 / F1.3 study scorer
+checks residual exposure, preservation of the reproducer, amount deviation
+and strict CI behavior. This scorer is separate from the application verdict.

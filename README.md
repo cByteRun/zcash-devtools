@@ -1,8 +1,8 @@
 # ZecShield Guard · Privacy CI for Zcash Payments
 
-Detect privacy leaks and payment compatibility issues before they reach production. Check a log before sharing it or validate a payment URI before releasing an integration. The browser, SDK, CLI, and CI share the same deterministic engine.
+Catch ambiguous Zcash checkout links before release. Check a payment request or support log locally, review recorded wallet import behavior, and require a passing ZIP-321 link from your checkout generator in CI. The browser, SDK, CLI, and CI share the same deterministic engine.
 
-[Architecture](.specs/ARCHITECTURE.md) · [Traceability](.specs/TRACEABILITY.md) · [Privacy and security](.specs/PRIVACY-AND-SECURITY.md) · [Event brief](.specs/BRIEF.md)
+[Functionality](.specs/FUNCTIONALITY.md#checkout-release-workflow) · [Usefulness and creativity](.specs/USEFULNESS-AND-CREATIVITY.md#benefit-and-measurement-by-action) · [Architecture](.specs/ARCHITECTURE.md) · [Traceability](.specs/TRACEABILITY.md) · [Privacy and security](.specs/PRIVACY-AND-SECURITY.md) · [Event brief](.specs/BRIEF.md)
 
 ## 1. Team
 
@@ -42,6 +42,8 @@ Open the generated `DevGuard.html` for offline checks. The standalone file block
 
 Choose a network, paste a log, address, or URI, and select **Check**. Use synthetic keys and seed phrases in test inputs. If the checker finds a secret, create a redacted copy and review it for remaining metadata. For a duplicate amount, open the affected line and confirm the intended amount against your order or request source. The expanded finding shows the observed behavior of two versioned wallets. You can check the link separately and return to the redacted log. A passing standalone URI can be turned into a QR code locally. Review the recipient and amount before creating the QR code, then verify both in your wallet before paying.
 
+For support tickets, expand the metadata findings and use **Review line** to select the matching transaction ID, network fields, or named payment timing and amount fields. Review those lines before sharing the copy. Key masking leaves those metadata values in the local copy for review. [Support-ticket evidence](.specs/USEFULNESS-AND-CREATIVITY.md#support-ticket-evidence-and-product-scope)
+
 In the expanded duplicate-amount finding, use **Copy CI regression check** to capture the public W5 failure and its passing correction. Run the script from this repository root using a POSIX shell and Node 24+. The preview contains public Testnet fixtures.
 
 ### CI and TypeScript
@@ -54,6 +56,11 @@ node scripts/privacy-ci.mjs --testnet < application.log
 ```
 
 JSON includes the verdict, network, codes, priorities, and line numbers where available. Exit 0 means PASS or an allowed WARN. Exit 1 means BLOCK or WARN in strict mode. Exit 2 means UNKNOWN or an input error. The GitHub Actions workflow checks the build, the fixed corpus, and any `payments/*.uri` or `payments/*.log` files. Run checks for confidential inputs on your own device. [GitHub Actions workflow](.github/workflows/privacy-ci.yml)
+
+
+For a release check, run your checkout generator against a synthetic order and save its single Testnet payment link locally. Run `node scripts/privacy-ci.mjs --strict --testnet --require-uri < payment-uri.txt` only after the generator succeeds. This requires one passing ZIP-321 link, including when the generator exits successfully with empty output or prints a log instead. Create an independent reference link from the synthetic order and add `--expect-uri=order.uri` to compare the exact recipient, integer amount, and memo bytes. The command emits only mismatched field names. Keep both links local.
+
+The [checkout study](.specs/USEFULNESS-AND-CREATIVITY.md#checkout-study-kit) includes runnable paired Testnet tasks, a baseline inspector and an outcome scorer.
 
 The SDK exports `inspectPayment(text, network)` and `compareWallets(uri, network, left, right)`. Network values are `main` and `test`. Wallet profiles accept Boolean capabilities for ZIP321, Transparent, Unified, Sapling, TEX, and memo. A missing capability returns `null`. The comparison uses supplied declarations. [TypeScript SDK](src/engine/sdk.ts)
 

@@ -27,7 +27,7 @@ export function validMemo(memo: string) {
     return false
   }
 }
-export function checkURI(input: string, net: Network): Finding[] {
+function parseURI(input: string): Map<string, string> | Finding[] {
   const bad = (detail: string): Finding[] => [{ code: 'INVALID_URI', detail }]
   if (!/^zcash:/i.test(input) || /[\s#]/.test(input)) return bad('Check the URI scheme and separators')
   const p = input.indexOf('?'),
@@ -81,5 +81,23 @@ export function checkURI(input: string, net: Network): Finding[] {
   if (multi || fields.has('req-asset')) return [{ code: 'UNSUPPORTED_SCOPE' }]
   const to = fields.get('address')
   if (!to) return bad('Recipient address missing')
-  return checkAddress(to, net)
+  return fields
+}
+
+export function checkURI(input: string, net: Network): Finding[] {
+  const fields = parseURI(input)
+  return Array.isArray(fields) ? fields : checkAddress(fields.get('address')!, net)
+}
+
+// Used by the local release gate after the full preflight passes.
+export function paymentFields(input: string) {
+  const fields = parseURI(input)
+  if (Array.isArray(fields)) return null
+  const value = fields.get('amount')
+  const memo = fields.get('memo')
+  return {
+    recipient: fields.get('address')!,
+    amount: value === undefined ? null : amount(value),
+    memo: memo === undefined ? null : atob(memo.replaceAll('-', '+').replaceAll('_', '/')),
+  }
 }

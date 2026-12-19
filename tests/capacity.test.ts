@@ -1,3 +1,7 @@
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { expect, it, vi, afterEach } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import { createElement } from 'react'
@@ -40,7 +44,7 @@ it('C01 · redaction and recheck', () => {
   }
   const first = audit(examples[2][1], 'main')
   expect(first.issues[0].code).toBe('SECRET_PATTERN')
-  expect(codes(first.copy)).toEqual(['INVALID_URI', 'LOG_METADATA'])
+  expect(codes(first.copy)).toEqual(['INVALID_URI', ...Array(4).fill('LOG_METADATA')])
   expect(first.copy).not.toContain('DEMO_NOT')
 })
 it('C02 · entropy, size, and empty input', () => {
@@ -547,4 +551,70 @@ it('C16d–f · rejected advice retains the order and reported charge without a 
     expect(receipt(cookie)?.order).toBe('order-A')
   }
   expect(provider).toHaveBeenCalledTimes(2)
+})
+
+it('C03 · support artifact identifies order and payment-label metadata without revealing its value', () => {
+  for (const text of ['INFO order_ref=SYNTHETIC_ORDER', 'INFO uri=zcash:' + z.test + '?label=SYNTHETIC_ORDER']) {
+    const finding = audit(text, 'test').issues[0]
+    expect(finding).toEqual({
+      code: 'LOG_METADATA', line: 1, detail: 'Review order references and payment labels before sharing',
+    })
+    expect(JSON.stringify(finding)).not.toContain('SYNTHETIC_ORDER')
+  }
+})
+
+it('C08 · strict checkout gate detects valid but different order fields', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'guard-c08-'))
+  const path = join(directory, 'order.uri')
+  const base = 'zcash:' + z.unified
+  const expected = base + '?amount=0.0005&memo=SGk'
+  try {
+    writeFileSync(path, expected)
+    const check = (input: string, expectedPath = path) => {
+      const run = spawnSync(process.execPath, [
+        'scripts/privacy-ci.mjs', '--strict', '--require-uri', '--expect-uri=' + expectedPath,
+      ], { input, encoding: 'utf8' })
+      expect(run.stderr).toBe('')
+      expect(run.stdout).not.toContain(z.unified)
+      expect(run.stdout).not.toContain('SGk')
+      return [run.status, JSON.parse(run.stdout)]
+    }
+    for (const [input, mismatches] of [
+      [base + '?memo=SGk&amount=0.00050000', []],
+      [base + '?amount=0.005&memo=SGk', ['amount']],
+      [base + '?memo=SGk', ['amount']],
+      [base + '?amount=0.0005&memo=T0s', ['memo']],
+      [base + '?amount=0.0005', ['memo']],
+    ] as const) {
+      const [exit, result] = check(input)
+      expect(exit).toBe(mismatches.length ? 1 : 0)
+      expect(result.order.mismatches).toEqual(mismatches)
+    }
+    expect(check(expected, path + '.missing')).toMatchObject([2, { error: 'EXPECTED_ORDER' }])
+    writeFileSync(path, 'zcash:' + v.t1)
+    expect(check('zcash:' + v.synthetic.t3)).toMatchObject([1, { order: { mismatches: ['recipient'] } }])
+    expect(check('zcash:' + v.t1 + '?amount=0')).toMatchObject([1, { order: { mismatches: ['amount'] } }])
+    writeFileSync(path, base)
+    expect(check(base + '?memo=')).toMatchObject([1, { order: { mismatches: ['memo'] } }])
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
+}, 30000)
+
+it('C03 · contextual metadata keeps the first line per category without echoing values', () => {
+  const txid = 'a'.repeat(64)
+  const records = [
+    'DEBUG CommitTransaction: ' + txid,
+    'INFO client_ip=192.0.2.7 start_height=3000000',
+    'INFO payment_amount=0.12345 paid_at=2026-12-20T10:15:00Z',
+    'INFO txid=' + txid,
+    'INFO ordinary duration 12345 on 2026-12-20',
+  ]
+  const findings = audit(records.join('\n'), 'test').issues
+  expect(findings).toEqual([
+    { code: 'LOG_METADATA', line: 1, detail: 'Review the transaction ID before sharing' },
+    { code: 'LOG_METADATA', line: 2, detail: 'Review client network and block-range fields before sharing' },
+    { code: 'LOG_METADATA', line: 3, detail: 'Review payment timing and amount fields before sharing' },
+  ])
+  expect(audit(records[4], 'test').issues).toEqual([])
 })

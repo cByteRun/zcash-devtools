@@ -42,3 +42,18 @@ Server handlers enforce route and body shape, same-origin operations where requi
 The acceptance matrix covers usability, negative branches, and the rubric. Tests with substituted provider responses establish app behavior under those responses. The earlier local zecd Testnet run demonstrates actual server-side payment and inference. A new frozen public deployment and independent live browser test are open. [Use cases](USE-CASES.md) · [Testnet evidence](../evidence/2026-12-19-testnet-zecd.md)
 
 F1.3 presents the verified single recipient and entered amount in `VerdictTrafficLight` before `localQr` encodes the same URI. M00 carries distinct payment positions to the result, and the report consent boundary projects those findings to unique codes. The browser keeps a temporary redacted log when editing an isolated URI. The UI reads static W5 evidence from `src/engine/walletObservations.json`, independent of the deterministic rule outcome and the report API. The expanded W5 finding previews the raw public script in `tests/fixtures/w5-regression.sh`. An explicit action writes that constant to the local clipboard, with selectable text on failure. Guard stores no export and makes no request. The operating system or a clipboard manager may retain the copied public script. The user controls retention and can verify removal by inspecting their clipboard and any history. The script invokes `scripts/privacy-ci.mjs` twice via stdin and asserts both exit codes and JSON results.
+
+The W5 panel also shows how to pass a local generator's output to `scripts/privacy-ci.mjs --require-uri --strict`. That explicit CLI option requires a standalone ZIP-321 URI before it calls the existing SDK. The process emits only status and findings or an input error. The developer owns any file used to hold the generator output and can remove it and verify its absence locally. The command requires no network recipient, consent screen, or API route.
+
+The W5 detail pairs each recorded negative import result with the W1 positive import result from the same local checkpoint. Both rows come from the static bundled evidence. Result display does not infer wallet behavior from an arbitrary pasted URI.
+
+The optional local release gate uses `scripts/privacy-ci.mjs` with strict single-URI mode. It reads generator output on stdin and a bounded reference file with `--expect-uri=order.uri`. Both pass through M03, which shares its field parser with the browser. Only verdicts and field names leave the process through stdout. The checkout study harness runs outside the shipped UI.
+
+For F1.2, `src/engine/privacyScanner.ts` emits contextual LOG_METADATA findings
+with constant detail and a line number. `src/engine/decide.ts` keeps the first
+occurrence per detail. The existing browser result renders the detail and the
+CLI keeps values out of its output.
+
+The LOG_METADATA detail reuses the local editor selection callback in
+`src/App.tsx`. The paired checkout study kit under `tests/study/` scores
+synthetic artifacts and stdin regression checks outside the application.

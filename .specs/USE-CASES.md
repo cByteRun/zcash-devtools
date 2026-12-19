@@ -18,6 +18,8 @@ Add a stable UC ID and links to the applicable C and FT cases for each new scena
 | UC10 · C16d–e | Leave the report, reopen it, close it, then try reading again. | Reopen through read. Clearing the session leads to EMPTY and payment reconciliation guidance. | Passed both viewports with substituted responses. |
 | UC11 · FT02 | Pay a real Testnet invoice, receive a report, then recover on a separate instance. | One confirmed output, same Overpay order, repeatable reading and cost. | A prior live API run paid 0.0005 TAZ and recorded $0.00026 in Overpay cost. A frozen browser-based FT02 window remains open. [Testnet evidence](../evidence/2026-12-19-testnet-zecd.md) |
 | UC12 · FT01a, FT02 | Compare manual and Guard workflows, then identify an additional action from the paid report. | Measure time, missed issues, prompts, and incremental paid value. | Open. The synthetic flow shows what remains to fix after redaction. Participant comparison has yet to be run. [Study method](USEFULNESS-AND-CREATIVITY.md#usefulness-study) |
+| UC13 · C01, FT01b | Open the duplicate-amount detail and review W5 and W1 on both builds. | Both control rows and the import-stage limit are visible. | Display passed both viewports on the local candidate. Wallet results retain their original observation date. |
+| UC14 · C08, FT01b | Copy the public regression and run the single-URI check against synthetic generator output. | Public control passes. Valid Testnet output returns 0. Duplicate amount and wrong network return 1. Empty, log-only and multiple links return 2. Output omits the input. | Automated C08 passed both viewports. Independent generator setup remains open. [Candidate verification](USEFULNESS-AND-CREATIVITY.md#w5w1-display-verification--december-19-2026-utc) |
 
 ## Jury Rubric Assessment
 
@@ -40,3 +42,11 @@ The historical run passed the build, 61 Vitest tests, 30 bundled Worker vectors,
 The English localization was verified separately using Node 24.21.0 and Chrome 155.0.8059.39. The build passed, Vitest passed 61 cases, the Worker matched 30 vectors, and eight desktop and mobile Playwright checks passed. The English standalone build has SHA-256 `5d61b3c0e627025250c2b788cd53b4b4982dab9ab7c49641a6c6b1addc7e9052`. The historical p95 and payment results above apply to their original builds.
 
 The English preflight, invoice, and report were also checked for horizontal overflow and Cyrillic text in both viewports. The invoice and report used synthetic API responses. They used local screenshots captured during the run.
+
+UC14 also covers the optional independent checkout reference. A valid emitted link with a different recipient, amount or memo blocks the job. The paired study is a separate FT01b measurement.
+
+UC01 support-ticket extension. Open the synthetic case with a viewing-key field,
+a duplicate-amount URI, and transaction, network and payment metadata. Create a
+redacted copy and verify the remaining categories and line numbers. Isolate
+the payment link, correct the amount against the intended order, and run the
+strict CLI. Returning to the log restores the redacted working copy for review.

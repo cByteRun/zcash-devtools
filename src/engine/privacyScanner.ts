@@ -78,7 +78,17 @@ export function metadata(line: string, num: number): Finding[] {
     t ||= a.kind === 'Transparent'
     u ||= a.kind === 'Unified'
   }
-  if (t && u) return [{ code: 'ADDRESS_COEXPOSURE', line: num }]
+  const findings: Finding[] = []
+  if (t && u) findings.push({ code: 'ADDRESS_COEXPOSURE', line: num })
+  if (/\bCommitTransaction:.*\b[\da-f]{64}\b|\btxid["']?\s*[:=]\s*["']?[\da-f]{64}\b/i.test(line))
+    findings.push({ code: 'LOG_METADATA', line: num, detail: 'Review the transaction ID before sharing' })
+  if (/\b(?:client[_-]?ip|remote[_-]?addr|block[_-]?range|start[_-]?height|end[_-]?height)["']?\s*[:=]\s*["']?[\da-f:[\]]/i.test(line))
+    findings.push({ code: 'LOG_METADATA', line: num, detail: 'Review client network and block-range fields before sharing' })
+  if (/\b(?:paid[_-]?at|payment[_-]?time|payment[_-]?amount)["']?\s*[:=]\s*["']?\d/i.test(line))
+    findings.push({ code: 'LOG_METADATA', line: num, detail: 'Review payment timing and amount fields before sharing' })
+  if (/\b(?:order[_-](?:id|ref)|invoice[_-]id)["']?\s*[:=]\s*[^\s&,"'}]+|[?&]label(?:\.\d+)?=[^\s&"']+/i.test(line))
+    findings.push({ code: 'LOG_METADATA', line: num, detail: 'Review order references and payment labels before sharing' })
+  if (findings.length) return findings
   if (
     found ||
     /\b[\da-f]{64}\b|\b(?:memo|txid|token|email|address)["']?\s*[:=]\s*[^\s&,"}]+/i.test(line)

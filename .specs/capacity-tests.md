@@ -70,3 +70,65 @@ C08 retains the payment finding on every affected log line. Rechecking after cor
 ### Usefulness regression acceptance · F1.1/F1.3
 
 C01/C07 preserve the exact surrounding JSON, address, amount, and benign memo for a secret inside a complete JSON string. A secret-bearing memo masks its encoded value and keeps the rest of the URI for review. C08 shows an explicit amount repair action on the affected line. The two versioned W5 observations remain context for the failure and do not change the verdict or choose an amount. The expanded W5 finding previews the fixed public script. C08 expects byte-for-byte clipboard equality, no input sentinels or diagnostic requests, exact CLI exits and findings, selectable text on clipboard failure, and removal of the action on edit. A payment URI checked separately shows a payment-specific PASS and keeps the redacted log available for return.
+
+C08 producer check expects strict exit 0 for a passing Testnet link, exit 1 with INVALID_URI for the duplicate and WRONG_NETWORK for a Mainnet URI, and exit 2 with EXPECTED_URI for empty output, a log line, or two links. None of the replies may echo the input. The browser displays the command beside the W5 control script.
+
+C01 expects the expanded W5 detail to show one W1 matching-recipient and matching-amount row per recorded wallet and the import-stage scope.
+
+### Checkout order and route acceptance · C08 extension
+
+The order comparison is implemented and uses automated C08 mutations. Route aggregation remains planned. Start from a valid single synthetic Testnet URI and its independently frozen order tuple. Each mutation must keep the URI valid where applicable so it exercises business intent rather than syntax.
+
+| Input | Expected result |
+|---|---|
+| Exact recipient, zatoshis and decoded memo | Order match |
+| Other valid recipient, other valid amount, or other valid memo, one field at a time | Block on the respective field mismatch |
+| Required amount absent or zero substituted for absence | Block on amount mismatch |
+| Required memo absent or empty substituted for absence | Block on memo mismatch, using a recipient for which memo is supported |
+| Expected tuple missing or field extraction unavailable | UNKNOWN |
+| Every required import route matches | PASS at import stage |
+| One required route known to fail, even with another route missing | Failure at import stage |
+| No known failed route and at least one required route missing or ambiguous | UNKNOWN |
+
+Require results to omit both tuples. Keep malformed, wrong-network and unsupported inputs on their existing M03/M04 paths. Planned route aggregation does not contribute to observed pass counts. C03 additionally checks named order-reference and payment-label findings for omission of values. [M03](MATH-SPEC.md#m03) · [Decision trace](TRACEABILITY.md#checkout-release-decision-trace)
+
+### C03 / C08 · source-informed support ticket
+
+Expected. A synthetic ticket containing a viewing key, a zcashd transaction marker,
+named lightwalletd metadata, and W5 blocks. Local redaction masks the key. A rerun
+retains the W5 block and both metadata categories, with line references and fixed
+text only. Correcting the isolated W5 link yields strict CI exit 0. Unlabelled
+dates and numbers do not trigger the new rules. No recipient, consent, or retention
+change applies to this local workflow.
+
+Observed on 2026-12-19 UTC, local working tree based on
+`2f4333bbdd32a7c641ff5550aa3d5d0219a07d0b`. Tracked source/test diff digest
+(`git diff -- src tests scripts/privacy-ci.mjs | sha256sum`)
+`442c1c9425b48f21ebfd565062e836e0dce6b53082cd4d632a26dd43fa1828ff`.
+Node 24.21.0, pnpm 10.33.1. `pnpm test` passed 109/109 with child-process
+execution allowed. `pnpm run build` passed. `pnpm run test:bundle` matched
+30/30 fixtures. These are local results on a working tree with pending changes.
+
+`CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser` passed 18/18
+with Chrome 155.0.8059.39 and access to the local port. C01 passed offline
+in both viewports and the corrected link returned strict CLI exit 0.
+At 256 KiB, click-to-result p95 was 124.4 ms on desktop and 125.0 ms on mobile
+(100 samples each). Independent participant measurements remain open.
+
+### C03 / C08 · paired checkout study extension
+
+Expected. Each task contains synthetic support metadata and a useful diagnostic
+control. The scorer counts leaked categories independently, rejects an empty or
+over-redacted issue, and reports the absolute amount error in zatoshis when a
+single amount parses. Each metadata finding in the browser can select its source
+line after key masking. Selection stays local.
+
+Observed 2026-12-19 UTC on working tree based on
+`2f4333bbdd32a7c641ff5550aa3d5d0219a07d0b`. Tracked source/test diff SHA-256
+`5eea928b8ad39451715dca1845c8ef9228819306e749f7accfdb0b4e3cf89cac`.
+Node 24.21.0, pnpm 10.33.1 and Chrome 155.0.8059.39. `pnpm test` 109/109,
+`pnpm run build` passed, `pnpm run test:bundle` 30/30, and
+`CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser` 18/18. Browser p95
+at 256 KiB was 121.4 ms desktop and 125.2 ms mobile. Both offline C01 runs
+selected the metadata line and passed the corrected link through strict CLI.
+The fixture scorer observations are in the usefulness study.

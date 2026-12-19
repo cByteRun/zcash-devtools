@@ -43,7 +43,7 @@ export function audit(text: string, net: Network): Audit {
     issues: issues
       .filter(({ code, line, detail }) => {
         const key = code === 'LOG_METADATA' || code === 'ADDRESS_COEXPOSURE'
-          ? code
+          ? JSON.stringify([code, detail])
           : JSON.stringify([code, line, detail])
         return !seen.has(key) && seen.add(key)
       })

@@ -47,3 +47,22 @@ Run identical Testnet requests from the [ZIP-321 fixtures](../tests/fixtures/zip
 For FT01b, give a fresh reviewer the W5 browser result and a clean matching checkout. Ask them to copy and run the public regression check and record whether both expected results reproduce without help. Keep this reproducibility task separate from independent ZIP labels and wallet imports.
 
 Use a fresh empty profile. Attempt each import through the wallet’s link handler or scan workflow and record the specific entry point. Cancel before signing. Record accepted with exact fields, accepted with changed fields, rejected, or unavailable with the observed reason. Use only these public addresses. Keep account creation, seed display, balances, and wallet identifiers out of captures. Browser QR decoding establishes the payload separately. [Zingo PC releases](https://github.com/zingolabs/zingo-pc/releases) · [Zkool releases](https://github.com/hhanh00/zkool2/releases)
+
+For a later FT01b extension, provide a synthetic checkout generator with a passing output, a duplicate-amount mutation, and a mode that succeeds but emits a log line. A fresh reviewer should add a local gate that passes the first case and fails the other two. Record whether the reviewer could attach the gate without hints and whether the public W5 control still runs. Record application-field assertions separately.
+
+In the later FT01b wallet replay, run W5 and W1 in cleared forms for each pinned entry path before comparing recipient, zatoshis, memo, and the review state. Record an untested build or path separately. A new replay gets its own date and evidence identifier.
+
+### Proposed collection extension · FT01b checkout release
+
+Freeze separately before collecting any new outcomes. Pin the tested build, generator version, synthetic expected tuple, mutation list, wallet route matrix and baseline setup. Ask a reviewer to run the public W5/W1 control and wire the generator's passing, duplicate-amount and missing-output variants into a local job. Include an independently labelled valid wrong-amount case and a valid wrong-recipient or wrong-memo case. Run the paired checkout kit with fresh participants and freeze the task script digest and baseline version in the FT01b study record. Record which mutations failed the job, any incorrect acceptance, first action, hints, and time to a working job. Collect exact wallet import observations from cleared forms and record any missing route as unobserved. Keep FT02 advice assessment independent. [Capacity expectations](capacity-tests.md#checkout-order-and-route-acceptance--c08-extension) · [Comparative method](USEFULNESS-AND-CREATIVITY.md#comparative-decision)
+
+FT01a follow-up plan. Independently label examples with and without named
+transaction, payment and network fields. Record per-category misses, false
+warnings and whether the user reviews the residual metadata after redaction.
+The frozen fixture and its earlier results remain tied to their source build.
+
+FT01a/b paired study extension. Freeze the expanded A/B fixtures before recruiting.
+Score five exposure categories, the retained diagnostic and reproducer, the
+isolated link's absolute amount error, and the participant's producer gate.
+Record active time per stage and exclude sync or settlement waiting. The
+automated replay supplies controls for the scorer, with participant timing pending.
