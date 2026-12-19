@@ -58,11 +58,14 @@ export async function readReport(t: Receipt): Promise<Order> {
     [order.status, order.fulfillment_status, order.payment_status, order.refund_status].includes(status),
   )) return { state: 'REVIEW' }
   if (!order.delivered_content) return { state: 'GENERATING' }
+  let observedCost: Pick<Order, 'cost'> = {}
   try {
     const content = typeof order.delivered_content === 'string'
       ? JSON.parse(order.delivered_content)
       : order.delivered_content
     if (content.error || content.credits_refunded) throw Error()
+    const cost = String(content.usage?.cost)
+    observedCost = economics([/^\d+(\.\d{1,12})?$/.test(cost) ? cost : undefined])
     const advice = adviceSchema.parse(JSON.parse(content.description))
     if (
       advice.length !== t.flags.length ||
@@ -71,13 +74,8 @@ export async function readReport(t: Receipt): Promise<Order> {
       /[<>]|https?:\/\//i.test(content.description)
     )
       throw Error()
-    const cost = String(content.usage?.cost)
-    return {
-      state: 'COMPLETE',
-      advice,
-      ...economics([/^\d+(\.\d{1,12})?$/.test(cost) ? cost : undefined]),
-    }
+    return { state: 'COMPLETE', advice, ...observedCost }
   } catch {
-    return { state: 'REVIEW' }
+    return { state: 'REVIEW', ...observedCost }
   }
 }

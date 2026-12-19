@@ -69,6 +69,7 @@ export function checkURI(input: string, net: Network): Finding[] {
   }
   for (const key of fields.keys()) {
     const index = key.includes('.') ? key.slice(key.indexOf('.')) : ''
+    if (!fields.has('address' + index)) return bad('Recipient address missing')
     if (fields.has('amount' + index) && fields.has('req-asset' + index))
       return bad('Conflicting amount and asset')
   }

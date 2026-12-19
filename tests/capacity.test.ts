@@ -86,6 +86,9 @@ it('C08 · URI extensions', () => {
   expect(status('zcash:' + v.t1 + '?req-new=1')).toBe('BLOCK')
   expect(status('zcash:' + v.t1 + '?new=1')).toBe('PASS')
   expect(status('zcash:' + v.t1 + '?address.1=' + v.t1)).toBe('UNKNOWN')
+  expect(codes('zcash:' + z.test + '?amount.1=1', 'test')).toEqual(['INVALID_URI'])
+  expect(codes('zcash:?address.1=' + z.test + '&amount=1', 'test')).toEqual(['INVALID_URI'])
+  expect(codes('zcash:?amount.1=1&address.1=' + z.test, 'test')).toEqual(['UNSUPPORTED_SCOPE'])
 })
 it('C09 · TEX on both networks', () => {
   expect(codes(v.tex)).toEqual(['TRANSPARENT_INPUTS_REQUIRED'])
@@ -454,4 +457,69 @@ it('C16 · zecd restores Testnet invoices and rejects changed chains and IDs', a
   expect((await (await call('/' + invoice.id)).json()).outputs).toHaveLength(2)
   chain = 'main'
   expect((await call('/' + invoice.id)).status).toBe(503)
+})
+
+it('C01–C08 · redaction preserves the payment defect and intended terms', () => {
+  const uri = 'zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=0.0005'
+  const broken = uri + '&amount=1'
+  const source = 'seed=synthetic fixture words\nINFO request=' + broken
+  const result = audit(source, 'test')
+  expect(result.issues.map(({ code }) => code)).toEqual(['SECRET_PATTERN', 'INVALID_URI', 'LOG_METADATA'])
+  expect(result.copy).toBe('seed=[REDACTED_ZEC_KEY]\nINFO request=' + broken)
+  const rerun = audit(result.copy, 'test')
+  expect(rerun.issues.map(({ code }) => code)).toEqual(['INVALID_URI', 'LOG_METADATA'])
+  expect(rerun.copy).toBe(result.copy)
+  expect(audit(uri, 'test').issues).toEqual([])
+  expect(audit(uri, 'main').issues).toEqual([{ code: 'WRONG_NETWORK' }])
+})
+
+it.each([
+  ['no output', [], 'PENDING'],
+  ['two confirmations for k=3', [{ ...output, tip: 101 }], 'PENDING'],
+  ['one zatoshi short', [{ ...output, amount: 49999 }], 'PENDING'],
+  ['one zatoshi extra', [{ ...output, amount: 50001 }], 'REVIEW'],
+  ['duplicate output', [output, output], 'REVIEW'],
+  ['reorged output', [{ ...output, active: false }], 'REVIEW'],
+  ['nonexclusive output', [{ ...output, exclusive: false }], 'REVIEW'],
+  ['late inclusion', [{ ...output, includedAt: start + 101 }], 'REVIEW', start + 100],
+] as const)('C16c · no inference for %s', async (_, outputs, state, expires = t.expires) => {
+  config()
+  const provider = vi.fn(async (url: string) => {
+    expect(url).toBe('https://payments.invalid/invoices/invoice-12345')
+    return Response.json({ ...paid, expires, outputs })
+  })
+  vi.stubGlobal('fetch', provider)
+  const result = await endpoint.fetch(post({ action: 'check' }, sign({ ...t, expires })))
+  expect(result.status).toBe(200)
+  expect(await result.json()).toMatchObject({ state })
+  expect(provider).toHaveBeenCalledTimes(1)
+})
+
+it('C16d–f · rejected advice retains the order and reported charge without a new purchase', async () => {
+  config()
+  const provider = vi.fn(async (url: string, init: RequestInit) => {
+    expect(url).toBe('https://overpay.com/api/v1/orders/order-A')
+    expect(init.method).toBe('GET')
+    return Response.json({
+      data: {
+        id: 'order-A',
+        fulfillment_status: 'delivered',
+        delivered_content: {
+          description: '[{"code":"SECRET_PATTERN","priority":"P2","impact":"Fixture","fix":"Redact","test":"Rerun"}]',
+          usage: { cost: '0.00026' },
+        },
+      },
+    })
+  })
+  vi.stubGlobal('fetch', provider)
+  let cookie = sign({ ...t, order: 'order-A' })
+  for (const action of ['read', 'check']) {
+    const response = await endpoint.fetch(post({ action }, cookie))
+    const result = await response.json()
+    expect(result).toMatchObject({ state: 'REVIEW', cost: '0.00026' })
+    expect(result).not.toHaveProperty('advice')
+    cookie = response.headers.get('set-cookie')!
+    expect(receipt(cookie)?.order).toBe('order-A')
+  }
+  expect(provider).toHaveBeenCalledTimes(2)
 })

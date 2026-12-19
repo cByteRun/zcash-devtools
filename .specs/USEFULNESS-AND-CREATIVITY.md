@@ -8,6 +8,8 @@ A wallet developer preparing a support issue needs to understand both why a paym
 | Blockchain explorer and network monitor | Test what can be diagnosed before payment and whether node observations are sufficient for a specific connection. |
 | Payment URI generator | Compare creation of a valid request with diagnosis of a broken request in an existing log. |
 
+The Wallet Devtools proposal already includes privacy-aware logging and ZIP-321 diagnostics. Guard's concrete workflow starts with a pasted support artifact, offers a local redacted copy, and runs the same payment checks again in the browser or CI. The comparative study measures the benefit of that workflow. [Wallet Devtools proposal](https://forum.zcashcommunity.com/t/zcash-wallet-devtools-privacy-aware-debugging-toolkit-for-web-developers/59218)
+
 ## Support Workflow
 
 | Step | Observable benefit |

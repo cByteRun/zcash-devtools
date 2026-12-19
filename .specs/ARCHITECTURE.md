@@ -20,11 +20,11 @@ React and TypeScript strict mode use CSS Modules. Zod validates structured reque
 
 ## Runtime Data Flows
 
-**Preflight.** Input → Worker → redaction and findings → deterministic verdict → correction → repeat check. Editing invalidates stale responses. After asset load, F1.1–F1.4 can run offline. A standalone URI can generate a QR locally after validation. RPC and payment panels occupy the result area.
+**Preflight.** Input → Worker → redaction and findings → deterministic verdict → correction → repeat check. Editing invalidates stale responses. After asset load, F1.1–F1.4 can run offline. The URI checker binds parameter indices to recipients before classifying multi-recipient requests. A passing standalone URI can generate a QR locally. RPC and payment panels occupy the result area.
 
 **Network.** On consent, GET retrieves a target observation and compares it with two eligible references. An HTTPS fallback can supply partial information while preserving the original gRPC status. POST performs an independently consented, manually entered transaction status request to one allowed target. Neither API operation receives diagnostic input or changes the local verdict.
 
-**Report.** With consent, create binds a new provider invoice to the approved code set, network, prompt version, model, and budget. The browser renders the approved ZIP-321 invoice. The report handler polls verified invoice state, then submits to Overpay with the original request and stable idempotency key. Read retrieves the original order. Close removes local access when allowed. The external provider must keep output allocation exclusive across instances. [Gateway contract](TRACEABILITY.md#invoice-gateway)
+**Report.** With consent, create binds a new provider invoice to the approved code set, network, prompt version, model, and budget. The browser renders the approved ZIP-321 invoice. The report handler polls verified invoice state, then submits to Overpay with the original request and stable idempotency key. Read retrieves the original order. REVIEW can include the reported usage cost from a delivered order whose advice failed validation. Close removes local access when allowed. The external provider must keep output allocation exclusive across instances. [Gateway contract](TRACEABILITY.md#invoice-gateway)
 
 ## API Contracts
 

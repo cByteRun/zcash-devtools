@@ -39,3 +39,29 @@ Use `.env.example` as the configuration reference. `APP_ORIGIN` identifies the a
 The external handler `lib/zecdInvoices.ts` allocates a fresh transparent Testnet address for 30 minutes and signs an ID containing the address and expiration. It checks chain state, synchronization, and incoming outputs. Unstable snapshots return 503. Deploy it behind private authenticated zecd RPC and an external HTTPS invoice adapter. All instances share one persistent wallet, signing secret, and Bearer token. Use `ZECD_RPC_URL`, `ZECD_RPC_USER`, `ZECD_RPC_PASSWORD`, `ZECD_INVOICE_SIGNING_KEY`, and `PAYMENT_API_KEY`. Each secret must be scoped to its role. A restored wallet or rolled-back wallet state requires stopping issuance, replacing the wallet and signing secret, and reconciling old orders.
 
 The prior local run used zecd v0.11.0-rc1, private loopback RPC and HTTPS, `NODE_EXTRA_CA_CERTS`, `testnet.fastz.cash:443`, and two confirmations. Verify the public deployment separately. [Implementation](../lib/zecdInvoices.ts) · [Testnet evidence](../evidence/2026-12-19-testnet-zecd.md)
+
+## Product acceptance by rule
+
+Verified rubric weights against the [organizer FAQ](https://buildz.cash/#faq) on 2026-12-19 UTC. Functionality (30%), Use of Zcash (25%), and Usefulness and creativity (20%) total 75%. Category VI names both wallet interoperability and off-chain disclosure. The combined workflow lets a developer prepare a support artifact and resolve a payment defect in the same session. Establish the comparative benefit with V1 and V7 before making an originality claim.
+
+| Rule | User decision and invariant | Evidence required beyond the fixed corpus |
+|---|---|---|
+| F1.1 / I01 | Stop publication, create a local redacted copy, and rerun. The original and copy remain separate, and a mixed log retains the payment finding after masking. | FT01a independent labels, false-block and missed-secret counts, and browser outgoing-request capture. |
+| F1.2 / I02 | Review the remaining addresses, memo, or identifiers before sharing. Address co-occurrence on the same line shows possible disclosure. | FT01a same-line and separate-line controls, and a reviewer check that users understand the warning without inferring ownership. |
+| F1.3 / I03 | Correct the payment request while preserving the intended payee, memo, and amount. A parameter without a matching recipient at its index blocks the URI. | FT01b independent ZIP-321 decisions and a decoded QR byte comparison for a passing URI. Record wallet versions for wallet-specific claims. |
+| F1.4 / I04 | Choose the right network and review TEX funding constraints or Sapling epoch warnings. | FT01b independent ZIP-320 vectors and epoch boundary cases. A versioned wallet run is required to claim a wallet can fund the request. |
+| F1.5 / I05 | Decide whether to use the selected node. Keep the local verdict through a timeout and show fallback provenance. | FT01c compare same-network reference nodes at a common height, preserve incomplete results, and check a separately consented Testnet transaction against an independent source. |
+| F2.1 / I06–I08 | Confirm price and codes, pay once, use an actionable regression step, and reopen the report. | FT02 independently verify the invoice output and confirmation threshold, correlate inference start with the first eligible observation, recover on a fresh instance, and reconcile final provider usage. Measure whether the report adds a regression step beyond F1. The current UI displays the returned order cost. Use provider accounting for any charge outside that order before reporting total incident cost. |
+
+The shared local entry point is M00 through the worker, SDK, CLI, and CI. The deployed service uses only the two serverless handlers mapped above. The historical Testnet run exercised actual payment and inference with a CLI wallet and a local API. Its working tree was unpinned. The frozen forward tests and comparative usefulness study are open. [Prior Testnet run](../evidence/2026-12-19-testnet-zecd.md) · [Comparative study](USEFULNESS-AND-CREATIVITY.md)
+
+## Independent assertions and evidence limits
+
+Expected results in the new capacity checks use literal findings, exact amounts, and provider observations. The tests exercise the local audit entry and serverless handler. They control the external responses and cannot establish live behavior by a wallet, chain, or provider.
+
+| Criteria | Business invariant and new assertion | Outstanding evidence |
+|---|---|---|
+| Functionality (30%) and Usefulness and creativity (20%) | I01–I03. Exact masked artifact preserves the complete broken URI. A second check still blocks with the same payment error. The explicit intended URI passes on Testnet and fails on Mainnet. | Blinded FT01 labels, participant completion time, payment details preserved by participants, and next-action selection. |
+| Use of Zcash (25%) and Functionality (30%) | I06. A missing, underconfirmed, underpaid, overpaid, duplicate, inactive, nonexclusive, or late output results in zero inference calls through the handler. | FT02 output attribution, wallet QR interpretation, provider exclusivity and recovery on distinct runtime instances. |
+| Functionality (30%) and Privacy and security (15%) | I07–I08. Rejected delivered advice stays withheld. Its reported cost and original order remain available on subsequent checks without another purchase. | Provider ledger reconciliation including errors and refunds, and an independent usefulness judgment on actual advice. |
+| Code and documentation (10%) | Assertions run through the documented test command with no provider credentials. | Judge reproduction on a clean checkout and exact submission SHA. |

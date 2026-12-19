@@ -20,7 +20,7 @@ Scan supported decoded memo text up to 512 bytes. Redact the whole encoded field
 
 ## M03
 
-**F1.3 · I03.** Preserve parameter pairs for duplicate detection. Validate the scheme, escaping, indices, and addresses. Duplicate amount for one index, unknown required `req-*`, or `req-asset` and `amount` for one index yields BLOCK / INVALID_URI. Unknown optional fields are allowed. Valid multiple recipients or an unsupported asset yields UNKNOWN / UNSUPPORTED_SCOPE.
+**F1.3 · I03.** Preserve parameter pairs for duplicate detection. Validate the scheme, escaping, indices, and addresses. An index with parameters but without a recipient, duplicate amount for one index, unknown required `req-*`, or `req-asset` and `amount` for one index yields BLOCK / INVALID_URI. Unknown optional fields are allowed. Valid multiple recipients or an unsupported asset yields UNKNOWN / UNSUPPORTED_SCOPE.
 
 - For a supplied amount, require integer digits and an optional fraction of one to eight digits. Zatoshis = BigInt(integer) × 100,000,000 + BigInt(fraction right-padded to eight digits). The maximum is 2,100,000,000,000,000 zatoshis. An omitted amount is distinct from zero. Example: 0.0005 is 50,000, while 0.123456789 is invalid.
 - Memo requires unpadded base64url, at most 512 decoded bytes, and a compatible recipient at the same index. Failure yields BLOCK / INVALID_MEMO.
@@ -69,4 +69,4 @@ The signed invoice session binds network, invoice, codes, prompt version, model,
 
 ## M07
 
-**F2.1 · I08.** Record final decimal USD usage cost per attempt. C = total final cost across attempts, including charged errors. Unknown cost leaves the total incomplete. Reserves and startup credits are excluded. For verified Mainnet revenue, R = received ZEC × USD/ZEC rate at confirmation. Proceeds after inference are R − C. Margin is 100 × (R − C) / R if R > 0 and all values are known. TAZ and simulations have no revenue. A synthetic $0.10 receipt and $0.015 + $0.005 in costs yield $0.08 and 80%. [Overpay Inference](https://overpay.com/docs/services/inference)
+**F2.1 · I08.** Record final decimal USD usage cost per attempt. C = total final cost across attempts, including charged errors. Unknown cost leaves the total incomplete. When a delivered order reports valid usage and its advice fails validation, preserve the reported cost in REVIEW with the same order and without advice. Reconcile provider errors and refunds against the provider ledger. Reserves and startup credits are excluded. For verified Mainnet revenue, R = received ZEC × USD/ZEC rate at confirmation. Proceeds after inference are R − C. Margin is 100 × (R − C) / R if R > 0 and all values are known. TAZ and simulations have no revenue. A synthetic $0.10 receipt and $0.015 + $0.005 in costs yield $0.08 and 80%. [Overpay Inference](https://overpay.com/docs/services/inference)

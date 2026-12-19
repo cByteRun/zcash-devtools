@@ -11,7 +11,7 @@ Use independently sourced ZIP vectors, labeled synthetic secrets, and determinis
 | C05 | Valid one-recipient ZIP-321 with amount 050, 0.0005, 21000000, or omitted. | PASS and correct integer conversion, or amount absent. |
 | C06 | Duplicate, .5, 50., excess precision, supply limit exceeded, amount plus req-asset. | BLOCK / INVALID_URI without substituting a value. |
 | C07 | Base64url memo with 512 or 513 decoded bytes, padding, invalid alphabet, transparent recipient. | First compatible case passes. Other cases BLOCK / INVALID_MEMO. |
-| C08 | Unknown required field, unknown optional field, valid two-recipient URI. | BLOCK, PASS, and UNKNOWN / UNSUPPORTED_SCOPE. |
+| C08 | Unknown required field, unknown optional field, valid two-recipient URI, and unmatched indexed or unindexed amount. | BLOCK, PASS, UNKNOWN / UNSUPPORTED_SCOPE, and BLOCK / INVALID_URI respectively. A matching indexed address may follow its amount. |
 | C09 | Independent valid TEX vectors on both networks. | 20 decoded bytes and WARN / TRANSPARENT_INPUTS_REQUIRED. |
 | C10 | Corrupted TEX checksum, invalid length, other network. | Encoding or length BLOCK. Valid TEX on wrong network gives WRONG_NETWORK. |
 | C11 | Supported transparent and Unified formats, damaged encoding, valid unsupported format. | Supported valid inputs pass, damaged forms block, unsupported scope is UNKNOWN. |
@@ -24,7 +24,7 @@ Use independently sourced ZIP vectors, labeled synthetic secrets, and determinis
 | C16c | Underpayment, network mismatch, k−1 and k confirmations, late and disputed payments. | No inference before valid allocation. Exact qualified output yields PAID. Disputes require REVIEW and expired unpaid invoices yield EXPIRED. |
 | C16d | Concurrent checks on separate instances, repeated output, other invoice, forged or foreign session. | One allocation, one external order key, repeatable read, no access for an invalid session. |
 | C16e | Lost response, fresh instance, 409, 422, invalid advice, expired session. | Restore using the original key and body. Wait on 409 and reconcile invalid or expired outcomes without a duplicate charge. |
-| C16f | Costs $0.015 and $0.005 with $0.10 hypothetical Mainnet revenue, plus Testnet and unknown-cost cases. | Cost $0.02, net $0.08 and margin 80% only when applicable. No invented margin. |
+| C16f | Costs $0.015 and $0.005 with $0.10 hypothetical Mainnet revenue, plus Testnet and unknown-cost cases. | Cost $0.02, net $0.08 and margin 80% only when applicable. No invented margin. An invalid delivered report retains its known usage cost and order in REVIEW. Repeated checks only read the same provider order. |
 
 ## Additional Deployment Checks
 
@@ -48,3 +48,17 @@ Local working tree based on `883d793f3f9f984c8042c2a5bbae7ee373766e97`. Node.js 
 | `CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser` | Eight passed across the desktop and mobile projects. |
 
 A separate headless Chrome run measured click to result DOM update through the production preview. Across 100 checks each of synthetic logs at 1, 64, and 256 KiB, p95 was 9.20, 16.50, and 37.20 ms, respectively. Hosted CI, Vercel deployment, and live forward tests remain unverified in this run.
+
+## 2026-12-19 UTC verification
+
+Working tree based on `bd41465690a6ee740b3dfece8c1eafb0e56e77ed` with the C08 change. This is a local verification, with no submission SHA assigned to the working tree. Node 24.21.0 and pnpm 10.33.1. `pnpm test` passed 61 tests. `pnpm run build` succeeded. `pnpm run test:bundle` matched 30 cases. The built Worker SHA-256 was `ff2640a03c367e03d608a4bf4bc06ab8ba663ec929010b377625e87c55dcda61`.
+
+One direct read-only F1.5 check reached each configured target without reference nodes or a transaction ID. Mainnet returned height 3,694,264 in 325 ms and Testnet returned 4,763,447 in 374 ms. Both reported branch `42e13092` and correctly returned `INSUFFICIENT_DATA`. These observations cover the missing-reference branch. The deployed FT01c window remains open.
+
+`CHROME_PATH=/opt/google/chrome/chrome pnpm run test:browser` passed 12 cases on Chrome 155.0.8059.39. C08 blocked an orphan indexed amount and withheld the QR action at both viewport sizes. For 100 successful 256 KiB checks per viewport, the p95 from Playwright click invocation to visible result was 125.6 ms at 1440 × 945 and 139.7 ms at 375 × 815. These timings include Playwright action and assertion overhead. Both results meet the 3,000 ms limit on this machine.
+
+### Business invariant regression
+
+2026-12-19 UTC. Local changes on base `bd41465690a6ee740b3dfece8c1eafb0e56e77ed`, Node 24.21.0 and pnpm 10.33.1. The new C16f fixture initially failed because REVIEW dropped the reported charge. After the change, `pnpm test` passed 71 cases, including eight handler cases with zero inference calls for ineligible outputs. `pnpm run build` passed and `pnpm run test:bundle` matched 30 cases. The artifact SHA-256 was `b3f3b1bdc91a149fa2113b083ae9d48ba63c37a38a4ef413426feda9f0a6c3d3`.
+
+On Chrome 155.0.8059.39, the 12-case browser suite passed, and the new REVIEW case then passed separately on both viewports. The 256 KiB browser p95 was 199.1 ms desktop and 135.9 ms mobile. The payment gateway and Overpay responses in these tests are fixtures. The live FT02 run and the comparative participant study remain open.

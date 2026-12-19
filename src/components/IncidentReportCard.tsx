@@ -214,6 +214,11 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
                 <code className={c.payload}>{paymentURI(order.address, net)}</code>
               </>
             )}
+          {state === 'REVIEW' && order?.cost !== undefined && (
+            <div className={c.row}>
+              Overpay cost<strong>${order.cost}</strong>
+            </div>
+          )}
           <Banner
             status={state === 'REVIEW' || state === 'RETRYABLE' ? 'WARN' : 'UNKNOWN'}
             title={
