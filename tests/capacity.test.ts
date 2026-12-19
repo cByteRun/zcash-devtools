@@ -697,3 +697,35 @@ it('C03 · reports the first database address and walletd scan ID as distinct ca
   expect(audit(database.replace('PaymentMethodId', 'OtherColumn'), 'test').issues)
     .not.toContainEqual(expect.objectContaining({ detail: findings[0].detail }))
 })
+
+it('C01/C03 · a full mixed log retains signals lost by a fixed line window', () => {
+  const checkout = readFileSync(new URL('./fixtures/mixed-checkout-support.txt', import.meta.url), 'utf8').trimEnd()
+  const full = audit(checkout, 'test')
+  expect(full.issues).toContainEqual({ code: 'SECRET_PATTERN', line: 7 })
+  expect(full.issues).toContainEqual({ code: 'INVALID_URI', detail: 'Duplicate amount', line: 118 })
+  expect(full.copy).toBe(checkout.replace('DEMO_NOISY_CHECKOUT_VIEWING_KEY', '[REDACTED_ZEC_KEY]'))
+
+  const lines = checkout.split('\n')
+  expect(codes(lines.slice(0, 100).join('\n'), 'test')).toEqual(['SECRET_PATTERN'])
+  expect(codes(lines.slice(-100).join('\n'), 'test')).not.toContain('SECRET_PATTERN')
+  const ticket = full.copy.split('\n')[117]
+  expect(ticket).toBe(lines[117])
+  expect(audit(ticket, 'test').issues).toEqual([
+    { code: 'INVALID_URI', detail: 'Duplicate amount', line: 1 },
+    { code: 'LOG_METADATA', line: 1 },
+  ])
+  expect(status(ticket.replace('&amount=0.005', ''), 'test')).toBe('WARN')
+  const uri = ticket.split('uri=')[1]
+  const expected = readFileSync(new URL('./fixtures/checkout-order.txt', import.meta.url), 'utf8').trim()
+  expect(uri.replace('&amount=0.005', '')).toBe(expected)
+  expect(status(expected, 'test')).toBe('PASS')
+
+  const scan = readFileSync(new URL('./fixtures/mixed-walletd-support.txt', import.meta.url), 'utf8')
+  const incident = audit(scan, 'test')
+  expect(incident.copy).toBe(scan)
+  expect(incident.issues).toEqual([
+    { code: 'LOG_METADATA', line: 5, detail: 'Review client network and block-range fields before sharing' },
+    { code: 'LOG_METADATA', line: 7, detail: 'Review the transaction ID before sharing' },
+    { code: 'LOG_METADATA', line: 14, detail: 'Review gateway request IDs before sharing' },
+  ])
+})

@@ -12,6 +12,7 @@ type Props = {
   busy: boolean
   result: Audit | null
   examples: { label: string; text: string; reference: string; note: string; source: string; sourceLabel: string }[]
+  selectedExample: string
   runExample: (example: Props['examples'][number]) => void
 
   error: string
@@ -42,7 +43,13 @@ export function PreflightInput(p: Props) {
           <small>Synthetic examples · Testnet</small>
           <div>
             {p.examples.map((example) => (
-              <button key={example.label} type="button" className={c.link} onClick={() => p.runExample(example)}>
+                <button
+                  key={example.label}
+                  type="button"
+                  className={c.link}
+                  aria-pressed={example.label === p.selectedExample}
+                  onClick={() => p.runExample(example)}
+                >
                 {example.label}
               </button>
             ))}

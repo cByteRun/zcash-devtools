@@ -166,3 +166,44 @@ The browser JavaScript SHA-256 is
   126.2 ms desktop and 130.3 ms mobile.
 - The new cases use local synthetic inputs. The independent FT01a extension,
   live checkout replay and measurement with participants remain open.
+
+### Mixed checkout logs · C01 and C03
+
+- C01 expects the full synthetic checkout log to mask only its fake viewing key.
+  The duplicate amount occurs after line 100 and remains blocked in the copy.
+  The first 100 lines omit the defect, while the last 100 omit the early key.
+- C03 expects a scan ID and gateway ID in the walletd transcript. The scanner
+  reports the two metadata categories even with routine success messages nearby.
+- The picker stays visible across old and new examples, highlights the selected
+  source and clears the selection with Clear. Switching replaces the editor,
+  previous redacted copy, reference and result. Test on desktop and mobile.
+
+Reproduce the fixed-window check with the stdin CLI.
+
+```sh
+node scripts/privacy-ci.mjs --testnet < tests/fixtures/mixed-checkout-support.txt
+head -n 100 tests/fixtures/mixed-checkout-support.txt | node scripts/privacy-ci.mjs --testnet
+tail -n 100 tests/fixtures/mixed-checkout-support.txt | node scripts/privacy-ci.mjs --testnet
+node scripts/privacy-ci.mjs --testnet < tests/fixtures/mixed-walletd-support.txt
+```
+
+| Input | Observed on December 19, 2026 UTC |
+|---|---|
+| Full mixed checkout | BLOCK with the secret at line 7, duplicate at line 118, and two metadata findings. |
+| First 100 lines | BLOCK with the secret only. |
+| Last 100 lines | BLOCK with the duplicate at excerpt line 97 and two metadata findings. |
+| Full mixed walletd | WARN with range, transaction ID and request ID findings at lines 5, 7 and 14. |
+
+Fixture SHA-256 values are `a732a6ec8a278e51f24dbe3ede135e70d72ffb418841394f7b5a801845d8954b`
+for checkout and `6724ec4c5d6a2e7d58667880964f86b8355e177f3a5369899dc1c79d7a9eb944`
+for walletd. These are deterministic checks on synthetic logs. Human task time
+and the frequency of oversize support bundles remain unmeasured.
+
+On the working tree based on `c886f2c5816ca366a5d6bf16f45ea83e0d4c5a6d`,
+`pnpm test` passed 114 tests with Node 24.21.0 and pnpm 10.33.1.
+`pnpm run build` passed, and `pnpm run test:bundle` matched 30 of 30 cases.
+`CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser` passed 24 cases on
+Chrome 155.0.8059.39. At 256 KiB the click-to-result p95 over 100 runs per
+viewport was 121.5 ms desktop and 121.9 ms mobile. The built browser JavaScript
+SHA-256 was `411c2a7a274ae9b39c3032b6c7f239da28b3083b80c16ad7ced2f398bdc57709`.
+The tested working tree has no submission SHA.

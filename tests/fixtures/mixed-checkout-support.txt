@@ -1,0 +1,121 @@
+INFO proxy route=checkout listener=ready
+INFO checkout invoice preview initialized
+INFO walletd worker startup complete
+INFO walletd chain tip loaded
+INFO proxy health status=200
+INFO checkout config snapshot begins
+VK: "DEMO_NOISY_CHECKOUT_VIEWING_KEY"
+INFO checkout config snapshot ends
+INFO walletd scan batch=01 state=complete elapsed_ms=13
+DEBUG gateway keepalive heartbeat=01 state=acknowledged
+INFO proxy GET /health status=200 check=01
+DEBUG checkout status poll=01 state=waiting
+INFO walletd scan batch=02 state=complete elapsed_ms=14
+DEBUG gateway keepalive heartbeat=02 state=acknowledged
+INFO proxy GET /health status=200 check=02
+DEBUG checkout status poll=02 state=waiting
+INFO walletd scan batch=03 state=complete elapsed_ms=15
+DEBUG gateway keepalive heartbeat=03 state=acknowledged
+INFO proxy GET /health status=200 check=03
+DEBUG checkout status poll=03 state=waiting
+INFO walletd scan batch=04 state=complete elapsed_ms=16
+DEBUG gateway keepalive heartbeat=04 state=acknowledged
+INFO proxy GET /health status=200 check=04
+DEBUG checkout status poll=04 state=waiting
+INFO walletd scan batch=05 state=complete elapsed_ms=17
+DEBUG gateway keepalive heartbeat=05 state=acknowledged
+INFO proxy GET /health status=200 check=05
+DEBUG checkout status poll=05 state=waiting
+INFO walletd scan batch=06 state=complete elapsed_ms=18
+DEBUG gateway keepalive heartbeat=06 state=acknowledged
+INFO proxy GET /health status=200 check=06
+DEBUG checkout status poll=06 state=waiting
+INFO walletd scan batch=07 state=complete elapsed_ms=12
+DEBUG gateway keepalive heartbeat=07 state=acknowledged
+INFO proxy GET /health status=200 check=07
+DEBUG checkout status poll=07 state=waiting
+INFO walletd scan batch=08 state=complete elapsed_ms=13
+DEBUG gateway keepalive heartbeat=08 state=acknowledged
+INFO proxy GET /health status=200 check=08
+DEBUG checkout status poll=08 state=waiting
+INFO walletd scan batch=09 state=complete elapsed_ms=14
+DEBUG gateway keepalive heartbeat=09 state=acknowledged
+INFO proxy GET /health status=200 check=09
+DEBUG checkout status poll=09 state=waiting
+INFO walletd scan batch=10 state=complete elapsed_ms=15
+DEBUG gateway keepalive heartbeat=10 state=acknowledged
+INFO proxy GET /health status=200 check=10
+DEBUG checkout status poll=10 state=waiting
+INFO walletd scan batch=11 state=complete elapsed_ms=16
+DEBUG gateway keepalive heartbeat=11 state=acknowledged
+INFO proxy GET /health status=200 check=11
+DEBUG checkout status poll=11 state=waiting
+INFO walletd scan batch=12 state=complete elapsed_ms=17
+DEBUG gateway keepalive heartbeat=12 state=acknowledged
+INFO proxy GET /health status=200 check=12
+DEBUG checkout status poll=12 state=waiting
+INFO walletd scan batch=13 state=complete elapsed_ms=18
+DEBUG gateway keepalive heartbeat=13 state=acknowledged
+INFO proxy GET /health status=200 check=13
+DEBUG checkout status poll=13 state=waiting
+INFO walletd scan batch=14 state=complete elapsed_ms=12
+DEBUG gateway keepalive heartbeat=14 state=acknowledged
+INFO proxy GET /health status=200 check=14
+DEBUG checkout status poll=14 state=waiting
+INFO walletd scan batch=15 state=complete elapsed_ms=13
+DEBUG gateway keepalive heartbeat=15 state=acknowledged
+INFO proxy GET /health status=200 check=15
+DEBUG checkout status poll=15 state=waiting
+INFO walletd scan batch=16 state=complete elapsed_ms=14
+DEBUG gateway keepalive heartbeat=16 state=acknowledged
+INFO proxy GET /health status=200 check=16
+DEBUG checkout status poll=16 state=waiting
+INFO walletd scan batch=17 state=complete elapsed_ms=15
+DEBUG gateway keepalive heartbeat=17 state=acknowledged
+INFO proxy GET /health status=200 check=17
+DEBUG checkout status poll=17 state=waiting
+INFO walletd scan batch=18 state=complete elapsed_ms=16
+DEBUG gateway keepalive heartbeat=18 state=acknowledged
+INFO proxy GET /health status=200 check=18
+DEBUG checkout status poll=18 state=waiting
+INFO walletd scan batch=19 state=complete elapsed_ms=17
+DEBUG gateway keepalive heartbeat=19 state=acknowledged
+INFO proxy GET /health status=200 check=19
+DEBUG checkout status poll=19 state=waiting
+INFO walletd scan batch=20 state=complete elapsed_ms=18
+DEBUG gateway keepalive heartbeat=20 state=acknowledged
+INFO proxy GET /health status=200 check=20
+DEBUG checkout status poll=20 state=waiting
+INFO walletd scan batch=21 state=complete elapsed_ms=12
+DEBUG gateway keepalive heartbeat=21 state=acknowledged
+INFO proxy GET /health status=200 check=21
+DEBUG checkout status poll=21 state=waiting
+INFO walletd scan batch=22 state=complete elapsed_ms=13
+DEBUG gateway keepalive heartbeat=22 state=acknowledged
+INFO proxy GET /health status=200 check=22
+DEBUG checkout status poll=22 state=waiting
+INFO walletd scan batch=23 state=complete elapsed_ms=14
+DEBUG gateway keepalive heartbeat=23 state=acknowledged
+INFO proxy GET /health status=200 check=23
+DEBUG checkout status poll=23 state=waiting
+INFO walletd scan batch=24 state=complete elapsed_ms=15
+DEBUG gateway keepalive heartbeat=24 state=acknowledged
+INFO proxy GET /health status=200 check=24
+DEBUG checkout status poll=24 state=waiting
+INFO walletd scan batch=25 state=complete elapsed_ms=16
+DEBUG gateway keepalive heartbeat=25 state=acknowledged
+INFO proxy GET /health status=200 check=25
+DEBUG checkout status poll=25 state=waiting
+INFO walletd scan batch=26 state=complete elapsed_ms=17
+DEBUG gateway keepalive heartbeat=26 state=acknowledged
+INFO proxy GET /health status=200 check=26
+DEBUG checkout status poll=26 state=waiting
+INFO walletd scan batch=27 state=complete elapsed_ms=18
+DEBUG gateway keepalive heartbeat=27 state=acknowledged
+INFO proxy GET /health status=200 check=27
+DEBUG checkout status poll=27 state=waiting
+INFO checkout invoice_id=DEMO_MIXED_INV_024 event=payment_link_generated
+ERROR checkout wallet handoff rejected uri=zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU?amount=0.0005&amount=0.005
+INFO proxy POST /checkout HTTP/1.1 status=200
+WARN gateway payment window elapsed
+INFO walletd next poll scheduled

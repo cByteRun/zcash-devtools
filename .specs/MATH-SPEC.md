@@ -4,7 +4,7 @@ Timing, lag, and freshness thresholds are project parameters. Formats are define
 
 ## M00
 
-Aggregate local F1.1–F1.4 in the order BLOCK → UNKNOWN → WARN → PASS. Include all reasons. Within a status, prioritize by rule, then source position. Secret exposure precedes a URI error. Keep distinct payment findings by code, line, and reason. Repeated metadata findings retain their first position. M06 receives unique codes. Input edits invalidate stale results by run ID. Blank input does not start a scan. Reject UTF-8 input larger than 262,144 bytes. Unrecognized input or Worker failure yields UNKNOWN. M05 is separate and never overrides the local verdict.
+Aggregate local F1.1–F1.4 in the order BLOCK → UNKNOWN → WARN → PASS. Include all reasons. Within a status, prioritize by rule, then source position. Secret exposure precedes a URI error. Keep distinct payment findings by code, line, and reason. Repeated metadata findings retain their first position. M06 receives unique codes. Input edits invalidate stale results by run ID. Blank input does not start a scan. Reject UTF-8 input larger than 262,144 bytes. Unrecognized input or Worker failure yields UNKNOWN. M05 is separate and never overrides the local verdict. The protected preview shows up to 100 lines. Let N be the number of input lines. The scan considers all N within the byte limit, including when N exceeds the preview. Line numbers in findings refer to the entire input.
 
 For 100 runs at a given input size, p95 is the 95th element of the sorted one-based series. Target ≤ 3,000 ms from click to rendered result. Keep failures in the evidence and measure RPC, payment, and inference separately.
 

@@ -77,3 +77,14 @@ Label UUID source spans, metadata categories and expected payment validity separ
 Include ordinary UUIDs, shortened IDs, unrelated constraints, and invalid recipients
 after masking. Count missed labels, false findings, over-masking and preserved payment
 defects. Keep original posts out of the corpus and use no live lookups.
+
+### FT01a/b mixed-log study plan
+
+Freeze the two checked-in mixed logs as training examples. Prepare independent
+paired variants for scored sessions and publish their digests before replay.
+Counterbalance editor plus ZIP-321 checker and Guard. Capture time to the first
+correct public artifact, remaining labeled fields, preserved diagnostic lines,
+checkout-stage classification and whether any truncation discarded a labeled
+signal. Compare full input, first and last 100 lines, and participant-selected
+excerpts. Revalidate the same fixed URI in CI. Keep source logs and participant
+artifacts local. Record sizes and outcome counts without the underlying values.

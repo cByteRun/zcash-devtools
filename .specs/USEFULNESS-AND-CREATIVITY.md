@@ -387,3 +387,53 @@ Record time, missed sensitive fields, diagnostic context removed, erroneous
 release decisions and the first action selected. Keep strict CLI replay as a
 separate distribution check. This extends the [FT01 plan](forward-tests.md).
 No participant results have been collected for these cases.
+
+### Mixed checkout logs and excerpt size · December 19, 2026 UTC
+
+A checkout engineer filing a public issue needs to recover the failing operation
+from several components and keep enough context for someone else to reproduce it.
+The published sources show different kinds of noise.
+
+| Public evidence | Signal and competing context | Product or study consequence |
+|---|---|---|
+| BTCPay invoice creation issue | An nginx 500, an application exception, repeated database errors and framework frames surround the database constraint. The Postgres DETAIL contains an address-derived value even though the application exception mentions redaction. The published log concerns BTC. A separate Docker issue reports the invoice allocation failure for ZEC and XMR. | The **Mixed checkout log** uses that split between proxy, app and backend output. The Testnet URI defect, fake viewing key, periodic polls and their positions are invented. Preserve the failing request while removing unnecessary config and IDs. [Invoice report](https://github.com/btcpayserver/btcpayserver/issues/6628) · [ZEC allocation report](https://github.com/btcpayserver/btcpayserver-docker/issues/1021) |
+| Zcash BTCPay walletd test payment | The maintainer posted scan start, a placeholder instead of the transaction ID, a format error, HTTP 500 and a final server line saying the response succeeded. The final line concerns response delivery. The developer follow-up on transaction versions was a hypothesis. A separate sync report contains an upstream HTTP 504 and shortened request ID. | The **Mixed walletd log** combines synthetic versions of these excerpts with ordinary proxy 200s. Leave the scan failure and transport status in the ticket, review the scan range and IDs, and keep live inclusion separate. This combination does not reconstruct a single real incident. [Scan report](https://forum.zcashcommunity.com/t/payment-gateway-btc-pay/40207/40) · [Timeout report](https://forum.zcashcommunity.com/t/upgrade-btcpayserver-zcash-plugin-for-2-1/50800/13) |
+| BTCPay expired invoice report and troubleshooting guide | An engineer included repeated RPC errors that they said had been filling the logs for months and added invoice-specific events. The official guide tells users how to inspect logs from separate containers and illustrates a 100-line tail. | Compare raw input with first and last 100 lines. A fixed window is a plausible baseline and can be incomplete. [Expired invoice issue](https://github.com/btcpayserver/btcpayserver/issues/1302) · [BTCPay support guide](https://docs.btcpayserver.org/Troubleshooting/) |
+| Reddit Zcash support reports | One user described a wallet balance discrepancy during a reported synchronization incident. Another shared transfer amounts and an approximate block height while asking about missing history. These posts contain user-visible symptoms and support context. | The scenario should ask maintainers to distinguish scan state, payment inclusion and checkout validity, and count unnecessary data shared in the ticket. The posts supply no multi-service raw log or log-size distribution. [Synchronization report](https://www.reddit.com/r/zec/comments/11hgsum/) · [Missing history report](https://www.reddit.com/r/zec/comments/1w9c64c/please_help_me/) |
+| Loghub and the Google SRE troubleshooting guide | Loghub studies representative log datasets and documents their diversity. The SRE guide describes tracing through component boundaries and testing with known inputs. Both are general engineering sources. | Freeze labels for the particular operation and test alternate excerpting strategies. Use project results for checkout claims. [Loghub paper](https://arxiv.org/abs/2008.06448) · [Effective troubleshooting](https://sre.google/sre-book/effective-troubleshooting/) |
+
+The [checkout fixture](../tests/fixtures/mixed-checkout-support.txt) contains
+121 lines and 5,962 bytes. The viewed config field is at line 7, and the payment
+defect is at line 118. The [walletd fixture](../tests/fixtures/mixed-walletd-support.txt)
+contains 16 lines and 705 bytes. These are two different developer tasks. The first
+is to retain a ZIP-321 reproducer and validate the corrected order. The second is
+to keep transport and scan context while removing the values that affect privacy.
+
+#### How to test the value
+
+1. Prepare independently labeled, matched versions of these tasks. Give each
+   participant one variant with an editor and a duplicate-preserving ZIP-321
+   checker, and a different variant with Guard. Rotate the order and tool
+   assignment to reduce learning effects. Give both groups the same instructions.
+2. Ask for a public issue draft and a short next action. In the checkout task
+   require the exact synthetic failing URI and the status of a strict recheck
+   after correction against the expected order. In the scan task require the
+   scan failure and the gateway status while omitting the labeled range and
+   IDs. Do not publish any participant output.
+3. For V1/V5/V6, record elapsed time to the first correct draft, remaining
+   sensitive fields, removed diagnostic lines and incorrect release decisions.
+   For V7, record the first next action without a prompt. For V2/V3/V4, retain
+   the per-rule labels, candidate SHA, corpus digest and CLI/browser outcomes.
+   Store only anonymous outcomes and durations in the study record.
+4. Compare full input, first and last 100 lines, and each participant's
+   selected excerpt. Before any excerpting record the byte count of the
+   authorized support bundle. Record how often a bundle exceeds 256 KiB and
+   whether trimming loses a necessary field or evidence of the defect. Revisit
+   the cap if repeated authorized tasks show both oversize input and lost
+   diagnostic context. Evaluate a higher limit with matching C02 latency and
+   correctness checks in that case.
+
+The checked-in fixtures are capacity exercises. The source reports establish
+that important context can be distributed across services. They do not establish
+that real checkout bundles commonly exceed 256 KiB. Participant time, volume
+distribution and lost-context rates remain unmeasured. [Forward plan](forward-tests.md#ft01ab-mixed-log-study-plan)

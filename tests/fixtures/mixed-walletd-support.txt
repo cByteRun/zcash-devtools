@@ -1,0 +1,16 @@
+INFO checkout invoice display ready
+INFO proxy GET /health status=200
+DEBUG walletd connection reused
+INFO walletd POST /request_scan
+INFO walletd scan start_height=3100000 end_height=3100010
+INFO walletd scan batch=01 state=complete
+INFO walletd Scan tx id: 7ac47ac47ac47ac47ac47ac47ac47ac47ac47ac47ac47ac47ac47ac47ac47ac4
+WARN walletd could not parse transaction format
+WARN walletd request outcome=failure http_status=500
+INFO walletd response delivered to client
+INFO proxy GET /health status=200
+DEBUG checkout polling payment state
+INFO walletd POST /sync_info
+WARN gateway upstream HTTP 504 fly-request-id=DEMO_MIXED_FLY_504
+INFO proxy GET /health status=200
+INFO checkout payment state unresolved

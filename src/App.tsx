@@ -15,10 +15,22 @@ import orderExample from '../tests/fixtures/checkout-order.txt?raw'
 import zgoExample from '../tests/fixtures/zgo-login-support.txt?raw'
 import databaseExample from '../tests/fixtures/invoice-database-support.txt?raw'
 import scanExample from '../tests/fixtures/walletd-scan-support.txt?raw'
+import mixedCheckoutExample from '../tests/fixtures/mixed-checkout-support.txt?raw'
+import mixedWalletdExample from '../tests/fixtures/mixed-walletd-support.txt?raw'
 import c from './App.module.css'
 
 const exampleOrder = orderExample.trim()
 const examples = [
+  {
+    label: 'Mixed checkout log', text: mixedCheckoutExample.trimEnd(), reference: exampleOrder,
+    note: 'Synthetic app, proxy, and walletd output. Find the key near startup and the broken ZIP-321 link after line 100.',
+    source: 'https://github.com/btcpayserver/btcpayserver/issues/6628', sourceLabel: 'Published multi-service invoice log',
+  },
+  {
+    label: 'Mixed walletd log', text: mixedWalletdExample.trimEnd(), reference: '',
+    note: 'Synthetic scan and timeout excerpts. Keep the failure context while reviewing the scan range, transaction ID, and gateway ID.',
+    source: 'https://forum.zcashcommunity.com/t/payment-gateway-btc-pay/40207/40', sourceLabel: 'Published Zcash walletd scan log',
+  },
   {
     label: 'Checkout bug', text: checkoutExample.trimEnd(), reference: exampleOrder,
     note: 'Invented checkout log. Mask a viewing key and recheck the duplicate amount.',
@@ -92,6 +104,7 @@ export default function App() {
   const [text, setText] = useState(''),
     [original, setOriginal] = useState(''),
     [redactedLog, setRedactedLog] = useState(''),
+    [selectedExample, setSelectedExample] = useState(''),
     [reference, setReference] = useState(''),
     [comparison, setComparison] = useState<ReturnType<typeof comparePaymentOrder>>(),
     [audit, setAudit] = useState<Audit | null>(null),
@@ -235,9 +248,13 @@ export default function App() {
             original={!!original && !redactedLog}
             paymentLink={!!redactedLog}
             result={audit}
-            examples={text || original || redactedLog || busy ? [] : examples}
+            examples={examples}
+            selectedExample={selectedExample}
             runExample={(example) => {
+              setSelectedExample(example.label)
               setText(example.text)
+              setOriginal('')
+              setRedactedLog('')
               setNet('test')
               setReference(example.reference)
               setRemote(undefined)
@@ -247,6 +264,7 @@ export default function App() {
             run={() => execute(text, net)}
             clear={() => {
               reset('')
+              setSelectedExample('')
               setOriginal('')
               setRedactedLog('')
               setReference('')
