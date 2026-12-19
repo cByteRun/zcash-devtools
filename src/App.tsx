@@ -5,6 +5,7 @@ import { MAX, order } from './engine/decide'
 import { comparePaymentOrder } from './engine/sdk'
 import LocalWorker from './preflight.worker?worker&inline'
 
+import { CheckoutQr } from './components/CheckoutQr'
 import { PreflightInput } from './components/PreflightInput'
 import { Empty, VerdictTrafficLight } from './components/VerdictTrafficLight'
 import { NetworkStatusPill } from './components/NetworkStatusPill'
@@ -100,6 +101,7 @@ function Layers() {
 }
 type Panel = 'result' | 'network' | 'transaction' | 'report' | 'rules'
 export default function App() {
+  const [checkoutQr, setCheckoutQr] = useState(false)
   const offline = typeof location !== 'undefined' && location.protocol === 'file:'
   const [text, setText] = useState(''),
     [original, setOriginal] = useState(''),
@@ -260,14 +262,23 @@ export default function App() {
       <main className={c.wrap}>
         <div className={c.hero}>
           <div>
-            <h1>Zcash Payment Preflight</h1>
+            <h1>{checkoutQr ? 'Verify the checkout QR' : 'Zcash Payment Preflight'}</h1>
             <p>
-              Check a log, address, or payment URI before releasing your application. Analysis runs in your browser.
+              {checkoutQr ? 'Check that the QR presented to the buyer still matches the current order.' : 'Check a log, address, or payment URI before releasing your application. Analysis runs in your browser.'}
             </p>
           </div>
           <Layers />
         </div>
-        <div className={c.grid}>
+        <nav className={c.qrExamples} aria-label="Preflight checks">
+          <button type="button" className={c.secondary} aria-pressed={!checkoutQr} onClick={() => setCheckoutQr(false)}>
+            Payment and log
+          </button>
+          <button type="button" className={c.secondary} aria-pressed={checkoutQr} onClick={() => setCheckoutQr(true)}>
+            Verify checkout QR
+          </button>
+        </nav>
+        {checkoutQr && <CheckoutQr />}
+        <div className={c.grid} hidden={checkoutQr}>
           <PreflightInput
             {...{ text, busy, net, error }}
             original={!!original && !redactedLog}

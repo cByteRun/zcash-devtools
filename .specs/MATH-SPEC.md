@@ -28,6 +28,14 @@ Recognize a walletd `Scan tx id:` value of exactly 64 hexadecimal digits as tran
 
 ## M03
 
+The rendered checkout check decodes one QR from local pixels and applies the
+strict Testnet URI check. It compares the decoded payment with an independently
+supplied order by equality of the recipient, integer zatoshis, and memo bytes.
+PASS requires all three comparisons. Invalid payment payloads and unequal
+fields block. Unreadable pixels or unavailable reference terms are UNKNOWN.
+The screenshot input is limited to 8 MiB and 16,777,216 pixels. Browser input
+accepts PNG and JPEG. The checkout QR CLI accepts PNG on stdin.
+
 The automated Testnet invocation allows 30 seconds for the generator and bounds captured stdout to the existing 256 KiB limit, with one extra byte to detect overflow. A producer error or nonzero exit yields UNKNOWN and exit 2. A successful producer is subject to the same strict single-URI and reference checks below.
 
 **F1.3 · I03.** Treat a case-insensitive literal `undefined` recipient as missing and yield BLOCK / INVALID_URI before validating a following memo for that recipient. Preserve parameter pairs for duplicate detection. Validate the scheme, escaping, indices, and addresses. An index with parameters but without a recipient, duplicate amount for one index, unknown required `req-*`, or `req-asset` and `amount` for one index yields BLOCK / INVALID_URI. Unknown optional fields are allowed. Valid multiple recipients or an unsupported asset yields UNKNOWN / UNSUPPORTED_SCOPE.

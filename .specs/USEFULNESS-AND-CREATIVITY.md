@@ -74,6 +74,48 @@ Working tree based on `e802a43dbd2c6045d1bd679c11919b569461f876`. Standalone SHA
 
 ## Product direction · Turn a support incident into a release check
 
+### Verify the QR rendered by the checkout
+
+Research checked December 19, 2026 UTC. The Wallet Devtools proposal covers
+in-app instrumentation, ZIP-321 diagnostics, and privacy-aware logging.
+ZEC Invoice Preflight is a closer overlap: its grant application describes
+a merchant prototype with compose-time validation, a generated customer QR,
+a CLI doctor, and an integration handoff. Guard's current generator gate
+compares stdout with an independent order fixture. The browser gate compares a rendered QR with that order.
+[Wallet Devtools proposal](https://forum.zcashcommunity.com/t/59218)
+· [ZEC Invoice Preflight application](https://github.com/ZcashCommunityGrants/zcashcommunitygrants/issues/410)
+
+Reddit reports show uncertainty about wallet/address compatibility and about
+which stage a payment status describes. The Zodl iOS changelog independently
+documents ZIP-321 QR parsing fixes. These sources motivate separate checks for
+the presented payload, wallet import, and settlement. They provide no estimate
+of stale checkout QR frequency. Category VI explicitly asks for wallet and
+payment request compatibility and points to ZIP-321 URI and QR tests.
+[Ledger/TEX discussion](https://www.reddit.com/r/ledgerwallet/comments/1w7wp7v/i_have_read_a_lot_stories_about_having_trouble/)
+· [Zashi Pay status discussion](https://www.reddit.com/r/zec/comments/1oz7gze/)
+· [Zodl iOS changelog](https://github.com/zodl-inc/zodl-ios/blob/main/CHANGELOG.md)
+· [Category VI](https://buildz.cash/category/developer-tools-infrastructure)
+
+The first slice uses two synthetic Testnet orders. After switching from order
+A to order B without reloading, the page shows order B and a correct payment
+link, while the displayed QR still encodes order A. Playwright captures the
+checkout QR and an independent decoder extracts its payload locally. The
+existing F1.3 comparator checks the decoded recipient, integer amount, and
+memo bytes against order B. Missing or undecodable QR evidence cannot establish
+a passing result. Fix the render path and rerun the same test. Record only the
+verdict and mismatched field names in CI. The experiment needs an isolated
+local checkout and public Testnet fixtures. Production screenshots, receipts,
+logs, addresses, and transaction IDs stay outside the fixture and CI artifacts.
+
+C08 covers a valid-but-stale QR, the corrected control, and an unreadable QR.
+FT01b can replay the case with an independent checkout. Keep the reference independent of the page component.
+Use the current URI validator and generator gate as the baseline, then measure
+incorrect release decisions and whether a developer can explain the failed
+field unaided. Record an optional wallet import by version, platform, and entry
+path. The rendered QR test establishes what the checkout presented. Wallet
+import and settlement each require their own observation. The local synthetic scenario and image-based gate are implemented. Independent
+merchant replay and participant validation remain open.
+
 Research checked on December 19, 2026 UTC. Category VI explicitly includes wallet compatibility, ZIP-321 tests, off-chain disclosure, and network upgrades. The Wallet Devtools proposal already covers ZIP-321 diagnosis and privacy-aware logging. Hosh already monitors infrastructure. Guard has a narrower differentiation hypothesis: when the same payment request is handled differently by two wallet versions, a developer can fix it locally and carry a reproducible failure case into release CI. [Category VI](https://buildz.cash/category/developer-tools-infrastructure) · [Wallet Devtools proposal](https://forum.zcashcommunity.com/t/zcash-wallet-devtools-privacy-aware-debugging-toolkit-for-web-developers/59218) · [Hosh](https://github.com/zecrocks/hosh)
 
 | Signal | Product implication |

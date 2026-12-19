@@ -1,6 +1,6 @@
 # ZecShield Guard · Privacy CI for Zcash Payments
 
-Catch ambiguous Zcash checkout links before release. Check a payment request or support log locally, review recorded wallet import behavior, and require a passing ZIP-321 link from your checkout generator in CI. The browser, SDK, CLI, and CI share the same deterministic engine.
+Catch stale Zcash checkout QR codes before release. Compare what the buyer actually sees with an independent Testnet order. Guard also checks payment links and redacts recognized secrets in support logs locally.
 
 [Functionality](.specs/FUNCTIONALITY.md#checkout-release-workflow) · [Usefulness and creativity](.specs/USEFULNESS-AND-CREATIVITY.md#benefit-and-measurement-by-action) · [Architecture](.specs/ARCHITECTURE.md) · [Traceability](.specs/TRACEABILITY.md) · [Privacy and security](.specs/PRIVACY-AND-SECURITY.md) · [Event brief](.specs/BRIEF.md)
 
@@ -12,11 +12,11 @@ Daniil — author and project lead. No project implementation before the event w
 
 **Category VI · Developer Tools & Infrastructure** · **Open for Business · Overpay**
 
-Wallet, payment service, Web3, and agent developers need to know why a payment request fails and what they can safely attach to a public issue. A log can contain both a viewing key and an invalid payment amount. Redaction hides the key, and a second check identifies the amount error that remains.
+Checkout developers need to know whether customers see payment terms for the active order. After an order change, the visible link can be correct while the displayed QR still requests the previous amount. Guard compares the displayed payload with the order and carries that check into release CI. If investigation starts from a support log, local redaction and payment checks help prepare the issue and reproduce the defect.
 
 | Feature | What it provides |
 |---|---|
-| **F1 · Free preflight** | Local secret detection, redaction, address and ZIP-321 checks, QR generation, SDK, CLI, and CI. Server verification is optional and has a separate result. |
+| **F1 · Free preflight** | Rendered checkout QR comparison, local secret detection and redaction, address and ZIP-321 checks, QR generation, SDK, CLI, and CI. Server verification is optional and has a separate result. |
 | **F2 · Paid incident report** | A preview of the codes sent, independent payment verification, prioritized Overpay guidance, regression checks, and the inference cost. Invoicing is disabled by default. |
 
 ## 3. Zcash Integration
@@ -39,6 +39,29 @@ Open the generated `DevGuard.html` for offline checks. The standalone file block
 ## 5. Running the Project
 
 ### Browser
+
+Select **Verify checkout QR → Stale QR after order change**. Check Order A,
+switch to Order B, and check again. The link and order move to B while the
+QR still encodes A. The result shows the amount mismatch. Select **Update QR
+for Order B**, then recheck for PASS. **Correct checkout QR** loads the passing
+control. **Use a screenshot** accepts a PNG or JPEG crop containing one QR and
+a separate Testnet order URI. Both stay local.
+
+For a merchant release check, capture the QR element with Playwright after
+changing the order. Send its PNG screenshot to the CLI with a separate
+Testnet reference fixture owned by the test.
+
+```sh
+pnpm --silent run audit:checkout-qr order.uri < checkout-qr.png
+```
+
+Exit 0 means the QR matches the order, 1 blocks invalid or mismatched payment
+payloads, and 2 means the image or reference could not establish a result.
+CI should stop on either nonzero exit. The JSON includes verdict, reason, and
+mismatched field names when available. The browser suite runs this gate on
+PNG screenshots of the rendered example. Wallet import and settlement require
+separate evidence.
+
 
 Choose a network, paste a log, address, or URI, and select **Check**. Use synthetic keys and seed phrases in test inputs. If the checker finds a secret, create a redacted copy and review it for remaining metadata. For a duplicate amount, open the affected line and confirm the intended amount against your order or request source. The expanded finding shows the observed behavior of two versioned wallets. You can check the link separately and return to the redacted log. A passing standalone URI can be turned into a QR code locally. Review the recipient and amount before creating the QR code, then verify both in your wallet before paying.
 

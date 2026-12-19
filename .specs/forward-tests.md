@@ -88,3 +88,12 @@ checkout-stage classification and whether any truncation discarded a labeled
 signal. Compare full input, first and last 100 lines, and participant-selected
 excerpts. Revalidate the same fixed URI in CI. Keep source logs and participant
 artifacts local. Record sizes and outcome counts without the underlying values.
+
+### FT01b successor plan · Rendered checkout QR
+
+On a separate Testnet checkout, provide an order URI from a fixture independent
+of the checkout renderer. Change between two orders and capture the QR element.
+Compare the URI-only release result with the rendered QR gate for a stale image,
+a corrected image, and an unreadable image. Record the checkout revision,
+build digest, expected and actual action, and field names without retaining
+customer data. This is a successor plan and leaves the frozen FT01b plan intact.

@@ -36,3 +36,14 @@ The local verdict precedence is BLOCK, UNKNOWN, WARN, then PASS. A secret takes 
 3. Generate once per confirmed invoice under the provider’s idempotency contract. Keep local findings intact when AI fails. A retry must safely reuse the same order.
 4. Show each finding’s assigned priority, impact, fix, and regression test. Show the payment network, amount, and provider usage cost. The user applies and verifies any advice.
 5. Allow free repeat reading in the active session. Closing an order clears browser access. If a paid session is lost, direct the user to reconciliation before making another payment. [M06–M07](MATH-SPEC.md#m06) · [C16](capacity-tests.md) · [FT02](forward-tests.md#ft02)
+
+### Checkout QR release workflow
+
+Open **Verify checkout QR** and select **Stale QR after order change**.
+Order A passes. Switch to Order B and observe that the shown link changes
+while the old QR remains. The amount mismatch blocks release. Update the QR
+and recheck for PASS. The passing example starts with the corrected image.
+For a separate checkout, use a cropped screenshot and the expected Testnet
+URI from an independent order record. The screenshot CLI can enforce the
+same decision after Playwright captures the rendered QR. A missing or
+unreadable QR cannot establish readiness.

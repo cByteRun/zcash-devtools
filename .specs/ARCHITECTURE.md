@@ -63,3 +63,12 @@ CLI keeps values out of its output.
 The LOG_METADATA detail reuses the local editor selection callback in
 `src/App.tsx`. The paired checkout study kit under `tests/study/` scores
 synthetic artifacts and stdin regression checks outside the application.
+
+### Rendered checkout QR · F1.3
+
+`CheckoutQr.tsx` reads local screenshot pixels or the displayed synthetic
+checkout image. `src/engine/checkoutQr.ts` decodes the pixels and delegates to
+the SDK payment and order checks. `scripts/checkout-qr.mjs` accepts a local
+reference file and PNG on stdin and uses the same check. The Playwright suite
+captures the QR element in CI. PNG bytes and reference terms stay in the
+browser or the local runner. No API, wallet state, or payment account is involved.

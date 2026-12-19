@@ -46,3 +46,12 @@ persistent login after activation. It does not check a session's activation.
 Address and transaction findings expose only their category and line in the
 tab. The developer reviews the editable copy before sharing.
 [Provenance and boundaries](USEFULNESS-AND-CREATIVITY.md#public-checkout-and-support-artifacts--december-19-2026-utc)
+
+### Checkout QR screenshot
+
+The browser decodes a local screenshot or the synthetic checkout image in
+memory. The expected URI and decoded payload stay in the browser. The
+screenshot CLI keeps inputs on the local runner and emits a verdict, reason,
+and mismatched field names. The sample CI uses synthetic Testnet orders and
+does not publish the screenshot. Test runners can retain debug traces or
+screenshots according to their own configuration.

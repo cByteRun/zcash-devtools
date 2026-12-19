@@ -241,3 +241,25 @@ and target row visibility within the editor. The exercised actions included
 duplicate amount repair, metadata review, generic input review, and payment-link
 review. The wrapped-log fixture covered upward and downward jumps, and the
 redacted checkout fixture reached line 118.
+
+### C08 · Rendered checkout QR acceptance
+
+Check Order A, switch the displayed checkout link and reference to Order B,
+and keep the image from A. The current link matches B. The QR blocks with the
+amount field in both the browser and the screenshot CLI. Regenerate the QR and
+expect PASS. An unreadable image yields UNKNOWN and exits 2. The browser
+replays the stale screenshot with no HTTP requests after assets load.
+
+Observed December 19, 2026 UTC on working changes based on
+`69707df45c08fbdb099ee4d8be29f43583fb9974`. Node 24.21.0, pnpm 10.33.1,
+Chrome 155.0.8059.39 headless. Standalone SHA-256
+`90b30233854d200ce6eac41aaa49ee04a40e74f1deb1afcc5755cbed03ce8fea`.
+
+`pnpm test` passed 114 tests, `pnpm run test:checkout` returned PASS,
+`pnpm run build` succeeded, and `pnpm run test:bundle` matched all 30 vectors.
+`CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser` passed 30 tests.
+Browser p95 for 256 KiB was 122.7 ms desktop and 130.6 ms at the mobile
+viewport, with 100 samples per viewport. The new browser and CLI cases agreed
+on stale, corrected, and unreadable rendered QR images. The browser replayed
+the stale upload offline. Independent merchant checkout and wallet replay
+remain open. This working tree has no submission SHA.

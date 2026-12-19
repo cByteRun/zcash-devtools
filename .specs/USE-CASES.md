@@ -38,6 +38,38 @@ Weighted assessment **65/100**.
 
 ## Verification Record
 
+### Category VI jury review · December 19, 2026 UTC
+
+Reviewed clean commit `69707df45c08fbdb099ee4d8be29f43583fb9974` against the
+[official rubric](https://buildz.cash/#faq) and
+[Category VI brief](https://buildz.cash/category/developer-tools-infrastructure).
+Node 24.21.0, pnpm 10.33.1, Playwright 1.64.0 and Chrome 155.0.8059.39 headless.
+Standalone SHA-256
+`36a5e23d0c114dcc3e39e3115a4d30fdeba5ea7a36dccd5c07e1fc46bb357170`.
+
+- `pnpm run build` succeeded and `pnpm run test:bundle` matched all 30 vectors.
+- `pnpm test` passed 114 cases and `pnpm run test:checkout` returned PASS after
+  rerunning with permission to spawn child Node processes. The sandboxed run
+  had blocked process creation.
+- `CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser` passed 28 checks
+  in 48.8 seconds. At 256 KiB, click-to-result p95 was 122.2 ms desktop and
+  126.5 ms at the mobile viewport, with 100 measurements per viewport.
+- Both viewports masked the synthetic key offline, retained the duplicate
+  amount finding, and restored the redacted log after isolated link repair.
+  A syntactically valid URI with the wrong order amount blocked QR and copy.
+  The corrected order enabled QR, and a separate online test decoded the
+  original URI exactly. Live RPC, a new paid order, and public submission
+  access were outside this run. Network and paid browser branches used
+  substituted responses. Prior wallet and paid evidence retain their
+  original revisions.
+
+Category VI assessment was **76/100**. Functionality 4/5, Use of Zcash 4/5,
+Usefulness and creativity 3/5, Privacy and security 4/5, and Code and
+documentation 4/5. The checkout workflow is reproducible and uses a
+versioned wallet discrepancy. Comparative developer outcomes and independent
+labels remain open. The local checkout had no Git remote configured, so
+judge access to the submitted SHA was unverified.
+
 The December 19 UTC judge walkthrough records mobile and desktop layout,
 primary-action visibility, keyboard and touch use, a live incomplete
 network observation, and a simulated report UI flow.

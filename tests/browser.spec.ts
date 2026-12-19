@@ -459,3 +459,64 @@ test('C08 · standalone amount correction skips leading blank rows', async ({ pa
   await page.getByRole('button', { name: 'Fix payment amount' }).click()
   await expectVisibleEditorLine(page, 31)
 })
+
+test('C08 · a valid checkout link can hide a stale rendered QR', async ({ page, context }) => {
+  await page.goto('/')
+  const icon = new URL('/guard.svg', page.url()).href
+  const requests: string[] = []
+  page.on('request', (request) => {
+    if (request.url().startsWith('http') && request.url() !== icon) requests.push(request.url())
+  })
+  await context.setOffline(true)
+  await page.getByRole('button', { name: 'Verify checkout QR' }).click()
+  await page.getByRole('button', { name: 'Stale QR after order change' }).click()
+  const qr = page.getByRole('img', { name: 'QR shown by checkout' })
+  const check = page.getByRole('button', { name: 'Check displayed QR' })
+  const result = page.getByRole('region', { name: 'Checkout QR result' })
+  await check.click()
+  await expect(result.getByRole('heading', { name: 'Pass. QR matches the order' })).toBeVisible()
+  await page.getByRole('button', { name: 'Switch to Order B' }).click()
+  const expected = await page.getByRole('textbox', { name: 'Expected order payment URI' }).inputValue()
+  await page.getByText('Payment link shown by checkout').click()
+  await expect(page.locator('code').filter({ hasText: expected })).toBeVisible()
+
+  function gate(image: Buffer, exit: number, reason: string) {
+    const run = spawnSync(process.execPath, ['scripts/checkout-qr.mjs', 'tests/fixtures/checkout-order.txt'], {
+      input: image,
+      encoding: 'utf8',
+      env: { ...process.env, FORCE_COLOR: undefined },
+    })
+    expect(run.error).toBeUndefined()
+    expect(run.status).toBe(exit)
+    expect(run.stderr).toBe('')
+    expect(run.stdout).not.toContain(expected)
+    expect(JSON.parse(run.stdout)).toMatchObject({ reason })
+  }
+
+  const staleImage = await qr.screenshot()
+  gate(staleImage, 1, 'ORDER_DIFFERS')
+  await check.click()
+  await expect(result.getByRole('heading', { name: 'Stop. QR belongs to different payment terms' })).toBeVisible()
+  await expect(result.getByText('Different fields: amount')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Update QR for Order B' }).click()
+  await expect(result.getByText('Different fields: amount')).toHaveCount(0)
+  const correctImage = await qr.screenshot()
+  gate(correctImage, 0, 'ORDER_MATCHES')
+  await check.click()
+  await expect(result.getByRole('heading', { name: 'Pass. QR matches the order' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Use a screenshot' }).click()
+  await page.getByRole('textbox', { name: 'Expected order payment URI' }).fill(expected)
+  const upload = page.getByLabel('Checkout QR screenshot (PNG or JPEG)')
+  await upload.setInputFiles({ name: 'stale.png', mimeType: 'image/png', buffer: staleImage })
+  await check.click()
+  await expect(result.getByText('Different fields: amount')).toBeVisible()
+
+  const unreadable = await page.getByRole('heading', { name: 'Checkout QR', exact: true }).screenshot()
+  gate(unreadable, 2, 'UNREADABLE_QR')
+  await upload.setInputFiles({ name: 'unreadable.png', mimeType: 'image/png', buffer: unreadable })
+  await check.click()
+  await expect(result.getByRole('heading', { name: 'Unknown. QR could not be read' })).toBeVisible()
+  expect(requests).toEqual([])
+})

@@ -781,3 +781,46 @@
 .examplePicker li + li {
   margin-top: 6px;
 }
+
+.grid[hidden] {
+  display: none;
+}
+.qrExamples,
+.qrForm {
+  display: flex;
+  gap: 10px;
+}
+.qrExamples {
+  flex-wrap: wrap;
+  margin-block: 12px;
+}
+.qrExamples button[aria-pressed='true'] {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.qrForm {
+  flex-direction: column;
+}
+.qrForm label {
+  display: grid;
+  gap: 6px;
+}
+.qrForm textarea {
+  width: 100%;
+}
+.qrPreview img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.qrResult {
+  border-inline-start: 4px solid #64748b;
+  padding-inline-start: 14px;
+  margin-block: 16px;
+}
+.qrResult[data-status='BLOCK'] {
+  border-color: #b42318;
+}
+.qrResult[data-status='PASS'] {
+  border-color: #18754e;
+}
