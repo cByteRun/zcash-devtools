@@ -751,15 +751,22 @@
   margin: 14px 0;
 }
 .examplePicker {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg);
   margin: 0 0 14px;
 }
 .examplePicker > div {
   display: flex;
-  flex-wrap: wrap;
+  overflow-x: auto;
+  padding: 3px;
   gap: 4px 8px;
   margin-top: 4px;
 }
 .examplePicker button {
+  flex: none;
+  white-space: nowrap;
   min-height: 36px;
   padding: 4px 9px;
   border: 1px solid var(--line);

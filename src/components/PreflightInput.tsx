@@ -39,6 +39,35 @@ export function PreflightInput(p: Props) {
         )}
       </div>
       <p className={c.inputHelp}>Application log, address, or ZIP-321 URI · up to 256 KiB</p>
+      {p.examples.length > 0 && (
+        <div className={c.examplePicker} role="group" aria-label="Synthetic Testnet examples">
+          <small>Synthetic examples · Testnet</small>
+          <div>
+            {p.examples.map((example) => (
+                <button
+                  key={example.label}
+                  type="button"
+                  className={c.link}
+                  aria-pressed={example.label === p.selectedExample}
+                  onClick={() => p.runExample(example)}
+                >
+                {example.label}
+              </button>
+            ))}
+          </div>
+          <details>
+            <summary>What the examples show and where they came from</summary>
+            <ul>
+              {p.examples.map(({ label, note, source, sourceLabel }) => (
+                <li key={label}>
+                  <strong>{label}</strong> · {note}{' '}
+                  <a href={source} target="_blank" rel="noreferrer">{sourceLabel}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </div>
+      )}
       {!p.text && !p.original && (
         <details>
           <summary>Build a payment link</summary>
@@ -139,35 +168,6 @@ export function PreflightInput(p: Props) {
         <LockKeyhole size={19} />
         Your input stays in this tab
       </div>
-      {p.examples.length > 0 && (
-        <div className={c.examplePicker} role="group" aria-label="Synthetic Testnet examples">
-          <small>Synthetic examples · Testnet</small>
-          <div>
-            {p.examples.map((example) => (
-                <button
-                  key={example.label}
-                  type="button"
-                  className={c.link}
-                  aria-pressed={example.label === p.selectedExample}
-                  onClick={() => p.runExample(example)}
-                >
-                {example.label}
-              </button>
-            ))}
-          </div>
-          <details>
-            <summary>What the examples show and where they came from</summary>
-            <ul>
-              {p.examples.map(({ label, note, source, sourceLabel }) => (
-                <li key={label}>
-                  <strong>{label}</strong> · {note}{' '}
-                  <a href={source} target="_blank" rel="noreferrer">{sourceLabel}</a>
-                </li>
-              ))}
-            </ul>
-          </details>
-        </div>
-      )}
       <button className={c.bottom} disabled={p.offline} onClick={p.network}>
         <Server /> Check network <small>{p.offline ? 'Web version required' : 'Optional'}</small>
         <ChevronRight />

@@ -176,7 +176,7 @@ export default function App() {
 
     setPanel('result')
   }
-  function execute(value: string, network: Network, expectedOrder?: string) {
+  function execute(value: string, network: Network, expectedOrder?: string, focusResult = true) {
     cancel()
     if (!value.trim() || new TextEncoder().encode(value).length > MAX) {
       setError(
@@ -206,7 +206,7 @@ export default function App() {
       )
       if (expectedOrder && data?.kind === 'ZIP-321' && !data.issues.length)
         setComparison(comparePaymentOrder(data.copy, expectedOrder, network))
-      open('result')
+      if (focusResult) open('result')
     }
     try {
       const w = new LocalWorker()
@@ -325,7 +325,7 @@ export default function App() {
               setNet('test')
               setReference(example.reference)
               setRemote(undefined)
-              execute(example.text, 'test', example.reference)
+              execute(example.text, 'test', example.reference, false)
             }}
             change={reset}
             run={() => execute(text, net)}
