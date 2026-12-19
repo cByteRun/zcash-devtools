@@ -342,3 +342,125 @@ Payment evidence for a prior build remains in the FT02 record.
 
 Offline HTML SHA-256
 `e5b41737c3f01854e13bed83b403a67d12f7465e40f201661664b7848590d615`.
+
+### After-scan actions · C01/C03/C08/C12/C13–C16 extension
+
+Expected behavior. The result leads with the next action. A log can download a
+local reduced support artifact, including when it has zero findings. An exact
+W1/W5 match displays its recorded import and unobserved wallet routes say
+“Not tested.” Fixes remain local examples until the user edits and rechecks.
+The paid report opens its existing consent flow. A timeout opens a comparison
+with no request until the operator starts it. Incomplete observations never
+enter the endpoint selection.
+
+Observed on 2026-12-19 UTC in the working tree based on
+`325ba4c535acef0d2d2a6ac97c825d3b0e47db78`. Client JavaScript SHA-256
+`1e9807f57025730f79e2ce2fa7e4103c17849b55b3de6ba6e9302be8457e2f07`.
+Node 24.21.0, pnpm 10.33.1, Chrome 155.0.8059.39.
+`pnpm test` passed 121 cases. `pnpm run build` passed with a Vite
+chunk-size warning. `pnpm run test:bundle` matched 30 cases.
+`CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser` passed 38 cases.
+Browser p95 for 100 scans of 256 KiB was 123.6 ms on the desktop viewport and
+125.9 ms on the mobile viewport. Server and report UI tests used substituted
+responses. Human first-action timing, live provider recovery, and new wallet
+imports were outside this run. No submission commit was created.
+
+### C16e–f · browser request failure
+
+A failed browser request shows “Could not check the report service.” The
+recovery action reads the existing session without attempting another
+purchase. An explicit REVIEW response still shows “Review required” and
+displays any verified cost returned with it.
+
+Observed on 2026-12-19 UTC with the local Testnet configuration. A
+credential-free call to the real handler returned Testnet availability.
+Reading an order from either default localhost origin returned
+`400 invalid_request`. The configured origin accepted the same read and
+returned `EMPTY` without a session. The reproduction opened no invoice and
+made no provider request. The browser regression exercises response loss
+and recovery with substituted responses.
+
+The browser run passed 38 of 40 cases on the first run. The two failing
+Express checks used an editor locator where the scanner displayed its
+protected preview. After correcting the locator and text assertion, the
+focused run passed all six Express and Overpay cases across both viewports.
+`pnpm test` passed 121 cases, the build passed, and bundle parity matched
+30 cases with the same tool versions and base revision as above. Client
+JavaScript SHA-256
+`51b9c619fe447fe49eadddef0ccc53b7120cc236490d05b3fbb6269c300d454a`.
+
+### C16 · local gateway startup smoke
+
+Expected. The loopback TLS listener rejects unauthenticated requests and
+invalid invoice networks. With valid transport and an unreachable RPC, it
+returns 503 without allocating an invoice.
+
+Observed on 2026-12-19 UTC with Node 24.21.0 and synthetic gateway credentials.
+The README's TOML passed `zecd v0.11.0-rc1 config check`. A temporary
+certificate verified HTTPS on port 28443. Anonymous access returned 401.
+An authenticated Mainnet invoice request returned 400. An authenticated
+Testnet request with a deliberately unavailable wallet RPC returned 503.
+A query string returned 400. The smoke check used no live wallet, invoice,
+payment, or model call.
+
+On the same working-tree base and client artifact as the report recovery
+check above, `pnpm test` passed 121 cases, `pnpm run build` passed with the
+chunk-size warning, `pnpm run test:bundle` matched 30 cases, and
+`CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser` passed 40 cases.
+Browser p95 was 119.2 ms desktop and 127.2 ms mobile for the 256 KiB scan case.
+
+### C16 · one-command Testnet demo launch
+
+Observed on 2026-12-19 UTC on the same working-tree base as the C16 gateway
+smoke check. `bash -n scripts/run-testnet-demo.sh` passed. The launcher
+started zecd v0.11.0-rc1 on 28442, the loopback HTTPS gateway on 28443, and
+Vite on 5174 with Node 24.21.0. Wallet RPC returned Testnet with blocks and
+headers both at 4,763,981 and initial block download false. Anonymous gateway
+access returned 401 over trusted TLS. The Guard API returned Testnet
+availability and a same-origin order read without a browser session
+returned EMPTY. No invoice, payment, or Overpay inference was initiated.
+
+### C16e–f · same-order refresh feedback
+
+Expected. A manual refresh of an unpaid Testnet order updates its visible
+check time and explains that the gateway has yet to observe a confirmed
+payment. An observed payment below the confirmation threshold instead
+shows that it is waiting for more confirmations. A failed status check can
+retry the same check. A failed invoice creation response recovers by
+reading the existing session. No refresh creates another invoice.
+
+Observed on 2026-12-19 UTC on the local live Testnet demo. In a fresh Chrome
+session a synthetic invoice returned PENDING and rendered its QR. Clicking
+the same-order button sent `check` and returned HTTP 200 with PENDING again.
+The probe invoice was left unpaid. The browser regression controls the
+pending and confirming responses and verifies that a failed check retries
+`check` on the existing session.
+
+On the same base revision as the startup smoke above, the client JavaScript
+SHA-256 was `b052edeb32122f7f022a52533bee258f6b0c1a49fc05da65b823f6b4f19e69e8`.
+`pnpm test` passed 121 cases, `pnpm run build` passed with a chunk-size
+warning, `pnpm run test:bundle` matched 30 cases, and the full browser
+suite passed 42 cases with Chrome 155.0.8059.39.
+
+### C16a–f · distinguish the optional report from free fixes
+
+Expected. **Get a fix** contains local examples. The separate optional AI
+report action opens a quote with the configured network, price, and codes.
+The report invoice button requires consent. The QR is labelled as payment
+for the AI report. Pending invoices use **Check report payment** and verified
+payments use **Check report status**, both with the existing session.
+
+Observed on 2026-12-19 UTC with headless Chrome 155.0.8059.39 on the live
+local Testnet demo. The free Express example and separate report entry
+were both visible. The Testnet quote displayed 0.0005 TAZ and required
+consent. The invoice displayed a labelled report QR. **Check report
+payment** returned PENDING for the same invoice. It remained unpaid.
+The transition to **Check report status** used substituted provider
+responses in the browser suite.
+
+The client JavaScript SHA-256 for this working-tree check was
+`f1413fa4a6d3cde145aa6abe20b62ea733697b9c79a2423a04bd45ca5484b70f`
+on the same base revision as the startup smoke above. Node 24.21.0.
+`pnpm test` passed 121 cases, `pnpm run build` passed with the chunk-size
+warning, `pnpm run test:bundle` matched 30 cases, and the full headless
+Chrome suite passed 42 cases.

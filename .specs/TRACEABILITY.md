@@ -38,6 +38,10 @@ Use `.env.example` as the configuration reference. `APP_ORIGIN` identifies the a
 
 The external handler `lib/zecdInvoices.ts` allocates a fresh transparent Testnet address for 30 minutes and signs an ID containing the address and expiration. It checks chain state, synchronization, and incoming outputs. Unstable snapshots return 503. Deploy it behind private authenticated zecd RPC and an external HTTPS invoice adapter. All instances share one persistent wallet, signing secret, and Bearer token. Use `ZECD_RPC_URL`, `ZECD_RPC_USER`, `ZECD_RPC_PASSWORD`, `ZECD_INVOICE_SIGNING_KEY`, and `PAYMENT_API_KEY`. Each secret must be scoped to its role. A restored wallet or rolled-back wallet state requires stopping issuance, replacing the wallet and signing secret, and reconciling old orders.
 
+`scripts/testnet-gateway.mjs` starts the external handler as a dedicated
+loopback HTTPS process for local Testnet testing. The transport preserves
+the handler's authorization and 503 behavior. [Startup and smoke checks](../README.md#run-the-whole-testnet-demo-in-one-terminal)
+
 The prior local run used zecd v0.11.0-rc1, private loopback RPC and HTTPS, `NODE_EXTRA_CA_CERTS`, `testnet.fastz.cash:443`, and two confirmations. Verify the public deployment separately. [Implementation](../lib/zecdInvoices.ts) · [Testnet evidence](../evidence/2026-12-19-testnet-zecd.md)
 
 ## Product acceptance by rule
@@ -124,3 +128,12 @@ C01 covers unlabeled English BIP-39 and HTTP credentials through M01.
 C08 and G28 cover indexed ZIP-321 recipients through M03 and M04.
 The release comparator retains single-order semantics. FT01a/b still
 require independently collected samples and versioned wallet evidence.
+
+### After-scan actions
+
+| Action | Trace | Acceptance |
+|---|---|---|
+| Export a support log | F1.1/F1.2 · M00–M02 · I01/I02 · `IncidentReview.supportLog` | C01/C03, FT01a |
+| Wallet import coverage | F1.3/F1.4 · M03/M04 · I03/I04 · `WalletMatrix` and W1/W5 | C08/C12, FT01b |
+| Get a fix | F1.1/F1.3/F1.4 · M01/M03/M04 · I01/I03/I04 · `IncidentReview` examples. F2.1 · M06/M07 · I06–I08 · existing paid review. | C01/C07/C08/C12/C16, FT01a/b and FT02 |
+| Compare servers | F1.5 · M05 · I05 · `App` comparison view → `NetworkStatusPill` → GET `/api/network` | C13–C15, FT01c |

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ChevronRight, FileText, Wallet, Code2, Server, Download } from 'lucide-react'
 import type { Audit, Network } from '../../shared/contracts'
 import { decodeAddress } from '../engine/address'
 import observations from '../engine/walletObservations.json'
@@ -46,9 +47,15 @@ function WalletMatrix({ uri, net }: { uri: string; net: Network }) {
   const [testing, setTesting] = useState('')
   const [path, query] = uri.replace(/^zcash:/i, '').split('?')
   const params = new URLSearchParams(query)
-  const address = decodeAddress(path || params.get('address') || '')
   const needs = /^zcash:/i.test(uri) ? ['ZIP-321'] : []
-  if (typeof address === 'object') needs.push(address.kind)
+  const recipientTypes = new Set<string>()
+  for (const value of [path, ...Array.from(params.entries())
+    .filter(([key]) => /^address(?:\.[1-9]\d*)?$/.test(key)).map(([, value]) => value)]) {
+    const decoded = decodeAddress(value)
+    if (typeof decoded === 'object') recipientTypes.add(decoded.kind)
+  }
+  needs.push(...recipientTypes)
+  if (recipientTypes.has('TEX')) needs.push('transparent inputs (ZIP-320)')
   if ([...params.keys()].some(key => /^memo(?:\.|$)/.test(key))) needs.push('memo')
   if ([...params.keys()].some(key => /^address\./.test(key))) needs.push('multiple recipients')
   const sample = 'zcash:' + recipient + '?amount=0.0005'
@@ -56,7 +63,7 @@ function WalletMatrix({ uri, net }: { uri: string; net: Network }) {
   const duplicate = net === 'test' && uri === sample + '&amount=0.01'
   const wallets = ['Zashi', 'Ywallet', 'Zingo PC', 'Unstoppable', 'Edge', 'Nighthawk', 'Zkool']
   return <details>
-    <summary>Wallet import coverage</summary>
+    <summary><span><Wallet /></span><div>Wallet import coverage<small>See which wallets have tested this request</small></div><ChevronRight /></summary>
     <p>Requirements · {needs.join(' · ')}</p>
     <select aria-label="Filter wallets" value={selected} onChange={e => setSelected(e.target.value)}>
       {['All wallets', ...wallets].map(name => <option key={name}>{name}</option>)}
@@ -67,9 +74,9 @@ function WalletMatrix({ uri, net }: { uri: string; net: Network }) {
         const record = observations.duplicateAmount.wallets.find(wallet => wallet.name === name)
         return <tr key={name}><th>{name}</th><td>{observed[name] || (record && (control || duplicate)
           ? record.version + ' · ' + record.path + ' · ' + (control ? record.controlResult : record.result)
-          : <button type="button" className={c.secondary} onClick={() => setTesting(name)}>
+          : <>Not tested<br /><button type="button" className={c.link} onClick={() => setTesting(name)}>
             Record import test for {name}
-          </button>)}</td></tr>
+          </button></>)}</td></tr>
       })}</tbody>
     </table>
     {testing && <form key={testing} className={c.risk} onSubmit={event => {
@@ -98,52 +105,74 @@ function WalletMatrix({ uri, net }: { uri: string; net: Network }) {
   </details>
 }
 
-export function IncidentReview({ audit, net, openNetwork, offline }: {
-  audit: Audit; net: Network; openNetwork: () => void; offline: boolean
+export function IncidentReview({ audit, net, openNetwork, openReport, offline, networkIsPrimary }: {
+  audit: Audit; net: Network; openNetwork: () => void; openReport: () => void
+  offline: boolean; networkIsPrimary: boolean
 }) {
-  const [preview, setPreview] = useState('')
+  const [preview, setPreview] = useState<string>()
   const incident = audit.incident
   if (!incident) return null
   const { score, link, pool, memo, evidence, outage } = incident
   const invalidMemo = audit.issues.some(issue => issue.code === 'INVALID_MEMO')
   const tex = audit.issues.some(issue => issue.code === 'TRANSPARENT_INPUTS_REQUIRED')
   const links = audit.copy.match(/zcash:[^\s"'<>}\]]+/gi)
-  const uri = audit.kind === 'Address' ? audit.copy.trim() : links?.length === 1 && links[0]
-  return <>
-    {(audit.kind === 'Log' || score > 0) && <div className={c.reviewActions}>
-      {score > 0 && <details>
-        <summary>Why this was flagged</summary>
-        <p>Privacy Leak Score · {score}/100</p>
-        <meter min={0} max={100} value={score} aria-label="Privacy Leak Score" />
-        <small>Review priority from detected signals. Shared IPs can represent several people.</small>
-        {!!audit.masked && <p>+100 · {audit.masked} sensitive matches</p>}
-        {evidence.map(item => <small key={item}>{item}</small>)}
-        {!!memo && <p>+30 · Personal memo data on line {memo}. Remove customer details before sharing.</p>}
-        {!!pool && <p>+45 · Line {pool} describes shielded funding for a transparent destination. A transparent output exposes its amount.</p>}
-        {link && <p>+25 · Same client · {link.first} (line {link.from}) → {link.first === 'GetTransaction' ? 'GetTreeState' : 'GetTransaction'} (line {link.to}) · {link.ms} ms</p>}
-      </details>}
-      {audit.kind === 'Log' && (!!audit.masked || !!memo || link) && <details>
-        <summary>Fix request logging in Express</summary>
-        <p>Replace the raw request and stack dump with a fixed event and status code.</p>
-        <pre>{'res.once("finish", () => {\n  logger.info({ event: "checkout", status: res.statusCode })\n})'}</pre>
-        <p>Repeat the failing checkout and scan the new log for the same findings.</p>
-      </details>}
-      {audit.kind === 'Log' && <button className={c.secondary} onClick={() => setPreview(preview ? '' : supportLog(audit))}>
-        {preview ? 'Hide export' : 'Preview sanitized log'}
-      </button>}
-      {preview && <>
-        <small>Only line numbers, known event names and category masks are kept. Review before sharing.</small>
-        <pre>{preview}</pre>
-        <button className={c.secondary} onClick={() => download(preview)}>Download sanitized log</button>
-      </>}
-    </div>}
-    {!!outage && !offline && <button className={c.secondary} onClick={openNetwork}>Compare servers for line {outage}</button>}
-    {invalidMemo && <details>
-      <summary>Fix the memo in Node.js</summary>
-      {tex && <p>Remove the memo for TEX. For a memo, request a shielded recipient and confirm it with the payee.</p>}
-      <pre>{'const bytes = Buffer.from(memo, "utf8")\nif (bytes.length > 512) throw Error("Memo too long")\nparams.set("memo", bytes.toString("base64url"))'}</pre>
-      <small>Use only with a memo-capable recipient. Recheck the generated link.</small>
+  const uri = links?.length === 1 ? links[0] : undefined
+  const isLog = audit.kind === 'Log'
+  const loggingFix = isLog && (!!audit.masked || !!memo || !!link)
+  const duplicateAmount = audit.issues.some(issue => issue.code === 'INVALID_URI' && issue.detail === 'Duplicate amount')
+  const report = audit.issues.length > 0 && !offline
+  return <div className={c.reviewActions}>
+    {isLog && <details>
+      <summary><span><FileText /></span><div>Export a support log<small>Keep line numbers and known event labels</small></div><ChevronRight /></summary>
+      <p>The export drops original log values. Review the file before attaching it to a ticket.</p>
+      <div className={c.actionButtons}>
+        <button type="button" className={c.secondary} onClick={() => download(preview ?? supportLog(audit))}>
+          Download sanitized log <Download size={16} />
+        </button>
+        <button type="button" className={c.link} aria-expanded={preview !== undefined}
+          onClick={() => setPreview(preview === undefined ? supportLog(audit) : undefined)}>
+          {preview === undefined ? 'Preview sanitized log' : 'Hide export'}
+        </button>
+      </div>
+      {preview !== undefined && <pre>{preview}</pre>}
     </details>}
     {uri && !audit.masked && <WalletMatrix key={net + uri} uri={uri} net={net} />}
-  </>
+    {(loggingFix || invalidMemo || duplicateAmount) && <details>
+      <summary><span><Code2 /></span><div>Get a fix<small>Copy a free code example and recheck</small></div><ChevronRight /></summary>
+      {loggingFix && <>
+        <h4>Fix request logging in Express</h4>
+        <p>Replace the raw request and stack dump with a fixed event and status code.</p>
+        <pre>{'res.once("finish", () => {\n  logger.info({ event: "checkout", status: res.statusCode })\n})'}</pre>
+      </>}
+      {duplicateAmount && <>
+        <h4>Fix the duplicate amount</h4>
+        <p>Take the amount from the confirmed order. For a single-recipient link, set it once in the generator.</p>
+        <pre>{'const params = new URLSearchParams({ amount: confirmedOrderAmount })\nconst uri = "zcash:" + recipient + "?" + params.toString()'}</pre>
+      </>}
+      {invalidMemo && <>
+        <h4>Fix the memo in Node.js</h4>
+        {tex && <p>Remove the memo for TEX. For a memo, confirm a shielded recipient with the payee.</p>}
+        <p>For a memo-capable recipient, encode the memo bytes before building the link.</p>
+        <pre>{'const bytes = Buffer.from(memo, "utf8")\nif (bytes.length > 512) throw Error("Memo too long")\nparams.set("memo", bytes.toString("base64url"))'}</pre>
+      </>}
+      <p>Run the failing case again and check the new output.</p>
+    </details>}
+    {report && <button type="button" className={c.secondary} onClick={openReport}>
+      Get an optional AI report
+    </button>}
+    {!!outage && !offline && !networkIsPrimary && <button type="button" className={c.secondary} onClick={openNetwork}>
+      <Server size={16} /> Compare servers for line {outage}
+    </button>}
+    {score > 0 && <details>
+      <summary>Why this was flagged<ChevronRight /></summary>
+      <p>Privacy Leak Score · {score}/100</p>
+      <meter min={0} max={100} value={score} aria-label="Privacy Leak Score" />
+      <small>Review priority from detected signals. Shared IPs can represent several people.</small>
+      {!!audit.masked && <p>+100 · {audit.masked} sensitive matches</p>}
+      {evidence.map(item => <small key={item}>{item}</small>)}
+      {!!memo && <p>+30 · Personal memo data on line {memo}. Remove customer details before sharing.</p>}
+      {!!pool && <p>+45 · Line {pool} describes shielded funding for a transparent destination. A transparent output exposes its amount.</p>}
+      {link && <p>+25 · Same client · {link.first} (line {link.from}) → {link.first === 'GetTransaction' ? 'GetTreeState' : 'GetTransaction'} (line {link.to}) · {link.ms} ms</p>}
+    </details>}
+  </div>
 }

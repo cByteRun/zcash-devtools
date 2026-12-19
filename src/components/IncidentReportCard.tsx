@@ -9,6 +9,9 @@ import c from '../App.module.css'
 export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () => void }) {
   const [order, setOrder] = useState<Order>(),
     [busy, setBusy] = useState(false),
+    [retryAction, setRetryAction] = useState<'read' | 'check'>(),
+    [checkedAt, setCheckedAt] = useState<Date>(),
+    [paymentConfirmed, setPaymentConfirmed] = useState(false),
     [consent, setConsent] = useState(false),
     [image, setImage] = useState(''),
     [net, setNet] = useState<Network | null>()
@@ -47,30 +50,38 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
         setImage(await qr(response.address, net))
       else setImage('')
       setOrder(response)
+      if (response.state === 'EMPTY' || action === 'create') setPaymentConfirmed(false)
+      if (['PAID', 'GENERATING', 'COMPLETE'].includes(response.state)) setPaymentConfirmed(true)
+      setRetryAction(undefined)
+      if (action === 'read' || action === 'check') setCheckedAt(new Date())
     } catch {
-      setOrder({ state: 'REVIEW' })
+      setConsent(false)
+      setRetryAction(action === 'check' ? 'check' : 'read')
     } finally {
       setBusy(false)
     }
   }
   useEffect(() => {
-    if (!order || !['PENDING', 'PAID', 'GENERATING'].includes(order.state) || busy) return
+    if (!order || !['PENDING', 'PAID', 'GENERATING'].includes(order.state) || busy || retryAction) return
     const timer = setTimeout(
       () => run(order.state === 'GENERATING' ? 'read' : 'check'),
       order.state === 'PENDING' ? 12000 : 5000,
     )
     return () => clearTimeout(timer)
-  }, [order, busy])
+  }, [order, busy, retryAction])
   useEffect(() => {
     if (!image || !order?.expires) return
     const timer = setTimeout(() => setImage(''), Math.max(0, order.expires - Date.now()))
     return () => clearTimeout(timer)
   }, [order, image])
   const state = order?.state
+  const checkLabel = paymentConfirmed || state === 'REVIEW' || state === 'EXPIRED'
+    ? 'Check report status'
+    : 'Check report payment'
   if (!net)
     return (
       <div className={c.stack}>
-        <h2>Overpay AI analysis</h2>
+        <h2>Optional AI report</h2>
         <p role="status">
           {net === null
             ? 'Payments are unavailable. Validation codes stayed in your browser.'
@@ -78,6 +89,18 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
         </p>
         <button className={c.secondary} onClick={close}>
           Back to local results
+        </button>
+      </div>
+    )
+  if (retryAction)
+    return (
+      <div className={c.stack}>
+        <h2>Optional AI report</h2>
+        <Banner status="WARN" title="Could not check the report service">
+          Keep this browser session. Check the report before trying to pay again.
+        </Banner>
+        <button className={c.primary} disabled={busy} onClick={() => run(retryAction)}>
+          {busy ? 'Requesting…' : checkLabel}
         </button>
       </div>
     )
@@ -123,7 +146,7 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
     )
   return (
     <div className={c.stack}>
-      <h2>Overpay AI analysis</h2>
+      <h2>Optional AI report</h2>
       {!state || state === 'EMPTY' || state === 'UNAVAILABLE' ? (
         <>
           {flags.length > 0 && (
@@ -144,7 +167,7 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
                 This request excludes your log, addresses, transaction ID, and keys
               </div>
               <div className={c.row}>
-                Invoice · {chain}
+                AI report price · {chain}
                 <strong>{price}</strong>
               </div>
               {state !== 'UNAVAILABLE' && (
@@ -163,7 +186,7 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
                     disabled={!consent || busy}
                     onClick={() => run('create')}
                   >
-                    Show invoice · {chain}
+                    Get an optional AI report · {price}
                   </button>
                 </>
               )}
@@ -184,7 +207,7 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
           )}
           {state !== 'UNAVAILABLE' && (
             <button disabled={busy} className={c.link} onClick={() => run('read')}>
-              Check existing order
+              Check existing report
             </button>
           )}
         </>
@@ -196,7 +219,7 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
             </button>
           )}
           {order?.flags && (
-            <div className={c.payload}>Order · {order.flags.map((f) => f.code).join(', ')}</div>
+            <div className={c.payload}>Report findings · {order.flags.map((f) => f.code).join(', ')}</div>
           )}
           {state === 'PENDING' &&
             order?.address &&
@@ -204,13 +227,14 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
             !order.reason &&
             order.expires! > Date.now() && (
               <>
+                <h3>Pay for the AI report</h3>
                 <p>
-                  Only {chain} · {price}. Expires at {new Date(order.expires!).toLocaleTimeString('en-US')}.{' '}
+                  {price} on {chain}. Expires at {new Date(order.expires!).toLocaleTimeString('en-US')}.{' '}
                   {net === 'main'
                     ? 'This payment uses real ZEC. Check the address and amount in your wallet.'
                     : 'Use Testnet funds only.'}
                 </p>
-                <img className={c.qr} src={image} alt="ZIP-321 invoice QR code" />
+                <img className={c.qr} src={image} alt="Payment QR code for the AI report" />
                 <code className={c.payload}>{paymentURI(order.address, net)}</code>
               </>
             )}
@@ -224,20 +248,31 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
             title={
               {
                 COMPLETE: 'Report ready',
-                PENDING: order?.reason === 'underpaid' ? 'Underpayment' : 'Awaiting confirmation',
+                PENDING: order?.reason === 'underpaid' ? 'Underpayment'
+                  : order?.reason === 'confirming' ? 'Awaiting confirmation' : 'Waiting for payment',
                 PAID: 'Payment confirmed',
                 EXPIRED: 'Invoice expired',
                 GENERATING: 'Generating report',
                 RETRYABLE: 'Response delayed',
-                REVIEW: 'Review required',
+                REVIEW: order?.reason === 'active' ? 'Another report order is active' : 'Review required',
               }[state]
             }
           >
-            {state === 'REVIEW'
-              ? 'Check the existing order and save the payment details for the operator. '
-              : ''}
-            If you already paid, keep this browser session and check the same order before taking further action.
+            {{
+              PENDING: order?.reason === 'confirming'
+                ? 'The gateway found the payment. Wait for more confirmations from the network.'
+                : order?.reason === 'underpaid'
+                  ? 'The gateway found less than the invoice amount. Save the payment details and contact the operator.'
+                  : 'The gateway has yet to see a confirmed payment. If you already sent it, check its status in your wallet and wait.',
+              PAID: 'Your report payment is verified. Overpay will start the analysis.',
+              GENERATING: 'Overpay is preparing the report. This page checks report status automatically.',
+              RETRYABLE: 'The provider has not finished checking this order. You can check it again here.',
+              REVIEW: 'Keep this browser session and save the payment details for the operator.',
+              EXPIRED: 'The invoice window has ended. If you paid, keep this session and contact the operator.',
+              COMPLETE: 'Your report is ready.',
+            }[state]}
           </Banner>
+          {checkedAt && <p role="status">Last checked at {checkedAt.toLocaleTimeString()}</p>}
           <button
             className={c.primary}
             disabled={busy}
@@ -245,7 +280,7 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
               run(state === 'REVIEW' || state === 'GENERATING' || state === 'EXPIRED' ? 'read' : 'check')
             }
           >
-            {busy ? 'Requesting…' : 'Check the same order'}
+            {busy ? 'Requesting…' : checkLabel}
           </button>
         </>
       )}

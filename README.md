@@ -38,6 +38,117 @@ Open the generated `DevGuard.html` for offline checks. The standalone file block
 
 ## 5. Running the Project
 
+### Check in five minutes
+
+With dependencies installed, start the app and open <http://localhost:5173>.
+
+```sh
+APP_ORIGIN=http://localhost:5173 pnpm run dev
+```
+
+1. Select **Critical Leak**. Expect **Stop. Keep this log private**. Open **Export a support log**, preview the file, and download it.
+2. Select **Checkout bug**, create the redacted copy, and recheck. The duplicate amount still blocks the payment link. Keep the amount from the expected order and recheck the link.
+3. For the paid path, start the gateway below. Select **Get an optional AI report**, review the codes and Testnet price, consent, then select **Get an optional AI report · 0.0005 TAZ**. Pay the **Pay for the AI report** QR once with 0.0005 TAZ using a funded Testnet wallet. Use **Check report payment** while waiting for confirmation and **Check report status** while Overpay prepares the report. The completed report includes its Overpay cost. Reopen it in the same browser with **Check existing report**.
+
+The free checks are ready in five minutes. The paid steps require a synchronized zecd wallet, funded Testnet sender and Overpay credits. Synchronization and block confirmations take additional time.
+
+#### Run the whole Testnet demo in one terminal
+
+Install Node.js 24, pnpm, OpenSSL, and [zecd](https://zecd.org/quickstart.html). Install the project dependencies and prepare `.env.local` with the app settings below. The launcher selects Testnet and uses the local invoice gateway. Run it from the repository root.
+
+```sh
+bash scripts/run-testnet-demo.sh
+```
+
+If `zecd` is outside `PATH`, run `ZECD_BIN=/absolute/path/to/zecd bash scripts/run-testnet-demo.sh`. Open <http://localhost:5174> in a private browser window so an existing payment session stays separate. Set `GUARD_PORT` before launch to select another frontend port. Wallet RPC and gateway HTTPS use loopback ports 28442 and 28443. Press Ctrl+C in the launch terminal to stop all three services.
+
+The first launch creates a dedicated Testnet receiver and private TLS and gateway credentials under the ignored `.env.testnet-stack/` directory. Keep that directory to preserve invoice allocation and recovery. The receiver stores its private keys locally. The gateway receives only the wallet RPC credentials and verifies payments there. When the wallet has synchronized, select **Critical Leak → Get an optional AI report** and follow the paid path above. The launcher opens no invoice and makes no payment.
+
+#### Start the local Testnet invoice gateway manually
+
+Use the persistent zecd receiver wallet associated with your gateway. Its private RPC must listen on loopback with authentication and transparent receiving enabled. Keep the same wallet and signing keys when reopening an existing order. For a new dedicated receiver, use this `zecd.toml` with an absolute path to a private persistent directory.
+
+```toml
+network = "test"
+datadir = "/absolute/path/to/testnet-wallet"
+
+[backend]
+server = "testnet.fastz.cash:443"
+
+[rpc]
+bind = "127.0.0.1"
+port = 18232
+user = "zec"
+
+[pools]
+transparent = true
+```
+
+Set `ZECD_RPC_PASSWORD` in the daemon environment using your local secret store. Run `zecd --conf /path/to/zecd.toml init` once for a new wallet only. [zecd configuration](https://zecd.org/configuration.html) · [Recorded Testnet setup](evidence/2026-12-19-testnet-zecd.md)
+
+**Terminal 1 · receiver wallet**
+
+```sh
+zecd --conf /path/to/zecd.toml
+```
+
+**Terminal 2 · loopback HTTPS gateway**
+
+For a fresh setup, create a local certificate once and note the printed directory. Reuse that directory on restarts.
+
+```sh
+guard_tls_dir="$(mktemp -d)"
+openssl req -x509 -newkey rsa:2048 -noenc -days 7 \
+  -subj '/CN=127.0.0.1' -addext 'subjectAltName=IP:127.0.0.1' \
+  -keyout "$guard_tls_dir/gateway.key" -out "$guard_tls_dir/gateway.crt"
+printf '%s\n' "$guard_tls_dir"
+```
+
+Create `.env.testnet-gateway.local` with user-only permissions and fill in the values. Use two distinct random secrets of at least 32 characters. The gateway API key must match `PAYMENT_API_KEY` in the app's `.env.local`.
+
+```dotenv
+GATEWAY_TLS_CERT=/absolute/path/to/gateway.crt
+GATEWAY_TLS_KEY=/absolute/path/to/gateway.key
+PAYMENT_API_KEY=
+ZECD_INVOICE_SIGNING_KEY=
+ZECD_RPC_URL=http://127.0.0.1:18232
+ZECD_RPC_USER=zec
+ZECD_RPC_PASSWORD=
+```
+
+```sh
+node --env-file=.env.testnet-gateway.local scripts/testnet-gateway.mjs
+```
+
+**Terminal 3 · Guard**
+
+Copy `.env.example` to `.env.local` if it is missing. Configure these local values and fill in `PAYMENT_API_KEY`, `RECEIPT_SIGNING_KEY`, and `OVERPAY_API_KEY`. Keep the receipt signing key separate from the gateway keys.
+
+```dotenv
+APP_ORIGIN=http://localhost:5173
+ENABLE_TESTNET_REPORTS=true
+ENABLE_MAINNET_REPORTS=false
+PAYMENT_API_URL=https://127.0.0.1:28443
+PAYMENT_CONFIRMATIONS=2
+OVERPAY_MODEL=~anthropic/claude-haiku-latest
+OVERPAY_BUDGET_USD=0.25
+```
+
+```sh
+pnpm run check:env
+NODE_EXTRA_CA_CERTS=/absolute/path/to/gateway.crt pnpm run dev
+```
+
+Restart Vite if it was already running. From another terminal, run the following without credentials.
+
+```sh
+curl -sS -o /dev/null -w '%{http_code}\n' \
+  --cacert /absolute/path/to/gateway.crt https://127.0.0.1:28443/invoices
+curl -fsS http://localhost:5173/api/ai-report
+```
+
+Expect **401** from the gateway and `{"network":"test"}` from the app. These checks establish TLS, anonymous request rejection, and app configuration. The invoice UI checks live gateway and wallet access. If it says **Purchases are disabled**, check the gateway listener, trusted certificate, matching API keys, and wallet synchronization. If the report request itself fails, confirm that the browser URL matches `APP_ORIGIN` exactly.
+
 ### Browser
 
 Start with the [three synthetic Testnet incidents](tests/fixtures/incidents.json).
@@ -48,6 +159,17 @@ They run locally in the web app and offline build.
 | Critical Leak | Express request, fake viewing and spending keys, receipt email. | Preview and download the reduced support log. Create a redacted copy to review the remaining memo exposure. |
 | Metadata Correlation | Two RPC methods share a client address within 2.5 seconds. | Review the timeline. In the online app, compare servers after a timeout. |
 | Compatibility Fail | A planned Orchard withdrawal, a TEX recipient and raw Cyrillic memo text. | Review both findings, inspect wallet import evidence and correct the generator. |
+
+After a check, follow the action beneath the result. Open the relevant tool
+for the next step.
+
+| Tool | Result |
+|---|---|
+| Export a support log | Preview or download a local text file with line numbers, known event labels, and redaction markers. Use the separate redacted working copy when you need to preserve the payment defect. |
+| Wallet import coverage | Review the request features and versioned imports for exact matching cases. Record an untested route locally after comparing the wallet fields. |
+| Get a fix | Use a free diagnosis-specific snippet and check the generated output again. |
+| Get an optional AI report | Open a separate quote with the payment network, price, and finding codes before consenting. |
+| Compare servers | For a detected timeout or sync error, compare allowed public lightwalletd targets. The result shows height and server-side RPC time and identifies the fastest verified response in that run. |
 
 The Privacy Leak Score prioritizes review of detected signals. A score of
 zero can coexist with an invalid payment or an unrecognized leak.
@@ -117,6 +239,7 @@ The SDK exports `inspectPayment(text, network)` and `compareWallets(uri, network
 
 1. Copy `.env.example` to `.env.local`. Set `APP_ORIGIN`, a dedicated random `RECEIPT_SIGNING_KEY`, the Overpay model and API key, a cost limit, and the invoice gateway settings. Wallet secrets are unnecessary. [Invoice gateway contract](.specs/TRACEABILITY.md#invoice-gateway)
 2. Enable only `ENABLE_TESTNET_REPORTS=true` for Testnet, run `pnpm run check:env`, and restart Vite. The check validates local configuration. Configure independent reference nodes for full network verification.
+   For local Testnet testing, use an `APP_ORIGIN` that matches the browser URL exactly. For example, start the development server with `APP_ORIGIN=http://localhost:5173 pnpm run dev` and open that same URL. A different origin can show Testnet as available while order requests return HTTP 400.
 3. For Vercel, select the repository root, Vite preset, Node 24, `pnpm run build`, and `dist`. Use automatic package-manager detection with `pnpm-lock.yaml`. Set `ENABLE_EXPERIMENTAL_COREPACK=1` to use the exact pnpm version pinned in `package.json`. Both `api/` handlers require the Functions runtime. Use separate Preview and Production credentials.
 4. Verify HTTPS, request and credit limits, disputed payments, and recovery before accepting real payments. A separate Mainnet environment can use `ENABLE_MAINNET_REPORTS=true` and a price of 0.0005 ZEC. Keep the network associated with an existing invoice fixed. [FT02](.specs/forward-tests.md#ft02)
 

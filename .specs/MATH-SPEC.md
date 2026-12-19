@@ -151,8 +151,8 @@ a memo. Only exact W1/W5 Testnet fixtures receive recorded import results.
 
 **M05.** Compare the elapsed milliseconds for GetLightdInfo and GetLatestBlock
 run together for each allowed target. Rank only complete passing M05 results
-with valid timing and height. Expire comparison rows 60 seconds after
-request start. RPC timing includes transport and processing at the API host.
+with valid timing and height. Recommend the minimum measured time, with the
+default target first on ties. Expire comparison rows 60 seconds after request start. RPC timing includes transport and processing at the API host.
 
 M01 also recognizes English BIP-39 candidates of 12, 15, 18, 21 or 24
 whitespace-separated words using the published word list and checksum.

@@ -120,3 +120,11 @@ For FT01a, include sanitized HTTP request records with Authorization headers
 and English BIP-39 public vectors without key labels. Use checksum failures
 and ordinary request logs as controls. For FT01b, test each indexed URI in
 wallet import and compare all recipients and amounts before signing.
+
+### Proposed usability extension · after-scan actions
+
+For V7, show a fresh participant each synthetic result in isolation. Give
+them three seconds to identify their next action. Record interpretation of
+the leading verdict, first action and task completion separately. Include
+an unobserved wallet import and an incomplete server comparison. A
+Playwright timing run measures scan performance separately from this task.

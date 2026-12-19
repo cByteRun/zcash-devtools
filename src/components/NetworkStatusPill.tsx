@@ -10,6 +10,7 @@ type Props = {
   result?: NetResult
   checked: (result: NetResult) => void
   startWithTransaction: boolean
+  preferComparison: boolean
 }
 function verifiedTiming(row: NetResult, source: string) {
   const { height, rpcMs, branch, lag, latency } = row
@@ -18,7 +19,7 @@ function verifiedTiming(row: NetResult, source: string) {
     /^[a-f0-9]{8}$/.test(branch ?? '') && typeof lag === 'number' && Number.isSafeInteger(lag) && lag <= 10
 }
 
-export function NetworkStatusPill({ net, result, checked, startWithTransaction }: Props) {
+export function NetworkStatusPill({ net, result, checked, startWithTransaction, preferComparison }: Props) {
   const [tx, setTx] = useState(startWithTransaction),
     [id, setId] = useState(''),
     [consent, setConsent] = useState(false),
@@ -79,7 +80,7 @@ export function NetworkStatusPill({ net, result, checked, startWithTransaction }
   const source = net === 'main' ? 'Mainnet' : 'Testnet'
   return (
     <div className={c.stack}>
-      <h2>{tx ? 'Transaction status' : 'Check Zcash server'}</h2>
+      <h2>{tx ? 'Transaction status' : preferComparison ? 'Compare public Zcash servers' : 'Check Zcash server'}</h2>
       <div className={c.row}>
         <strong>{source}</strong>
         <code>{host}</code>
@@ -179,11 +180,11 @@ export function NetworkStatusPill({ net, result, checked, startWithTransaction }
           <div className={c.info}>
             The service receives your IP address, network, and server ID. Your log, address, and payment URI stay in your browser.
           </div>
-          <button className={c.primary} disabled={busy} onClick={request}>
+          {!preferComparison && <button className={c.primary} disabled={busy} onClick={request}>
             {busy ? 'Verifying…' : result ? 'Verify network again' : 'Allow server check'}
-          </button>
-          <button className={c.secondary} disabled={busy} onClick={compareServers}>
-            Compare public servers
+          </button>}
+          <button className={preferComparison ? c.primary : c.secondary} disabled={busy} onClick={compareServers}>
+            {busy && preferComparison ? 'Comparing…' : 'Compare public servers'}
           </button>
           <small>{host} and {alternates[net]} · RPC time covers the initial height and info requests from the API server.</small>
           {checks.length > 0 && <>
@@ -199,7 +200,9 @@ export function NetworkStatusPill({ net, result, checked, startWithTransaction }
                 </td>
               </tr>)}</tbody>
             </table>
-            <p role="status">{fastest ? 'Fastest verified response · ' + fastest.source : 'No verified server available'}</p>
+            <p role="status">{fastest
+              ? 'Fastest verified response · ' + fastest.source + ' · height ' + fastest.height + ' · ' + fastest.rpcMs + ' ms'
+              : 'No verified server available'}</p>
           </>}
           <button className={c.link} disabled={busy} onClick={() => setTx(true)}>
             Check transaction status →

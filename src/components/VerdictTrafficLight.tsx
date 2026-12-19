@@ -10,7 +10,6 @@ import {
   CircleCheck,
   CircleHelp,
   ChevronRight,
-  FileText,
   ArrowRight,
   Copy,
 } from 'lucide-react'
@@ -108,6 +107,7 @@ type Props = {
   openRules: () => void
   nextLog: () => void
   openNetwork: () => void
+  compareServers: () => void
   openTransaction: () => void
   reference: string
   setReference: (value: string) => void
@@ -142,7 +142,11 @@ export function VerdictTrafficLight(p: Props) {
       : status === 'WARN' && first.detail?.startsWith('Review ')
         ? first.detail
         : labels[status] + '. ' + (first.detail || rules[first.code][1])
-  const description = secret
+  const outage = !p.offline && p.audit.incident?.outage
+  const networkIsPrimary = !!outage && !first
+  const description = networkIsPrimary
+    ? 'The log reports a server problem on line ' + outage + '. Compare public servers for the selected network.'
+    : secret
     ? 'Sensitive data found. Create a redacted copy, then review it before sharing.'
     : duplicateAmount
       ? 'This link specifies more than one amount. Confirm the intended amount against the order, keep one amount, then check again.'
@@ -187,8 +191,11 @@ export function VerdictTrafficLight(p: Props) {
           )}
         </>
       ) : (
-        <Banner status={status} title={title}>{description}</Banner>
+        <Banner status={networkIsPrimary ? 'UNKNOWN' : status} title={networkIsPrimary ? 'Review. Server problem in the log' : title}>{description}</Banner>
       )}
+      {networkIsPrimary && <div className={c.resultAction}>
+        <button className={c.primary} onClick={p.compareServers}>Compare servers for line {outage} <ArrowRight /></button>
+      </div>}
       {first && (
         <div className={c.resultAction}>
           <button className={c.primary} onClick={action}>
@@ -208,7 +215,8 @@ export function VerdictTrafficLight(p: Props) {
         </div>
       )}
       <div className={c.findings}>
-        <IncidentReview audit={p.audit} net={p.net} offline={p.offline} openNetwork={p.openNetwork} />
+        <IncidentReview audit={p.audit} net={p.net} offline={p.offline}
+          openNetwork={p.compareServers} openReport={p.openReport} networkIsPrimary={networkIsPrimary} />
         {typeof recipient === 'object' && (
           <details>
             <summary>Recipient and receiver types</summary>
@@ -269,7 +277,7 @@ export function VerdictTrafficLight(p: Props) {
           )
         })}
       </div>
-      {!first && !payment && (
+      {!first && !payment && p.audit.kind !== 'Log' && (
         <button className={c.primary} onClick={action}>
           {copied || 'Copy checked text'} <Copy />
         </button>
@@ -350,19 +358,11 @@ export function VerdictTrafficLight(p: Props) {
           <button className={c.link} onClick={p.openTransaction}>Check a submitted transaction</button>
         </details>
       )}
-      {first && !p.offline ? (
-        <button className={c.bottom} onClick={p.openReport}>
-          <FileText />
-          Overpay AI analysis<small>Optional</small>
-          <ChevronRight />
-        </button>
-      ) : (
-        <button className={c.bottom} onClick={p.openRules}>
-          <LockKeyhole />
-          What was checked?
-          <ChevronRight />
-        </button>
-      )}
+      <button className={c.bottom} onClick={p.openRules}>
+        <LockKeyhole />
+        What was checked?
+        <ChevronRight />
+      </button>
     </>
   )
 }

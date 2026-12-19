@@ -10,7 +10,13 @@ async function call<T>(path: string, data?: object): Promise<T> {
     signal: AbortSignal.timeout(18000),
     ...(data ? { body: JSON.stringify(data), headers: { 'Content-Type': 'application/json' } } : {}),
   })
-  if (!res.ok) throw Error('request')
+  if (!res.ok) {
+    if (path === 'ai-report' && data && res.status === 403) {
+      const body = await res.json()
+      if (body?.state === 'REVIEW') return body
+    }
+    throw Error('request')
+  }
   return res.json()
 }
 export const network = (net: Network, txid?: string) =>

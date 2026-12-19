@@ -126,7 +126,7 @@ function Layers() {
     </svg>
   )
 }
-type Panel = 'result' | 'network' | 'transaction' | 'report' | 'rules'
+type Panel = 'result' | 'network' | 'compare' | 'transaction' | 'report' | 'rules'
 export default function App() {
   const [checkoutQr, setCheckoutQr] = useState(false)
   const offline = typeof location !== 'undefined' && location.protocol === 'file:'
@@ -395,6 +395,7 @@ export default function App() {
                   {...{ issues, mask, edit }}
                   openReport={() => open('report')}
                   openNetwork={() => open('network')}
+                  compareServers={() => open('compare')}
                   openTransaction={() => open('transaction')}
                   reference={reference}
                   comparison={comparison}
@@ -411,9 +412,9 @@ export default function App() {
               ) : (
                 <Empty />
               ))}
-            {(panel === 'network' || panel === 'transaction') && (
+            {(panel === 'network' || panel === 'compare' || panel === 'transaction') && (
               <NetworkStatusPill key={net + panel} net={net} result={remote} checked={setRemote}
-                startWithTransaction={panel === 'transaction'} />
+                startWithTransaction={panel === 'transaction'} preferComparison={panel === 'compare'} />
             )}
             {panel === 'report' && (
               <IncidentReportCard

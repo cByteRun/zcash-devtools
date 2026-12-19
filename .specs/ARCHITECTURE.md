@@ -97,3 +97,26 @@ The local scanner recognizes Basic and Bearer credentials in HTTP
 authorization fields and checks unlabeled English BIP-39 word sequences.
 Indexed payment validation checks the addresses and amounts per recipient.
 The browser order review and PNG release gate keep a single order reference.
+
+### After-scan actions
+
+`VerdictTrafficLight` leads with the local finding and the action to resolve
+it. `IncidentReview` renders the support export, wallet evidence and fixes,
+and opens the comparison view for supported outage patterns. The support
+projection is built when previewed or downloaded. A preview and manually
+recorded wallet observations live in the result component for that check.
+Rechecking or leaving the result discards them. The downloaded file is
+user-owned and can be deleted and checked for absence in the download folder.
+The outage comparison view calls the existing two allowlisted GET targets
+after the user starts it. The report entry opens the existing F2.1 review.
+
+For local Testnet operation, `scripts/testnet-gateway.mjs` exposes the
+existing `zecdInvoices` handler over loopback HTTPS in a separate process.
+The app still calls it through the configured external invoice interface.
+Use the same dedicated wallet and signing material across restarts.
+[Five-minute check](../README.md#check-in-five-minutes)
+
+`scripts/run-testnet-demo.sh` starts the wallet daemon, loopback invoice
+gateway, and Vite together. It keeps the dedicated Testnet wallet and
+signing material in the ignored local setup directory across restarts.
+[Demo launcher](../README.md#run-the-whole-testnet-demo-in-one-terminal)

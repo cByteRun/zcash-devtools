@@ -117,7 +117,7 @@ synthetic. [Source and fixture comparison](USEFULNESS-AND-CREATIVITY.md#public-c
 | 0:30–1:05 | Check the payment link separately, keep the amount from the reference order, and recheck. Use **Build a payment link** from an empty editor or **Verify checkout QR** for the rendered checkout. | The corrected link passes. A stale QR still fails the independent order comparison. The indexed payment preset shows the unsupported scope and wallet evidence status. |
 | 1:05–1:25 | Select **TEX withdrawal** and expand **Recipient and receiver types**. | The receiver is transparent P2PKH. The sender needs transparent funding under ZIP-320. Wallet funding and actual pool selection require separate evidence. |
 | 1:25–1:40 | Select **Unexpected walletd height**, then authorize **Check network**. | The server result is independent of the pasted log. In the capacity replay an RPC timeout yields UNKNOWN and the local finding remains. |
-| 1:40–2:00 | Return to the incident and open **Overpay AI analysis**. Review the price, network and codes. | Availability and pricing are checked before purchase. On a verified deployment, allow time for Testnet payment and report recovery beyond the two-minute walkthrough. |
+| 1:40–2:00 | Return to the incident and open **Get an optional AI report**. Review the price, network and codes. | Availability and pricing are checked before purchase. On a verified deployment, allow time for Testnet payment and report recovery beyond the two-minute walkthrough. |
 
 The browser capacity scenario uses controlled responses for the RPC timeout and
 disabled purchases. The [historical Testnet evidence](../evidence/2026-12-19-testnet-zecd.md)
@@ -145,7 +145,24 @@ is gone. Repeat with a public English BIP-39 test vector without a field
 label. Load **Indexed payment and memo** and show the Sapling warning and
 wallet import evidence. Open **Verify checkout QR**, select **Stale QR
 after order change**, switch to Order B and check before and after updating
-the QR. In the web build, use **Overpay AI analysis** to show the finding
+the QR. In the web build, use **Get an optional AI report** to show the finding
 codes, consent and Testnet price. The recorded paid run covers verified
 payment, inference and recovery on a second process.
 [Paid Testnet evidence](../evidence/2026-12-19-ft02-browser.md)
+
+## Local fixes and report recovery
+
+| ID | User action | Expected result | Verification |
+|---|---|---|---|
+| UC15 · C01/C03/C07 | Run the synthetic Critical Leak example and open **Get a fix**. | Show the Express snippet using a fixed event and response status. Opening the example preserves the protected preview and makes no API calls. The developer applies the change in their application, reproduces the failure, and checks the resulting log. | Playwright checks the displayed snippet, protected preview and request count. Running the snippet in a developer's real Express app is outside this acceptance test. |
+| UC09 · C16e/f recovery | Start an invoice, lose the response, then select **Check report payment**. | Show the request failure separately from an explicit order review. Recover with `read` in the same session. Display a returned cost if the server requests review. | Playwright substitutes a failed request and a REVIEW response. C16d–f separately checks advice rejection and retention of the original server order. See UC11 for live evidence. |
+
+UC09 status refresh. With an existing unpaid invoice, **Check the same
+order** displays the last successful check time even if the state stays
+pending. When the gateway sees payment, the UI distinguishes waiting for
+confirmations. A transport failure on `check` preserves that retry action.
+
+UC07–UC09 label the report invoice separately from the free fix and the
+checkout QR. The consent view quotes the configured price before creating
+the invoice. **Check report status** replaces **Check report payment**
+after the payment is verified.
