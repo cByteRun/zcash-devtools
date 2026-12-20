@@ -109,15 +109,12 @@ export function CheckoutQr({ initialReference, clearHandoff }: { initialReferenc
   const [repairError, setRepairError] = useState('')
   const [generatedReference, setGeneratedReference] = useState('')
   const verdict = useRef<HTMLHeadingElement>(null)
-  const checkButton = useRef<HTMLButtonElement>(null)
-  const focusRecheck = useRef(false)
   useEffect(() => {
     if (busy || !window.matchMedia('(max-width: 900px)').matches) return
     if (result) {
       verdict.current?.focus({ preventScroll: true })
       verdict.current?.scrollIntoView({ block: 'start' })
-    } else if (focusRecheck.current) checkButton.current?.focus()
-    focusRecheck.current = false
+    }
   }, [busy, result])
 
   const checkoutLink = example === 'stale' ? (showOrderA ? orderA : orderB)
@@ -148,11 +145,12 @@ export function CheckoutQr({ initialReference, clearHandoff }: { initialReferenc
     setBusy(true)
     setRepairError('')
     try {
-      setSample(await localQr(reference.trim(), 'test'))
-      setGeneratedReference(reference.trim())
-      focusRecheck.current = true
+      const expected = reference.trim()
+      const replacement = await localQr(expected, 'test')
+      setSample(replacement)
+      setGeneratedReference(expected)
       setExample('generated')
-      setResult(undefined)
+      await check(expected, replacement)
     } catch {
       setRepairError('The order URI could not be encoded. Review its length and payment fields.')
     } finally {
@@ -252,12 +250,12 @@ export function CheckoutQr({ initialReference, clearHandoff }: { initialReferenc
               setRepairError('')
             }} />
           </label>
-          <button type="submit" ref={checkButton} className={c.primary} disabled={busy || !reference.trim() || (example === 'upload' && !file)}>
+          <button type="submit" className={c.primary} disabled={busy || !reference.trim() || (example === 'upload' && !file)}>
             <StableText message="Check displayed QR" />
           </button>
           {example !== 'upload' && (
             <div className={c.qrPreview}>
-              <p><strong>{example === 'generated' ? t("Replacement QR ready for recheck") : t("Synthetic checkout · Do not pay")}</strong>
+              <p><strong>{example === 'generated' ? t("Replacement QR") : t("Synthetic checkout · Do not pay")}</strong>
                 {example === 'stale' && (showOrderA ? ' ' + t('· Order A · 0.15 TAZ') : ' ' + t('· Order B · 0.22 TAZ'))}</p>
               {example === 'stale' && (
                 <button type="button" className={c.secondary} disabled={busy} onClick={() => {
@@ -286,6 +284,14 @@ export function CheckoutQr({ initialReference, clearHandoff }: { initialReferenc
                 <p><strong>{t("BLOCK RELEASE")}</strong>{result.mismatches.includes('amount') && result.mismatches.includes('memo') ? ' ' + t('· AMOUNT & MEMO DRIFT') : ''}</p>
               )}
               <p>{t(actions[result.reason])}</p>
+              {repair && (
+                <div>
+                  <p><strong>{t("Review recipient and amount for replacement")}</strong></p>
+                  <p><strong>Testnet · {term(repair, 'amount', t)}</strong></p>
+                  <p><code>{repair.recipient}</code></p>
+                  <button type="button" className={c.primary} disabled={busy} onClick={() => void generate()}>{t("Generate corrected QR")}</button>
+                </div>
+              )}
               {'scan' in result && <>
                 <CheckoutDiff comparison={result} observedLabel={t('Encoded in QR')} />
                 {result.scan.risk && <p><strong>{t("Scan risk.")}</strong>{' ' + t("Increase the displayed QR size or improve contrast, then test on the checkout camera.")}</p>}
@@ -298,14 +304,6 @@ export function CheckoutQr({ initialReference, clearHandoff }: { initialReferenc
             </>
           ) : <p>{busy ? t("Working locally…") : t("Choose an example or add a screenshot to check the QR.")}</p>}
         </div>
-        {repair && (
-          <details>
-            <summary>{t("Review recipient and amount for replacement")}</summary>
-            <p><strong>Testnet · {term(repair, 'amount', t)}</strong></p>
-            <p><code>{repair.recipient}</code></p>
-            <button type="button" className={c.primary} disabled={busy} onClick={() => void generate()}>{t("Generate corrected QR")}</button>
-          </details>
-        )}
         {repairError && <p role="alert">{t(repairError)}</p>}
         {example === 'generated' && result?.status === 'PASS' && (
           <a className={c.secondary} href={sample} download="checkout-testnet-qr.png">{t("Download corrected QR")}</a>

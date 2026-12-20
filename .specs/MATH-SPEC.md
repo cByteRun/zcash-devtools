@@ -40,7 +40,9 @@ plus in a label or message stays a plus. Unknown optional parameters are
 outside the comparison. Any differing field or invalid observed checkout
 blocks. Unreadable images and unavailable references yield UNKNOWN when the
 observed checkout is otherwise valid. The raster check accepts up to 8 MiB and
-16,777,216 pixels. The browser accepts PNG/JPEG and the CLI accepts PNG.
+16,777,216 pixels. The browser accepts PNG/JPEG and the CLI accepts PNG. After the user reviews
+the recipient and amount, replacement generation encodes the validated
+reference URI. Download requires PASS on a fresh decode of that image.
 
 Parse decimal digits as integer zatoshis without floating-point rounding.
 The displayed delta is observed minus expected in zatoshis. Its magnitude

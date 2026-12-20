@@ -36,8 +36,33 @@ Open <http://localhost:5173>. Follow the same checks in either setup. Use **EN /
 | Try | What to look for |
 |---|---|
 | **Verify checkout QR → Stale QR after order change** | Open **Compare payment fields**. The recipient matches. The amount and memo still belong to Order A. |
-| **Review recipient and amount for replacement → Generate corrected QR → Check displayed QR** | **Pass. QR matches the order** for Order B. In a real checkout, fix the renderer and capture a fresh screenshot. |
+| **Review the visible recipient and amount → Generate corrected QR** | Guard decodes the replacement automatically. **Pass. QR matches the order** unlocks **Download corrected QR**. |
 | **Payment and log → Checkout bug → Create redacted copy** | **Keep this log private** changes to **Duplicate amount**. Select **Check payment link separately**, retain only `amount=0.0005` from the [order](tests/fixtures/checkout-order.txt) and check again. The link passes. |
+
+### Replay the checkout release gate
+
+After building, run the browser regression that captures fresh PNGs from a
+separate synthetic checkout page and feeds both to the same CLI used in CI.
+
+```sh
+pnpm run build
+pnpm run test:browser --project=desktop --grep 'a valid checkout link can hide a stale rendered QR'
+```
+
+The test updates the payment link to Order B while the renderer still displays
+Order A. Against an independent Order B fixture, the link-only check exits
+`0` and the stale PNG exits `1` with `ORDER_DIFFERS`. The test reconnects the
+renderer to the current payment link, takes a fresh screenshot, and checks
+that the PNG exits `0` with `ORDER_MATCHES`. Uploading the same fresh image
+in Guard passes. An unreadable PNG exits `2` with `UNREADABLE_QR`. See the
+[recorded C08 run](.specs/capacity-tests.md#c08--replacement-qr-and-checkout-renderer-replay--2026-12-20-utc).
+
+Wallet Devtools overlaps with Guard in payment request diagnostics and
+privacy-aware logging. Guard adds a regression check for the pixels shown
+to the buyer and an offline path to redact the related support log.
+The release replay uses synthetic Testnet orders. Independent checkout and
+manual-baseline measurements are tracked in the
+[study plan](.specs/USEFULNESS-AND-CREATIVITY.md#rendered-qr-case-research).
 
 ## Screens
 
@@ -51,7 +76,7 @@ Open <http://localhost:5173>. Follow the same checks in either setup. Use **EN /
 
 | [Scoring area](.specs/BRIEF.md#how-are-the-projects-scored) | What to verify | Implementation and evidence |
 |---|---|---|
-| Functionality · 30% | Run the same check on a stale, corrected or unreadable PNG. | [QR comparison](src/engine/checkoutQr.ts) · [Browser to CLI](tests/browser.spec.ts) |
+| Functionality · 30% | Run the link check and the PNG gate on separate captures from a synthetic checkout before and after renderer repair. | [QR comparison](src/engine/checkoutQr.ts) · [Browser to CLI](tests/browser.spec.ts) |
 | Use of Zcash · 25% | Inspect ZIP-321 fields, memo limits, network and TEX restrictions. | [Rules](src/engine/compatEngine.ts) · [Wallet observations](src/engine/walletObservations.json) |
 | Usefulness and creativity · 20% | Turn a support incident into a release test that still catches a stale image when the link is correct. | [Tool comparison](.specs/USEFULNESS-AND-CREATIVITY.md#rendered-qr-case-research) · [Study kit](.specs/USEFULNESS-AND-CREATIVITY.md#checkout-study-kit) |
 | Privacy and security · 15% | Recheck a masked copy offline and review remaining identifiers before sharing. | [Masking](src/engine/localMasker.ts) · [Data access and retention](.specs/PRIVACY-AND-SECURITY.md) |

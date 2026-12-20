@@ -1,10 +1,11 @@
 import jsQR from 'jsqr'
+import QRCode from 'qrcode'
 import { examples } from './fixtures/examples'
 import { test, expect, type Page } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { checkoutPresets, orderB } from './fixtures/checkout-presets'
+import { checkoutPresets, orderA, orderB } from './fixtures/checkout-presets'
 import { spawnSync } from 'node:child_process'
 import zip321 from './fixtures/zip321-vectors.json' with { type: 'json' }
 async function check(page: Page, i: number) {
@@ -746,20 +747,47 @@ test('C08 · a valid checkout link can hide a stale rendered QR', async ({ page,
   await expect(result.getByText('Different fields: amount, memo')).toBeVisible()
 
   await expect(result.getByText(/Potential underpayment of 0.07 TAZ/)).toBeVisible()
-  await result.getByText('Review recipient and amount for replacement').click()
-  await page.getByRole('button', { name: 'Generate corrected QR' }).click()
-  await expect(result.getByText('Different fields: amount, memo')).toHaveCount(0)
-  const correctImage = await qr.screenshot()
-  gate(correctImage, 0, 'ORDER_MATCHES')
-  await check.click()
+  const generate = result.getByRole('button', { name: 'Generate corrected QR' })
+  await expect(generate).toBeVisible()
+  await expect(result.getByRole('link', { name: 'Download corrected QR' })).toHaveCount(0)
+  await generate.click()
   await expect(result.getByRole('heading', { name: 'Pass. QR matches the order' })).toBeVisible()
+  await expect(result.getByRole('link', { name: 'Download corrected QR' })).toBeVisible()
+  gate(await qr.screenshot(), 0, 'ORDER_MATCHES')
+
+  // Separate merchant renderer. The release gate reads orderB from disk.
+  const merchant = await context.newPage()
+  await merchant.setContent('<a>Pay order</a><img alt="Merchant payment QR" />')
+  const merchantQr = merchant.getByRole('img', { name: 'Merchant payment QR' })
+  const merchantLink = merchant.getByText('Pay order')
+  const orderRecipient = orderA.split('?')[0]
+  const updatedLink = orderRecipient + '?amount=0.22&memo=' + Buffer.from('ORDER-1042').toString('base64url')
+  await merchantQr.evaluate((image, src) => { image.setAttribute('src', src) }, await QRCode.toDataURL(orderA))
+  await merchantLink.evaluate((link, uri) => { link.setAttribute('href', uri) }, updatedLink)
+  const linkOnly = spawnSync(process.execPath, [
+    'scripts/privacy-ci.mjs', '--testnet', '--strict', '--require-uri', '--expect-uri=' + referenceFile,
+  ], { input: (await merchantLink.getAttribute('href'))!, encoding: 'utf8' })
+  expect(linkOnly.error).toBeUndefined()
+  expect(linkOnly.status).toBe(0)
+  const staleMerchantImage = await merchantQr.screenshot()
+  gate(staleMerchantImage, 1, 'ORDER_DIFFERS')
+  // Repair the merchant renderer by taking the current link as its input.
+  await merchantQr.evaluate((image, src) => { image.setAttribute('src', src) },
+    await QRCode.toDataURL((await merchantLink.getAttribute('href'))!))
+  const fixedMerchantImage = await merchantQr.screenshot()
+  gate(fixedMerchantImage, 0, 'ORDER_MATCHES')
+  await merchant.close()
 
   await page.getByRole('button', { name: 'Use a screenshot' }).click()
   await page.getByRole('textbox', { name: 'Expected order payment URI' }).fill(expected)
   const upload = page.getByLabel('Checkout QR screenshot (PNG or JPEG)')
-  await upload.setInputFiles({ name: 'stale.png', mimeType: 'image/png', buffer: staleImage })
+  await upload.setInputFiles({ name: 'merchant-stale.png', mimeType: 'image/png', buffer: staleMerchantImage })
   await check.click()
   await expect(result.getByText('Different fields: amount, memo')).toBeVisible()
+
+  await upload.setInputFiles({ name: 'merchant-fixed.png', mimeType: 'image/png', buffer: fixedMerchantImage })
+  await check.click()
+  await expect(result.getByRole('heading', { name: 'Pass. QR matches the order' })).toBeVisible()
 
   const unreadable = await page.getByRole('heading', { name: 'Checkout QR', exact: true }).screenshot()
   gate(unreadable, 2, 'UNREADABLE_QR')
@@ -792,6 +820,10 @@ test('C01/C08 · QR presets and structured log handoff work offline', async ({ p
   for (const [preset, expected] of cases) {
     await page.getByRole('button', { name: checkoutPresets[preset].label }).click()
     await expect(result.locator('p').filter({ hasText: expected })).toBeVisible()
+    if (preset === 'dense') {
+      await expect(result.getByRole('heading', { name: 'Pass. QR matches the order' })).toBeVisible()
+      await expect(result.getByRole('button', { name: 'Generate corrected QR' })).toHaveCount(0)
+    }
     await expect(page.getByRole('button', { name: checkoutPresets[preset].label })).toHaveAttribute('aria-pressed', 'true')
     const offset = await buttonOffset()
     initialOffset ??= offset
@@ -1028,18 +1060,14 @@ test('C08 · mobile checkout exposes the first action and focuses the completed 
     await expect(blocked).toBeFocused()
     await expect(blocked).toBeInViewport({ ratio: 1 })
     const result = page.getByRole('region', { name: 'Checkout QR result' })
-    const repair = result.getByText('Review recipient and amount for replacement')
+    const repair = result.getByRole('button', { name: 'Generate corrected QR' })
     await expect(repair).toBeInViewport({ ratio: 1 })
     await result.getByText('Compare payment fields').click()
     await expect(result.getByText('Different fields: amount, memo')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     await result.getByText('Compare payment fields').click()
-    await repair.click()
-    await result.getByRole('button', { name: 'Generate corrected QR' }).click()
-    const recheck = page.getByRole('button', { name: 'Check displayed QR' })
-    await expect(recheck).toBeFocused()
-    await expect(recheck).toBeInViewport({ ratio: 1 })
-    await recheck.press('Enter')
+    await repair.focus()
+    await repair.press('Enter')
     const passed = page.getByRole('heading', { name: 'Pass. QR matches the order' })
     await expect(passed).toBeFocused()
     await expect(passed).toBeInViewport({ ratio: 1 })

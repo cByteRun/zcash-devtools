@@ -91,6 +91,9 @@ artifacts local. Record sizes and outcome counts without the underlying values.
 
 ### FT01b successor plan · Rendered checkout QR
 
+C08 rehearses the link-versus-image comparison in a separate synthetic checkout
+page. Use an independently implemented checkout and participants for FT01b.
+
 On a separate Testnet checkout, provide an order URI from a fixture independent
 of the checkout renderer. Change between two orders and capture the QR element.
 Compare the URI-only release result with the rendered QR gate for a stale image,

@@ -67,7 +67,7 @@ Server handlers enforce route and body shape, same-origin operations where requi
 
 ### Rendered checkout QR · F1.3
 
-The app opens the checkout QR screen. At widths up to 900 CSS pixels, completing a check focuses the verdict heading. After generating a replacement, focus returns to the recheck button. These presentation changes use the same local inputs and verdicts.
+The app opens the checkout QR screen. At widths up to 900 CSS pixels, completing a check focuses the verdict heading. After generating and decoding a replacement, focus moves to its verdict. These presentation changes use the same local inputs and verdicts.
 
 `CheckoutQr.tsx` reads raster pixels with Canvas and calls
 `inspectCheckoutQr` in `src/engine/checkoutQr.ts`. jsQR supplies the decoded
@@ -75,7 +75,7 @@ payload, version and finder locations. `compatEngine.ts` supplies normalized
 terms and the shared comparison used by the SDK. `scripts/checkout-qr.mjs`
 accepts a local reference file and PNG on stdin and projects the result to
 status, reason, finding codes, field names and raster measurements. Playwright
-captures the rendered QR element and exercises the same CLI.
+captures fresh QR images from a separate synthetic checkout renderer before and after repair and exercises the same CLI against a fixed order file.
 
 After browser preflight, `App.tsx` reads a single explicit `expected_uri` and
 an optional `rendered_qr_uri` or `payment_uri` from top-level objects in structured JSON or
@@ -83,8 +83,10 @@ JSON Lines in the working copy. It uses `compareCheckoutPayload` for a
 log-only diagnosis. The user moves the validated expected URI into the QR
 form, then supplies the raster independently. A renderer-only log opens an
 empty reference field. The two API handlers remain
-separate from this flow. A replacement QR goes through `localQr` only after
-recipient and amount review.
+separate from this flow. For a blocked QR with a valid reference, the result shows
+the recipient, amount and primary generation button. Confirmation runs
+`localQr` on the reviewed reference, then decodes the replacement locally.
+Only a matching replacement can be downloaded.
 
 ### Incident review
 

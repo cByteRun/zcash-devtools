@@ -277,8 +277,11 @@ redacted checkout fixture reached line 118.
 
 Current acceptance plan. Check Order A, switch the checkout link to B while
 keeping A's image, and expect the amount and memo fields to block. The browser
-reports a 0.07 TAZ underpayment risk. Generate a replacement from the reviewed
-reference and expect PASS after decoding it. An unreadable image yields UNKNOWN
+reports a 0.07 TAZ underpayment risk. Expect a visible primary replacement
+action with the reference recipient and amount. Confirm generation and expect
+automatic PASS before download. On a separate synthetic checkout, check the
+valid link, reject the stale screenshot, repair the renderer, and accept the
+fresh screenshot through the same CLI and browser upload. An unreadable image yields UNKNOWN
 and exits 2. Check transparent memo, 512/513-byte cases, illegal Base64URL
 characters, Testnet/Mainnet drift, query reordering, and dense image advisory.
 After masking the synthetic UFVK, move only the expected URI from the log and
@@ -726,7 +729,7 @@ and `pnpm run test:bundle` matched 30 vectors. The final bundle digest was
 
 ## C08 · Mobile checkout presentation
 
-At widths of 320, 375, 430 and 768 CSS pixels, the stale QR example should be fully visible on arrival. Its result heading should receive focus and be fully visible without a manual scroll. Generating a replacement should focus the visible recheck button. Rechecking by keyboard should focus the PASS heading. The document should fit the viewport width. Phone-width example buttons should be at least 44 CSS pixels tall.
+At widths of 320, 375, 430 and 768 CSS pixels, the stale QR example should be fully visible on arrival. Its result heading should receive focus and be fully visible without a manual scroll. The generation button should be in view. Confirming by keyboard should automatically recheck the replacement and focus the PASS heading. The document should fit the viewport width. Phone-width example buttons should be at least 44 CSS pixels tall.
 
 #### Observed · 2026-12-20 UTC
 
@@ -763,3 +766,32 @@ Observed 2026-12-20 UTC on a working tree based on `9d32a0e91d574087076e046eb6ec
 Open **What the examples show and where they came from** in the payment and log view. Change EN, RU, and KZ while it is open. The summary and source links should expose only the selected language. Each translated text fragment should fit the disclosure width and source rows should keep their positions. Close and reopen the disclosure in each locale, run its checkout bug example, verify the local privacy verdict, and clear the input. The disclosure layout check covers 320, 375, 560, 1024, and 1440 CSS pixels.
 
 Observed 2026-12-20 UTC on a working tree based on `9d32a0e91d574087076e046eb6ec53963f0dadb6` with uncommitted changes. Standalone SHA-256 `b08daac5eba76d1445d8a3ff47f8ac81ba125eb400ecb7080e7997b79f8d748a`. Node 24.21.0, pnpm 10.33.1, headless Chrome 155.0.8059.39. Before the fix, the Russian disclosure changed source row heights and positions at 320 and 1024 px. After the fix, the disclosure, text bounds, links, example selection, and clear action passed in all three languages on desktop and mobile. `pnpm test` passed 128 tests, `pnpm run build` succeeded with the Vite bundle-size warning, and `pnpm run test:bundle` matched 30 vectors. The full browser suite passed 63 tests with the mobile-only case skipped on desktop. Browser p95 at 256 KiB was 131.4 ms on desktop and 134.2 ms on mobile.
+
+### C08 · Replacement QR and checkout renderer replay · 2026-12-20 UTC
+
+Observed on working changes based on
+`061495b3d76ac0bd97459d6853c46f52a02ee290`. Standalone SHA-256
+`91983d6689c8caaca48989f9022656030e5b9872534a0153f065552ad1b60200`.
+Node 24.21.0, pnpm 10.33.1, Playwright 1.64.0 with bundled headless Chromium.
+
+| Command | Observed result |
+|---|---|
+| `pnpm test` | 128 passed. |
+| `pnpm run build` | Passed. Vite reported a 629.73 kB minified chunk. |
+| `pnpm run test:bundle` | 30 matched. Worker p95 at 256 KiB was 4.72 ms. |
+| `pnpm run test:checkout` | PASS, with no order mismatches. |
+| `pnpm run test:browser` | 63 passed and one mobile-only test skipped on desktop. Browser p95 at 256 KiB was 162.2 ms desktop and 150.1 ms mobile. Dense QR p95 was 26 ms desktop and 31 ms mobile. |
+| Focused browser rerun with both checkout screenshots and the scan advisory assertion | Five passed and the desktop case for mobile focus was skipped. |
+
+The separate synthetic checkout showed a valid Order B link next to the Order
+A image. The URI check exited 0. The screenshot gate exited 1 with
+`ORDER_DIFFERS` for the old image, then 0 with `ORDER_MATCHES` after the
+renderer used the current link. Uploading the same screenshots reproduced both
+verdicts in the browser. An unreadable capture exited 2. Guard also generated
+a replacement from the reviewed reference, decoded it and enabled download
+on both viewports. The dense QR showed a scan warning and kept PASS.
+
+The first sandboxed browser run could not bind the preview port and the generator
+check returned UNKNOWN. The passing runs used local execution outside that
+sandbox. The checkout page is a synthetic fixture. Independent checkout
+integration and participant timing remain part of FT01b.
