@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import alternates from '../../config/alternates.json'
 import { alternateHealth, network } from '../api'
-import { rules, type Network, type NetResult } from '../../shared/contracts'
+import { networkEvidence, rules, type Network, type NetResult } from '../../shared/contracts'
 import servers from '../../config/servers.json'
 import { Banner } from './VerdictTrafficLight'
 import c from '../App.module.css'
@@ -147,14 +147,14 @@ export function NetworkStatusPill({ net, result, checked, startWithTransaction, 
         </>
       ) : (
         <>
-          {result ? (
+          {result && !preferComparison ? (
             <>
               <Banner
                 status={result.code ? rules[result.code][0] : 'PASS'}
                 title={result.code ? rules[result.code][1] : 'Server verification passed'}
               >
                 {result.code
-                  ? rules[result.code][2]
+                  ? (result.evidence ? networkEvidence[result.evidence] : rules[result.code][2])
                   : 'The block hash matches the references. The protocol branch matches the block height.'}
               </Banner>
               {Object.entries({
@@ -162,7 +162,7 @@ export function NetworkStatusPill({ net, result, checked, startWithTransaction, 
                 'Protocol branch': result.branch,
                 'Blocks behind': result.lag,
                 'API response time': result.latency ? result.latency + ' ms' : undefined,
-                ['Fallback · ' + result.source]: result.fallbackHeight,
+                ['Fallback · ' + result.fallbackSource]: result.fallbackHeight,
               })
                 .filter(([, x]) => x !== undefined)
                 .map(([k, x]) => (
@@ -188,21 +188,23 @@ export function NetworkStatusPill({ net, result, checked, startWithTransaction, 
           </button>
           <small>{host} and {alternates[net]} · RPC time covers the initial height and info requests from the API server.</small>
           {checks.length > 0 && <>
-            <table className={c.matrix}>
-              <thead><tr><th>Target</th><th>Height</th><th>RPC</th><th>Check</th></tr></thead>
+            <table className={c.matrix} aria-label="Public server comparison">
+              <thead><tr><th>Target</th><th>Chain state</th><th>RPC</th><th>Verification</th></tr></thead>
               <tbody>{checks.map((row, index) => <tr key={index}>
-                <th>{index === 0 ? host : alternates[net]}</th>
-                <td>{row.height ?? '—'}</td>
-                <td>{row.rpcMs !== undefined ? row.rpcMs + ' ms' : '—'}</td>
-                <td>{row.code ? rules[row.code][0] : 'PASS'}
-                  {row.code && <small> · {rules[row.code][1]}</small>}
-                  {row.fallbackHeight && <small> · HTTPS {row.source} {row.fallbackHeight}</small>}
+                <th>{(index === 0 ? host : alternates[net]) + ':443'}</th>
+                <td>{row.height !== undefined ? 'Height ' + row.height : 'Height unavailable'}
+                  {row.branch && <small> · Branch {row.branch}</small>}
+                </td>
+                <td>{row.rpcMs !== undefined ? row.rpcMs + ' ms' : 'Unavailable'}</td>
+                <td>{row.code ? rules[row.code][1] : 'PASS'}
+                  {row.evidence && <small> · {networkEvidence[row.evidence]}</small>}
+                  {row.fallbackHeight && <small> · HTTPS {row.fallbackSource ?? row.source} {row.fallbackHeight}</small>}
                 </td>
               </tr>)}</tbody>
             </table>
             <p role="status">{fastest
               ? 'Fastest verified response · ' + fastest.source + ' · height ' + fastest.height + ' · ' + fastest.rpcMs + ' ms'
-              : 'No verified server available'}</p>
+              : 'Neither server completed independent verification'}</p>
           </>}
           <button className={c.link} disabled={busy} onClick={() => setTx(true)}>
             Check transaction status →

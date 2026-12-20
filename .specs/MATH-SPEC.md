@@ -109,7 +109,7 @@ After activation, Σ Sapling spends − Σ Sapling outputs ≥ 0. An address or 
 | Mainnet | main | 3,685,000 | 42e13092 |
 | Testnet | test | 4,726,000 | 42e13092 |
 
-1. Fetch GetLightdInfo and GetLatestBlock from the target and two references run by independent operators. Each RPC has a 3,000 ms deadline. RPC_TIMEOUT and RPC_ERROR produce UNKNOWN. Reject missing or contradictory observations as INSUFFICIENT_DATA.
+1. Fetch GetLightdInfo and GetLatestBlock from the target and two references run by independent operators. Each RPC has a 3,000 ms deadline. Repeat the concurrent target or reference read once when both calls return different heights. Use a positive matching height from a single read pair. RPC_TIMEOUT and RPC_ERROR produce UNKNOWN. Reject missing or contradictory observations as INSUFFICIENT_DATA.
 2. A proven target-network mismatch yields BLOCK. Heights must be positive integers. Reference age over 60 s, wrong reference network, lack of independent operators, or absolute reference spread over two blocks yields UNKNOWN. Query GetBlock at the minimum height across the target and both references. Disagreeing reference hashes yield UNKNOWN. A target hash that differs from two agreeing references yields BLOCK / HASH_MISMATCH.
 3. Normalize branch IDs to eight hexadecimal digits without `0x`. Compare at the height applicable to the node’s reported field. Unknown activation semantics or an unconfigured profile yield UNKNOWN. A proven branch mismatch yields BLOCK / BRANCH_MISMATCH.
 4. Lag = minimum reference height − target height. Lag over 10 blocks yields WARN / LAGGING. A target more than two blocks ahead of both references yields UNKNOWN. PASS requires every other check to complete. With references at 100 and 102, the lag threshold accepts height 90 and warns at 89.
@@ -187,7 +187,7 @@ invalid memo. Encoding alone cannot make a transparent recipient accept
 a memo. Only exact W1/W5 Testnet fixtures receive recorded import results.
 
 **M05.** Compare the elapsed milliseconds for GetLightdInfo and GetLatestBlock
-run together for each allowed target. Rank only complete passing M05 results
+run together for each allowed target, including a retry when needed. Display the reported height, branch and timing even if reference verification is incomplete. Rank only complete passing M05 results
 with valid timing and height. Recommend the minimum measured time, with the
 default target first on ties. Expire comparison rows 60 seconds after request start. RPC timing includes transport and processing at the API host.
 

@@ -24,6 +24,7 @@ test('C01/C03/C08/C12/C15/C16 · sourced checkout incident from log to release c
   })
 
   await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   await page.getByRole('button', { name: 'Seed and checkout error' }).click()
   await expect(page.getByRole('heading', { name: 'Stop. Keep this log private' })).toBeVisible()
   await page.getByRole('button', { name: 'Create redacted copy' }).click()
@@ -37,15 +38,22 @@ test('C01/C03/C08/C12/C15/C16 · sourced checkout incident from log to release c
   await page.getByRole('button', { name: 'Check payment link', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Payment link passed format checks' })).toBeVisible()
 
+  await page.getByText('Wallet import coverage').click()
+  await expect(page.getByRole('row').filter({ hasText: 'Zingo PC' })).toContainText('3.1.1 (210)')
+  await expect(page.getByRole('row').filter({ hasText: 'Zkool' })).toContainText('6.40.1 (416)')
+  await expect(page.getByRole('row').filter({ hasText: 'Zashi' })).toHaveCount(0)
+
   await page.getByRole('button', { name: 'Indexed payment and memo' }).click()
   await expect(page.getByRole('heading', { name: 'Review. Sapling restriction after NU8' })).toBeVisible()
   await page.getByText('Wallet import coverage').click()
-  for (const wallet of ['Zashi', 'Ywallet', 'Edge', 'Nighthawk'])
-    await expect(page.getByRole('row').filter({ hasText: wallet }).getByRole('button', { name: 'Record import test for ' + wallet })).toBeVisible()
+  await expect(page.getByText('No recorded wallet imports for this request.')).toBeVisible()
+  await expect(page.getByRole('table').filter({ hasText: 'Import evidence' })).toHaveCount(0)
+  await expect(page.getByText('Not tested', { exact: true })).toHaveCount(0)
   await page.getByRole('button', { name: 'TEX withdrawal' }).click()
   await expect(page.getByRole('heading', { name: /TEX requires transparent inputs/ })).toBeVisible()
   await page.getByText('Recipient and receiver types').click()
   await expect(page.getByText('Transparent P2PKH', { exact: true })).toBeVisible()
+  await expect(page.getByRole('group').filter({ hasText: 'Recipient and receiver types' }).locator('code')).toHaveText(/^textest1/)
   await page.getByRole('button', { name: 'Unexpected walletd height' }).click()
   await expect(page.getByRole('heading', { name: /Review client network/ })).toBeVisible()
   expect(outgoing).toEqual([])
@@ -70,6 +78,7 @@ test('C01/C03/C08/C12/C15/C16 · sourced checkout incident from log to release c
 
 test('C08 · build a public-label checkout link and render its reviewed QR', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   await page.getByLabel('Address network').selectOption('test')
   await page.getByText('Build a payment link').click()
   await page.getByLabel('Recipient', { exact: true }).fill(zip321.test)
@@ -112,6 +121,7 @@ async function expectVisibleEditorLine(page: Page, line: number) {
 
 test('C01 · offline redaction, rerun, and correction', async ({ page, context }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   const icon = new URL('/guard.svg', page.url()).href
   const sent: string[] = []
   page.on('request', (req) => {
@@ -175,6 +185,7 @@ test('C15 · network timeout preserves the leak finding', async ({ page }) => {
     route.fulfill({ json: { source: 'zec.rocks', latency: 3000, code: 'RPC_TIMEOUT' } }),
   )
   await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   await check(page, 0)
   await expect(page.getByText('Stop. Keep this log private')).toBeVisible()
   await page.getByText('Check network').click()
@@ -195,6 +206,7 @@ test('C08/C15 · investigate checkout terms and a submitted transaction separate
     await route.fulfill({ json: { tx: 'MINED', source: 'testnet.zec.rocks', height: 4700000, latency: 10 } })
   })
   await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   const editor = page.getByRole('textbox', { name: 'Log, address, or payment URI' })
   await expect(editor).toHaveValue('')
   await page.getByRole('button', { name: 'Checkout bug' }).click()
@@ -264,6 +276,7 @@ test('C16a · only consented codes', async ({ page }) => {
     return route.fulfill({ json: { state: 'UNAVAILABLE' } })
   })
   await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   await check(page, 0)
   await page.getByRole('button', { name: 'Get an optional AI report', exact: true }).click()
   expect(body).toBeUndefined()
@@ -280,6 +293,7 @@ test('C16a · only consented codes', async ({ page }) => {
 })
 test('Standalone file build', async ({ page }) => {
   await page.goto(pathToFileURL(resolve('DevGuard.html')).href)
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   await page.getByRole('button', { name: 'Walletd timeout' }).click()
   await expect(page.getByRole('heading', { name: 'Review gateway request IDs before sharing' })).toBeVisible()
   await page.getByRole('button', { name: 'Clear', exact: true }).click()
@@ -292,6 +306,7 @@ test('Standalone file build', async ({ page }) => {
 
 test('C08 · orphan indexed amount blocks the URI and QR', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   await page.getByRole('textbox', { name: 'Log, address, or payment URI' }).fill('zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount.1=1')
   await page.getByRole('button', { name: 'Check', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Stop. Recipient address missing' })).toBeVisible()
@@ -304,6 +319,7 @@ test('C08 · orphan indexed amount blocks the URI and QR', async ({ page }) => {
 
 test('C08 · run the public W5 example locally and verify strict CLI output', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   const requests: string[] = []
   page.on('request', (request) => {
     if (request.url().startsWith('http') && new URL(request.url()).pathname !== '/guard.svg')
@@ -361,6 +377,7 @@ test('C08 · run the public W5 example locally and verify strict CLI output', as
 test('M00 · maximum input browser p95', async ({ page }) => {
   test.setTimeout(120_000)
   await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   const input = page.getByRole('textbox', { name: 'Log, address, or payment URI' })
   const button = page.getByRole('button', { name: 'Check', exact: true })
   const result = page.getByRole('heading', { name: 'Checks passed', exact: true })
@@ -388,6 +405,7 @@ test('C16f · review shows the known charge and preserves local findings', async
     return route.fulfill({ json: { network: 'test', state: 'REVIEW', cost: '0.00026' } })
   })
   await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   await check(page, 0)
   await page.getByRole('button', { name: 'Get an optional AI report', exact: true }).click()
   await page.getByRole('button', { name: 'Check existing report' }).click()
@@ -416,6 +434,7 @@ test('C16e · check resumes the reviewed invoice without offering another paymen
     } : { state: 'REVIEW', reason: 'report_recovery', network: 'test' } })
   })
   await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   await check(page, 0)
   await page.getByRole('button', { name: 'Get an optional AI report', exact: true }).click()
   await page.getByRole('button', { name: 'Check existing report' }).click()
@@ -427,6 +446,7 @@ test('C16e · check resumes the reviewed invoice without offering another paymen
   await expect(page.getByRole('heading', { name: 'Overpay AI report' })).toBeVisible()
   await expect(page.getByText('$0.001', { exact: true })).toBeVisible()
   await page.reload()
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   await check(page, 0)
   await page.getByRole('button', { name: 'Get an optional AI report', exact: true }).click()
   await page.getByRole('button', { name: 'Check existing report' }).click()
@@ -443,6 +463,7 @@ test('C16e · failed invoice response can recover the same session by reading', 
     return route.fulfill({ json: { state: 'REVIEW', network: 'test', cost: '0.00026' } })
   })
   await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   await check(page, 0)
   await page.getByRole('button', { name: 'Get an optional AI report', exact: true }).click()
   await page.getByRole('checkbox').check()
@@ -470,6 +491,7 @@ test('C16e · same order refresh shows pending status and retries a failed check
     } })
   })
   await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   await page.getByRole('button', { name: 'Critical Leak', exact: true }).click()
   const localFix = page.locator('details').filter({ has: page.locator('summary').filter({ hasText: 'Get a fix' }) })
   await localFix.locator('summary').click()
@@ -519,6 +541,7 @@ test('C16e · provider delay keeps the report button stable during background re
       : { state: 'GENERATING', network: 'test' } })
   })
   await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   await check(page, 0)
   await page.getByRole('button', { name: 'Get an optional AI report', exact: true }).click()
   await page.getByRole('button', { name: 'Check existing report' }).click()
@@ -544,6 +567,7 @@ test('C16e · provider delay keeps the report button stable during background re
 
 test('FT01a/b · online local recheck and independent QR decode', async ({ page, context }) => {
   await page.goto('/', { waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   const outgoing: string[] = []
   context.on('request', (request) => {
     const url = new URL(request.url())
@@ -583,6 +607,7 @@ test('FT01a/b · online local recheck and independent QR decode', async ({ page,
 
 test('C01/C03 · opens public-format synthetic examples and follows the local actions', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   await page.getByText('What the examples show and where they came from').click()
   await expect(page.getByRole('link', { name: 'ZGo integration report' })).toHaveAttribute('href', /53225\/25$/)
   await page.getByRole('button', { name: 'ZGo login QR' }).click()
@@ -603,6 +628,7 @@ test('C01/C03 · opens public-format synthetic examples and follows the local ac
 
 test('C01/C03 · source stays selected through redaction and can switch from a populated editor', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   const group = page.getByRole('group', { name: 'Synthetic Testnet examples' })
   const checkout = group.getByRole('button', { name: 'Mixed checkout log' })
   const walletd = group.getByRole('button', { name: 'Mixed walletd log' })
@@ -636,6 +662,7 @@ test('C01/C03 · source stays selected through redaction and can switch from a p
 
 test('C03/C08 · every finding jump reveals its row in a wrapped log', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   const editor = page.getByRole('textbox', { name: 'Log, address, or payment URI' })
   const filler = 'INFO ' + 'wrapped checkout context '.repeat(12)
   const rows = [
@@ -669,6 +696,7 @@ test('C03/C08 · every finding jump reveals its row in a wrapped log', async ({ 
 
 test('C08 · standalone amount correction skips leading blank rows', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   const editor = page.getByRole('textbox', { name: 'Log, address, or payment URI' })
   await editor.fill('\n'.repeat(30) + 'zcash:t1VmmGiyjVNeCjxDZzg7vZmd99WyzVby9yC?amount=0.02&amount=0.03')
   await page.getByRole('button', { name: 'Check', exact: true }).click()
@@ -817,9 +845,10 @@ test('C01/C03/C07/C15 · download, inspect risks and compare independently verif
     const alternate = request.url().includes('fastz')
     await route.fulfill({ json: alternate
       ? { source: 'testnet.fastz.cash', latency: 175, rpcMs: 120, height: 4726100, branch: '42e13092', lag: 0 }
-      : { source: 'testnet.zec.rocks', latency: 40, rpcMs: 20, height: 4726100, code: 'INSUFFICIENT_DATA' } })
+      : { source: 'testnet.zec.rocks', latency: 40, rpcMs: 20, height: 4726100, branch: '42e13092', code: 'INSUFFICIENT_DATA', evidence: 'REFERENCES_NOT_CONFIGURED' } })
   })
   await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   await page.getByRole('button', { name: 'Critical Leak' }).click()
   await expect(page.getByRole('heading', { name: 'Stop. Keep this log private' })).toBeVisible()
   await expect(page.getByText('Privacy Leak Score · 100/100')).toBeHidden()
@@ -845,8 +874,8 @@ test('C01/C03/C07/C15 · download, inspect risks and compare independently verif
   await page.locator('summary').filter({ hasText: 'Get a fix' }).click()
   await expect(page.getByText(/params.set/)).toBeVisible()
   await page.getByText('Wallet import coverage').click()
-  await page.getByLabel('Filter wallets').selectOption('Unstoppable')
-  await page.getByRole('button', { name: 'Record import test for Unstoppable' }).click()
+  await page.getByRole('button', { name: 'Record a wallet import' }).click()
+  await page.getByLabel('Wallet name').fill('Unstoppable')
   await page.getByLabel('Wallet version').fill('test-build')
   await page.getByLabel('Platform', { exact: true }).fill('test-platform')
   await page.getByLabel('Observed result').selectOption('Import rejected')
@@ -859,11 +888,17 @@ test('C01/C03/C07/C15 · download, inspect risks and compare independently verif
   expect(requests).toEqual([])
   await page.getByText('Compare public servers').click()
   await expect(page.getByText('Fastest verified response · testnet.fastz.cash · height 4726100 · 120 ms')).toBeVisible()
+  const primary = page.getByRole('row').filter({ hasText: 'testnet.zec.rocks:443' })
+  await expect(primary).toContainText('4726100')
+  await expect(primary).toContainText('42e13092')
+  await expect(primary).toContainText('Two distinct reference servers must be configured.')
+  await expect(primary).not.toContainText(/UNKNOWN|—/)
   expect(requests.sort()).toEqual(['GET ?network=test&serverId=fastz', 'GET ?network=test&serverId=zecrocks'])
 })
 
 test('switching log examples keeps the picker in place and preserves focus', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   const group = page.getByRole('group', { name: 'Synthetic Testnet examples' })
   const critical = group.getByRole('button', { name: 'Critical Leak', exact: true })
   const metadata = group.getByRole('button', { name: 'Metadata Correlation', exact: true })
@@ -893,6 +928,7 @@ test('switching log examples keeps the picker in place and preserves focus', asy
 
 test('C01 · structured secrets are masked locally and the payment defect survives', async ({ page, context }) => {
   await page.goto('/', { waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
   const requests: string[] = []
   context.on('request', (request) => {
     if (/^https?:/.test(request.url()) && new URL(request.url()).pathname !== '/guard.svg') {
@@ -937,4 +973,33 @@ test('C01 · structured secrets are masked locally and the payment defect surviv
     escaped.replace('SYNTHETIC\\/JSON_ONLY', redacted) + '\n' + uri)
   await expect(page.getByRole('heading', { name: 'Stop. Duplicate amount' })).toBeVisible()
   expect(requests).toEqual([])
+})
+
+test('C08 · mobile checkout exposes the first action and focuses the completed verdict', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'Runs at mobile viewport widths')
+  for (const width of [320, 375, 430, 768]) {
+    await page.setViewportSize({ width, height: 815 })
+    await page.goto('/')
+    await expect(page.getByRole('button', { name: 'Verify checkout QR', pressed: true })).toBeVisible()
+    const sample = page.getByRole('button', { name: 'Stale QR after order change' })
+    await expect(sample).toBeInViewport({ ratio: 1 })
+    if (width <= 540) expect((await sample.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+    await sample.click()
+    const blocked = page.getByRole('heading', { name: 'Stop. QR belongs to different payment terms' })
+    await expect(blocked).toBeFocused()
+    await expect(blocked).toBeInViewport({ ratio: 1 })
+    const result = page.getByRole('region', { name: 'Checkout QR result' })
+    const repair = result.getByText('Review recipient and amount for replacement')
+    await expect(repair).toBeInViewport({ ratio: 1 })
+    await repair.click()
+    await result.getByRole('button', { name: 'Generate corrected QR' }).click()
+    const recheck = page.getByRole('button', { name: 'Check displayed QR' })
+    await expect(recheck).toBeFocused()
+    await expect(recheck).toBeInViewport({ ratio: 1 })
+    await recheck.press('Enter')
+    const passed = page.getByRole('heading', { name: 'Pass. QR matches the order' })
+    await expect(passed).toBeFocused()
+    await expect(passed).toBeInViewport({ ratio: 1 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
 })

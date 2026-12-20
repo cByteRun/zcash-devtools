@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import QRCode from 'qrcode'
 import { compareCheckoutPayload, inspectCheckoutQr, maxQrBytes, maxQrPixels } from '../engine/checkoutQr'
 import { localQr } from '../engine/zip321Builder'
@@ -105,6 +105,18 @@ export function CheckoutQr({ initialReference, clearHandoff }: { initialReferenc
   const [busy, setBusy] = useState(false)
   const [repairError, setRepairError] = useState('')
   const [generatedReference, setGeneratedReference] = useState('')
+  const verdict = useRef<HTMLHeadingElement>(null)
+  const checkButton = useRef<HTMLButtonElement>(null)
+  const focusRecheck = useRef(false)
+  useEffect(() => {
+    if (busy || !window.matchMedia('(max-width: 900px)').matches) return
+    if (result) {
+      verdict.current?.focus({ preventScroll: true })
+      verdict.current?.scrollIntoView({ block: 'start' })
+    } else if (focusRecheck.current) checkButton.current?.focus()
+    focusRecheck.current = false
+  }, [busy, result])
+
   const checkoutLink = example === 'stale' ? (showOrderA ? orderA : orderB)
     : example === 'generated' ? generatedReference : example === 'upload' ? '' : checkoutPresets[example].reference
 
@@ -135,6 +147,7 @@ export function CheckoutQr({ initialReference, clearHandoff }: { initialReferenc
     try {
       setSample(await localQr(reference.trim(), 'test'))
       setGeneratedReference(reference.trim())
+      focusRecheck.current = true
       setExample('generated')
       setResult(undefined)
     } catch {
@@ -236,7 +249,7 @@ export function CheckoutQr({ initialReference, clearHandoff }: { initialReferenc
               setRepairError('')
             }} />
           </label>
-          <button type="submit" className={c.primary} disabled={busy || !reference.trim() || (example === 'upload' && !file)}>
+          <button type="submit" ref={checkButton} className={c.primary} disabled={busy || !reference.trim() || (example === 'upload' && !file)}>
             Check displayed QR
           </button>
           {example !== 'upload' && (
@@ -265,13 +278,13 @@ export function CheckoutQr({ initialReference, clearHandoff }: { initialReferenc
         <div role="status" className={c.qrResult} data-status={result?.status}>
           {result ? (
             <>
-              <h3>{headings[result.reason]}</h3>
+              <h3 ref={verdict} tabIndex={-1} className={c.qrVerdict}>{headings[result.reason]}</h3>
               {result.status === 'BLOCK' && 'observed' in result && (
                 <p><strong>BLOCK RELEASE</strong>{result.mismatches.includes('amount') && result.mismatches.includes('memo') ? ' · AMOUNT & MEMO DRIFT' : ''}</p>
               )}
               <p>{actions[result.reason]}</p>
               {'scan' in result && <>
-                <CheckoutDiff comparison={result} observedLabel="Encoded in QR" expand />
+                <CheckoutDiff comparison={result} observedLabel="Encoded in QR" />
                 {result.scan.risk && <p><strong>Scan risk.</strong> Increase the displayed QR size or improve contrast, then test on the checkout camera.</p>}
                 <details>
                   <summary>Image and timing measurements</summary>

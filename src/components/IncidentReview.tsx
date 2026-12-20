@@ -42,9 +42,8 @@ function download(value: string) {
 }
 
 function WalletMatrix({ uri, net }: { uri: string; net: Network }) {
-  const [selected, setSelected] = useState('All wallets')
   const [observed, setObserved] = useState<Record<string, string>>({})
-  const [testing, setTesting] = useState('')
+  const [testing, setTesting] = useState(false)
   const [path, query] = uri.replace(/^zcash:/i, '').split('?')
   const params = new URLSearchParams(query)
   const needs = /^zcash:/i.test(uri) ? ['ZIP-321'] : []
@@ -61,47 +60,46 @@ function WalletMatrix({ uri, net }: { uri: string; net: Network }) {
   const sample = 'zcash:' + recipient + '?amount=0.0005'
   const control = net === 'test' && uri === sample
   const duplicate = net === 'test' && uri === sample + '&amount=0.01'
-  const wallets = ['Zashi', 'Ywallet', 'Zingo PC', 'Unstoppable', 'Edge', 'Nighthawk', 'Zkool']
+  const published = control || duplicate ? observations.duplicateAmount.wallets : []
+  const rows = [
+    ...published.map(record => ({
+      name: record.name,
+      outcome: record.version + ' · Linux x86-64 · ' + record.path + ' · ' + (control ? record.controlResult : record.result),
+    })),
+    ...Object.entries(observed).map(([name, outcome]) => ({ name, outcome })),
+  ]
   return <details>
-    <summary><span><Wallet /></span><div>Wallet import coverage<small>See which wallets have tested this request</small></div><ChevronRight /></summary>
-    <p>Requirements · {needs.join(' · ')}</p>
-    <select aria-label="Filter wallets" value={selected} onChange={e => setSelected(e.target.value)}>
-      {['All wallets', ...wallets].map(name => <option key={name}>{name}</option>)}
-    </select>
-    <table className={c.matrix}>
+    <summary><span><Wallet /></span><div>Wallet import coverage<small>Review observed imports for this request</small></div><ChevronRight /></summary>
+    {needs.length > 0 && <p>Requirements · {needs.join(' · ')}</p>}
+    {rows.length > 0 ? <table className={c.matrix}>
       <thead><tr><th>Wallet</th><th>Import evidence for this request</th></tr></thead>
-      <tbody>{wallets.filter(name => selected === 'All wallets' || selected === name).map(name => {
-        const record = observations.duplicateAmount.wallets.find(wallet => wallet.name === name)
-        return <tr key={name}><th>{name}</th><td>{observed[name] || (record && (control || duplicate)
-          ? record.version + ' · ' + record.path + ' · ' + (control ? record.controlResult : record.result)
-          : <>Not tested<br /><button type="button" className={c.link} onClick={() => setTesting(name)}>
-            Record import test for {name}
-          </button></>)}</td></tr>
-      })}</tbody>
-    </table>
-    {testing && <form key={testing} className={c.risk} onSubmit={event => {
+      <tbody>{rows.map(({ name, outcome }) => <tr key={name + outcome}><th>{name}</th><td>{outcome}</td></tr>)}</tbody>
+    </table> : <p>No recorded wallet imports for this request.</p>}
+    {!testing && <button type="button" className={c.secondary} onClick={() => setTesting(true)}>Record a wallet import</button>}
+    {testing && <form className={c.risk} onSubmit={event => {
       event.preventDefault()
       const fields = new FormData(event.currentTarget)
+      const name = String(fields.get('wallet')).trim()
       const version = String(fields.get('version')).trim()
       const platform = String(fields.get('platform')).trim()
-      if (!version || !platform) return
+      if (!name || !version || !platform) return
       const outcome = String(fields.get('outcome'))
       setObserved(previous => ({
         ...previous,
-        [testing]: 'Your test · ' + version + ' · ' + platform + ' · ' + fields.get('route') + ' · ' + outcome,
+        [name]: 'Your test · ' + version + ' · ' + platform + ' · ' + fields.get('route') + ' · ' + outcome,
       }))
-      setTesting('')
+      setTesting(false)
     }}>
-      <strong>Record an import test for {testing}</strong>
       <p>Open this request on {net === 'test' ? 'Testnet' : 'Mainnet'}. Compare the recipient, amount and memo shown by the wallet. Stop before signing.</p>
+      <label>Wallet name <input name="wallet" required maxLength={64} /></label>
       <label>Wallet version <input name="version" required maxLength={64} /></label>
       <label>Platform <input name="platform" required maxLength={64} /></label>
       <label>Import method <select name="route"><option>Payment link</option><option>QR scan</option><option>Paste</option></select></label>
       <label>Observed result <select name="outcome"><option>Fields match</option><option>Fields differ</option><option>Import rejected</option></select></label>
       <button className={c.secondary}>Save for this check</button>
-      <button type="button" className={c.link} onClick={() => setTesting('')}>Cancel</button>
+      <button type="button" className={c.link} onClick={() => setTesting(false)}>Cancel</button>
     </form>}
-    <p>Recorded imports cover Testnet on Linux, December 19, 2026. Verify the wallet form before signing.</p>
+    {published.length > 0 && <p>Published imports were observed on {observations.duplicateAmount.date}.</p>}
   </details>
 }
 

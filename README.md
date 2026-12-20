@@ -46,9 +46,10 @@ With dependencies installed, start the app and open <http://localhost:5173>.
 APP_ORIGIN=http://localhost:5173 pnpm run dev
 ```
 
-1. Select **Critical Leak**. Expect **Stop. Keep this log private**. Open **Export a support log**, preview the file, and download it.
-2. Select **Checkout bug**, create the redacted copy, and recheck. The duplicate amount still blocks the payment link. Keep the amount from the expected order and recheck the link.
-3. For the paid path, start the gateway below. Select **Get an optional AI report**, review the codes and Testnet price, consent, then select **Get an optional AI report · 0.0005 TAZ**. Pay the **Pay for the AI report** QR once with 0.0005 TAZ using a funded Testnet wallet. Use **Check report payment** while waiting for confirmation and **Check report status** while Overpay prepares the report. The completed report includes its Overpay cost. Reopen it in the same browser with **Check existing report**.
+1. In **Verify checkout QR**, select **Stale QR after order change**. Expect **Stop. QR belongs to different payment terms**. Review the expected recipient and amount, generate a replacement, and select **Check displayed QR**. Expect **Pass. QR matches the order**.
+2. Open **Payment and log** and select **Critical Leak**. Expect **Stop. Keep this log private**. Open **Export a support log**, preview the file, and download it.
+3. Select **Checkout bug**, create the redacted copy, and recheck. The duplicate amount still blocks the payment link. Keep the amount from the expected order and recheck the link.
+4. For the paid path, start the gateway below. Select **Get an optional AI report**, review the codes and Testnet price, consent, then select **Get an optional AI report · 0.0005 TAZ**. Pay the **Pay for the AI report** QR once with 0.0005 TAZ using a funded Testnet wallet. Use **Check report payment** while waiting for confirmation and **Check report status** while Overpay prepares the report. The completed report includes its Overpay cost. Reopen it in the same browser with **Check existing report**.
 
 The free checks are ready in five minutes. The paid steps require a synchronized zecd wallet, funded Testnet sender and Overpay credits. Synchronization and block confirmations take additional time.
 
@@ -62,7 +63,7 @@ bash scripts/run-testnet-demo.sh
 
 If `zecd` is outside `PATH`, run `ZECD_BIN=/absolute/path/to/zecd bash scripts/run-testnet-demo.sh`. Open <http://localhost:5174> in a private browser window so an existing payment session stays separate. Set `GUARD_PORT` before launch to select another frontend port. Wallet RPC and gateway HTTPS use loopback ports 28442 and 28443. Press Ctrl+C in the launch terminal to stop all three services.
 
-The first launch creates a dedicated Testnet receiver and private TLS and gateway credentials under the ignored `.env.testnet-stack/` directory. Keep that directory to preserve invoice allocation and recovery. The receiver stores its private keys locally. The gateway receives only the wallet RPC credentials and verifies payments there. When the wallet has synchronized, select **Critical Leak → Get an optional AI report** and follow the paid path above. The launcher opens no invoice and makes no payment.
+The first launch creates a dedicated Testnet receiver and private TLS and gateway credentials under the ignored `.env.testnet-stack/` directory. Keep that directory to preserve invoice allocation and recovery. The receiver stores its private keys locally. The gateway receives only the wallet RPC credentials and verifies payments there. When the wallet has synchronized, select **Payment and log → Critical Leak → Get an optional AI report** and follow the paid path above. The launcher opens no invoice and makes no payment.
 
 #### Start the local Testnet invoice gateway manually
 
@@ -169,7 +170,7 @@ for the next step.
 | Wallet import coverage | Review the request features and versioned imports for exact matching cases. Record an untested route locally after comparing the wallet fields. |
 | Get a fix | Use a free diagnosis-specific snippet and check the generated output again. |
 | Get an optional AI report | Open a separate quote with the payment network, price, and finding codes before consenting. |
-| Compare servers | For a detected timeout or sync error, compare allowed public lightwalletd targets. The result shows height and server-side RPC time and identifies the fastest verified response in that run. |
+| Compare servers | For a detected timeout or sync error, compare allowed public lightwalletd targets. The comparison shows the public endpoints, observed heights, branches and server-side RPC times. It explains incomplete verification and ranks only verified responses. Set `TEST_REFERENCES` or `MAIN_REFERENCES` to two independently operated reference hostnames for the selected network. |
 
 The Privacy Leak Score prioritizes review of detected signals. A score of
 zero can coexist with an invalid payment or an unrecognized leak.

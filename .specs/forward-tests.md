@@ -199,3 +199,7 @@ the deployment account. Preserve anonymous HTTPS access, Testnet availability,
 and consent-rejection evidence. Then record a consented fresh paid invoice
 and reopen it on another instance. Reopening a prior order establishes
 read-path recovery for that order.
+
+For FT01c display review, check the target hostname and port, observed heights,
+branches and RPC timing. Compare the incomplete reason to the reference
+configuration and retain any separately labeled HTTPS observation.

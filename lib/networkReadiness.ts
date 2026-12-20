@@ -41,7 +41,11 @@ export function compare(
   if (Math.min(a.height, b.height) - target.height > 10) return 'LAGGING'
 }
 async function info(host: string) {
-  const [meta, block] = await Promise.all([rpc(host, 'GetLightdInfo'), rpc(host, 'GetLatestBlock')])
+  const read = () => Promise.all([rpc(host, 'GetLightdInfo'), rpc(host, 'GetLatestBlock')])
+  let [meta, block] = await read()
+  // One new block can arrive between two concurrent reads.
+  if (meta.nums.get(7) !== undefined && block.nums.get(1) !== undefined &&
+      meta.nums.get(7) !== block.nums.get(1)) [meta, block] = await read()
   const height = Number(meta.nums.get(7))
   if (!Number.isSafeInteger(height) || height <= 0 || height !== Number(block.nums.get(1)))
     throw Error('wire')
@@ -74,7 +78,9 @@ export async function checkNetwork(net: Network, txid?: string, serverId: 'zecro
       branch: /^[a-f0-9]{8}$/.test(target.branch) ? target.branch : undefined,
     }
     if (target.chain !== net)
-      return response({ code: target.chain ? 'WRONG_NETWORK' : 'INSUFFICIENT_DATA' })
+      return response({ ...base, ...(target.chain
+        ? { code: 'WRONG_NETWORK' }
+        : { code: 'INSUFFICIENT_DATA', evidence: 'TARGET_OBSERVATION_INCOMPLETE' }) })
     if (txid) {
       const data = await rpc(
         source,
@@ -94,7 +100,7 @@ export async function checkNetwork(net: Network, txid?: string, serverId: 'zecro
       new Set([...refs, source]).size !== 3 ||
       refs.some((h) => !/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(h))
     )
-      return response({ ...base, code: 'INSUFFICIENT_DATA' })
+      return response({ ...base, code: 'INSUFFICIENT_DATA', evidence: 'REFERENCES_NOT_CONFIGURED' })
     try {
       const observations = [target, ...(await Promise.all(refs.map(info)))]
       const common = Math.min(...observations.map((x) => x.height))
@@ -109,13 +115,14 @@ export async function checkNetwork(net: Network, txid?: string, serverId: 'zecro
       return response({
         ...base,
         code,
+        evidence: code === 'INSUFFICIENT_DATA' ? 'OBSERVATIONS_INCONCLUSIVE' : undefined,
         lag:
           !code || code === 'LAGGING'
             ? Math.min(observations[1].height, observations[2].height) - target.height
             : undefined,
       })
     } catch {
-      return response({ ...base, code: 'INSUFFICIENT_DATA' })
+      return response({ ...base, code: 'INSUFFICIENT_DATA', evidence: 'REFERENCE_CHECK_FAILED' })
     }
   } catch (e) {
     const msg = e instanceof Error ? e.message : ''
@@ -126,11 +133,12 @@ export async function checkNetwork(net: Network, txid?: string, serverId: 'zecro
         const res = await fetch(fallback, { redirect: 'error', signal: AbortSignal.timeout(2500) })
         const data = await res.json()
         if (res.ok && data.network === net && Number.isSafeInteger(data.height) && data.height > 0)
-          return response({ code, source: new URL(fallback).hostname, fallbackHeight: data.height })
+          return response({ code, fallbackSource: new URL(fallback).hostname, fallbackHeight: data.height })
       } catch {
         /* retain the original error */
       }
     }
-    return response({ code, tx: txid ? 'UNKNOWN' : undefined })
+    return response({ code, evidence: code === 'INSUFFICIENT_DATA' ? 'TARGET_OBSERVATION_INCOMPLETE' : undefined,
+      tx: txid ? 'UNKNOWN' : undefined })
   }
 }

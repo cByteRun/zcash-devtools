@@ -39,7 +39,7 @@ it('renders example choices with an empty editor and no fixture values', () => {
   expect(html).toContain('Synthetic examples')
   expect(html).not.toContain('SYNTHETIC_INV_014')
   expect(html).not.toContain('DEMO_NOT_A_REAL_VIEWING_KEY')
-  expect(html).toContain('Check Zcash logs and payments')
+  expect(html).toContain('Verify the checkout QR')
 })
 it('C01 · redaction and recheck', () => {
   for (const value of [...leaks, v.synthetic.wif]) {
@@ -422,13 +422,33 @@ it('C15 · gRPC failure, fallback height, and fallback txid exclusion', async ()
   const result = await network.fetch(new Request(origin + '?network=test&serverId=zecrocks'))
   expect(await result.json()).toMatchObject({
     code: 'RPC_TIMEOUT',
-    source: 'height.invalid',
+    source: 'testnet.zec.rocks',
+    fallbackSource: 'height.invalid',
     fallbackHeight: 4726100,
   })
   const payload = { network: 'test', serverId: 'zecrocks', txid: '00'.repeat(32), consent: true }
   expect((await network.fetch(post({ ...payload, consent: false }))).status).toBe(400)
   expect(await (await network.fetch(post(payload))).json()).toMatchObject({ tx: 'UNKNOWN' })
   expect(fallback).toHaveBeenCalledTimes(1)
+})
+it('C15 · retries a moving tip and reports missing references alongside the observed height', async () => {
+  vi.stubEnv('TEST_REFERENCES', '')
+  let blockReads = 0
+  const rpc = vi.spyOn(grpc, 'rpc').mockImplementation(async (_, method) => {
+    if (method === 'GetLightdInfo') return fields(Buffer.concat([
+      Buffer.of(34, 4), Buffer.from('test'),
+      Buffer.of(50, 8), Buffer.from('42e13092'),
+      Buffer.of(56, 42),
+    ]))
+    if (method === 'GetLatestBlock') return fields(Buffer.of(8, ++blockReads === 1 ? 41 : 42))
+    throw Error('Unexpected RPC')
+  })
+  const response = await network.fetch(new Request(origin + '?network=test&serverId=zecrocks'))
+  expect(await response.json()).toMatchObject({
+    source: 'testnet.zec.rocks', height: 42, branch: '42e13092',
+    code: 'INSUFFICIENT_DATA', evidence: 'REFERENCES_NOT_CONFIGURED',
+  })
+  expect(rpc).toHaveBeenCalledTimes(4)
 })
 it('C15 · txid lookup sends one request in wire byte order', async () => {
   config()

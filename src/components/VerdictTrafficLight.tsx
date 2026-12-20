@@ -130,9 +130,8 @@ export function VerdictTrafficLight(p: Props) {
     ? new URL(p.audit.copy.trim())
     : null
   const comparing = !!p.reference.trim()
-  const recipient = !secret && (p.audit.kind === 'Address' || payment)
-    ? decodeAddress(payment ? payment.pathname || payment.searchParams.get('address') || '' : p.audit.copy.trim())
-    : undefined
+  const address = payment ? payment.pathname || payment.searchParams.get('address') || '' : p.audit.copy.trim()
+  const recipient = !secret && (p.audit.kind === 'Address' || payment) ? decodeAddress(address) : undefined
   const orderMatches = p.comparison?.length === 0
   const canShare = !comparing || orderMatches
   const title = validLink ? 'Payment link passed format checks' : secret
@@ -220,6 +219,7 @@ export function VerdictTrafficLight(p: Props) {
         {typeof recipient === 'object' && (
           <details>
             <summary>Recipient and receiver types</summary>
+            {!payment && <code className={c.recipientAddress}>{address}</code>}
             <p>{recipient.net === 'test' ? 'Testnet' : 'Mainnet'} · {recipient.kind}</p>
             <ul>{recipient.receivers.map((receiver) => <li key={receiver}>{receiver}</li>)}</ul>
             <p>The wallet chooses the transaction inputs and the receiver it uses.</p>

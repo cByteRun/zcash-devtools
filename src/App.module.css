@@ -899,3 +899,34 @@ main.wrap {
 }
 .qrDiff th:first-child { width: 24%; }
 .qrDiff tr[data-different='true'] { background: #fff1ed; color: #842117; }
+
+.recipientAddress {
+  display: block;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.qrVerdict {
+  scroll-margin-block: 16px;
+}
+
+@media (max-width: 540px) {
+  .qrExamples {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .qrExamples button,
+  .examplePicker button,
+  .qrForm button {
+    min-height: 44px;
+  }
+  .qrExamples button {
+    padding-inline: 8px;
+    font-size: 0.88rem;
+    white-space: normal;
+  }
+  .qrForm input[type='file'] {
+    width: 100%;
+    min-width: 0;
+  }
+}

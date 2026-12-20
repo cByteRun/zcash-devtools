@@ -70,7 +70,15 @@ export type Audit = { incident?: ReturnType<typeof import('../src/engine/inciden
 export const priority = (code: Code) =>
   (({ BLOCK: 'P0', WARN: 'P1', UNKNOWN: 'P2' }) as const)[rules[code][0]]
 export type Flag = { code: Code; priority: 'P0' | 'P1' | 'P2' }
+export const networkEvidence = {
+  REFERENCES_NOT_CONFIGURED: 'Two distinct reference servers must be configured.',
+  REFERENCE_CHECK_FAILED: 'A required node or common-height block could not be read.',
+  OBSERVATIONS_INCONCLUSIVE: 'Heights, branches or common-height hashes could not establish agreement.',
+  TARGET_OBSERVATION_INCOMPLETE: 'The server did not return consistent network and height data.',
+} as const
 export type NetResult = {
+  evidence?: keyof typeof networkEvidence
+  fallbackSource?: string
   code?: Code
   source: string
   latency: number

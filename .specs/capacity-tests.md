@@ -590,3 +590,49 @@ run passed all six checks across desktop and mobile viewports. Presets and
 order transitions produced an automatic verdict. Switching between different
 QR sizes preserved the manual check button's position relative to the input
 panel. Dense QR check p95 was 25 ms desktop and 24 ms mobile (20 checks each).
+
+### C13–C15 · Server comparison evidence
+
+Expect a matching positive tip after at most one retry for differing heights.
+Without configured references, show each allowlisted endpoint with its observed
+height, branch and RPC time and explain why verification is incomplete. Do not
+rank an incomplete result. A fallback must display its HTTPS hostname and
+retain the original gRPC status and target. In C08 browser coverage, display
+only versioned or user-recorded wallet imports and expose the validated
+recipient locally.
+
+### 2026-12-20 UTC · Live server display spot check
+
+Local working tree based on `e48d794fdf5ae57416308a115a928f489ac36a6a`.
+Node 24.21.0 and bundled headless Chromium 156.0.8078.4. The production preview
+compared two actual Testnet gRPC targets at 1440 px and 375 px with no browser
+request interception. Both displayed height 4,764,194 and branch `42e13092`.
+Target RPC timings were 352/300 ms for zec.rocks and 715/669 ms for FastZ,
+respectively. The browser showed the incomplete verification reason without
+placeholder values. A separate RPC probe found one of the configured
+references returned errors for GetLightdInfo, GetLatestBlock and GetBlock.
+This spot check establishes target reachability and the incomplete display
+path. The full FT01c window remains open.
+
+A second live run on the final UI at 375 px showed both Testnet endpoints at
+height 4,764,199 and both Mainnet endpoints at 3,695,045. All four reported
+branch `42e13092` and displayed their measured RPC times. Each comparison
+reported incomplete independent verification.
+
+On Node 24.21.0, `pnpm test` passed 128 tests, `pnpm run build` succeeded,
+and `pnpm run test:bundle` matched 30 vectors. The final bundle digest was
+`aac52c168d7121789c7140898f7f4f50a8bd328ae44bc339bab7de93a0c1d701`.
+`pnpm run test:browser` passed all 52 cases. The 256 KiB browser p95 was
+101.5 ms on desktop and 107.8 ms on mobile.
+
+### C08 · Mobile checkout presentation
+
+At widths of 320, 375, 430 and 768 CSS pixels, the stale QR example should be fully visible on arrival. Its result heading should receive focus and be fully visible without a manual scroll. Generating a replacement should focus the visible recheck button. Rechecking by keyboard should focus the PASS heading. The document should fit the viewport width. Phone-width example buttons should be at least 44 CSS pixels tall.
+
+#### Observed · 2026-12-20 UTC
+
+Working tree based on `e48d794fdf5ae57416308a115a928f489ac36a6a`, with uncommitted changes. Standalone SHA-256 `bbcef1b886ba165e75d05b311e00fa025a31baed8e1942b78c7167cda20629e9`. Node 24.21.0, pnpm 10.33.1, headless Chrome 155.0.8059.39. At 375 × 815, the standalone verdict heading began 279 px from the top of the viewport and the review action fit between 663 px and 708 px. [Entry screenshot](../evidence/2026-12-20-mobile-entry.png) · [Verdict screenshot](../evidence/2026-12-20-mobile-verdict.png).
+
+The local judge preview probe returned 200 for the page and Testnet availability, and rejected the unconsented request with HTTP 400 and no session cookie. The run covered loopback only. The prior wallet observations and paid FT02 run remain tied to their recorded revisions. The mobile audit used emulated viewport sizes.
+
+`pnpm test` passed 128 tests. `pnpm run build` passed with a Vite bundle-size warning. `pnpm run test:bundle` matched 30 entries. `pnpm run test:checkout` returned PASS. `CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser` passed 53 tests, with the mobile-only test skipped in the desktop project. All four widths passed the mobile test, including visibility of the review action, keyboard recheck, and no horizontal document overflow. Browser p95 at 256 KiB was 124.3 ms desktop and 130.5 ms mobile. Dense QR p95 was 21 ms desktop and 23 ms mobile.

@@ -22,7 +22,7 @@ React and TypeScript strict mode use CSS Modules. Zod validates structured reque
 
 **Preflight.** Input → Worker → redaction and findings → deterministic verdict → correction → repeat check. Editing invalidates stale responses. After asset load, F1.1–F1.4 can run offline. The URI checker binds parameter indices to recipients before classifying multi-recipient requests. A passing standalone URI can generate a QR locally. RPC and payment panels occupy the result area.
 
-**Network.** On consent, GET retrieves a target observation and compares it with two eligible references. An HTTPS fallback can supply partial information while preserving the original gRPC status. POST performs an independently consented, manually entered transaction status request to one allowed target. Neither API operation receives diagnostic input or changes the local verdict.
+**Network.** On consent, GET retrieves a target observation and compares it with two eligible references. An incomplete GET can carry an `evidence` reason plus the target height, branch and timing. An HTTPS fallback carries `fallbackSource` and `fallbackHeight` alongside the original gRPC target and status. POST performs an independently consented, manually entered transaction status request to one allowed target. Neither API operation receives diagnostic input or changes the local verdict.
 
 **Report.** With consent, create binds a new provider invoice to the approved code set, network, prompt version, model, and budget. The browser renders the approved ZIP-321 invoice. The report handler polls verified invoice state, then submits to Overpay with the original request and stable idempotency key. Read retrieves the original order. REVIEW can include the reported usage cost from a delivered order whose advice failed validation. Close removes local access when allowed. The external provider must keep output allocation exclusive across instances. [Gateway contract](TRACEABILITY.md#invoice-gateway)
 
@@ -79,6 +79,8 @@ The LOG_METADATA detail reuses the local editor selection callback in
 synthetic artifacts and stdin regression checks outside the application.
 
 ### Rendered checkout QR · F1.3
+
+The app opens the checkout QR screen. At widths up to 900 CSS pixels, completing a check focuses the verdict heading. After generating a replacement, focus returns to the recheck button. These presentation changes use the same local inputs and verdicts.
 
 `CheckoutQr.tsx` reads raster pixels with Canvas and calls
 `inspectCheckoutQr` in `src/engine/checkoutQr.ts`. jsQR supplies the decoded

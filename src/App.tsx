@@ -136,7 +136,7 @@ function Layers() {
 }
 type Panel = 'result' | 'network' | 'compare' | 'transaction' | 'report' | 'rules'
 export default function App() {
-  const [checkoutQr, setCheckoutQr] = useState(false)
+  const [checkoutQr, setCheckoutQr] = useState(true)
   const [handoff, setHandoff] = useState({ id: 0, reference: '' })
   const offline = typeof location !== 'undefined' && location.protocol === 'file:'
   const [text, setText] = useState(''),
@@ -316,11 +316,11 @@ export default function App() {
           <Layers />
         </div>
         <nav className={c.qrExamples} aria-label="Preflight checks">
-          <button type="button" className={c.secondary} aria-pressed={!checkoutQr} onClick={() => setCheckoutQr(false)}>
-            Payment and log
-          </button>
           <button type="button" className={c.secondary} aria-pressed={checkoutQr} onClick={() => setCheckoutQr(true)}>
             Verify checkout QR
+          </button>
+          <button type="button" className={c.secondary} aria-pressed={!checkoutQr} onClick={() => setCheckoutQr(false)}>
+            Payment and log
           </button>
         </nav>
         <div hidden={!checkoutQr}>
