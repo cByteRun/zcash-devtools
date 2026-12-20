@@ -1,32 +1,48 @@
-# ZecShield Guard Traceability
+# ZecShield Guard · Rule map
 
-Version 1 keeps stable rule and test identifiers. Capacity tests use known inputs. Forward tests exercise fixed builds on fresh observations. [Product contract](FUNCTIONALITY.md) · [Rules and formulas](MATH-SPEC.md) · [Architecture](ARCHITECTURE.md)
+## Checkout release decision trace
 
-| Rule and input | Computation and invariant | Implementation | Evidence |
-|---|---|---|---|
-| F1.1 · log, JSON, environment fragment | [M01](MATH-SPEC.md#m01), I01 | `src/engine/privacyScanner.ts`, `src/engine/localMasker.ts`, `src/components/PreflightInput.tsx` | C01–C02, C16, FT01a |
-| F1.2 · address, URI, memo, txid in logs | [M02](MATH-SPEC.md#m02), I02 | `src/engine/privacyScanner.ts`, `src/components/VerdictTrafficLight.tsx` | C03–C04, FT01a |
-| F1.3 · ZIP-321 payment URI | [M03](MATH-SPEC.md#m03), I03 | `src/engine/compatEngine.ts`, `src/engine/address.ts` | C05–C08, FT01b |
-| F1.4 · address, network, epoch | [M04](MATH-SPEC.md#m04), I04 | `src/engine/address.ts`, `src/engine/compatEngine.ts` | C09–C12, FT01b |
-| F1.5 · selected target and references, consented txid | [M05](MATH-SPEC.md#m05), I05 | `src/components/NetworkStatusPill.tsx` → `src/api.ts` → `api/network.ts` → `lib/networkReadiness.ts` and `lib/grpc.ts` | C13–C15, FT01c |
-| F2.1 · selected findings, invoice, payment, AI receipt | [M06](MATH-SPEC.md#m06), [M07](MATH-SPEC.md#m07), I06–I08 | `src/components/IncidentReportCard.tsx` and `src/engine/zip321Builder.ts` → `api/ai-report.ts` → `lib/reportGuard.ts`, `receipt.ts`, `payment.ts`, `overpay.ts`, and `economics.ts` | C16a–f, FT02 |
+Start with **F1.3**. A checkout can display a valid ZIP-321 link and a stale QR at the same time. [Compare the pixels](../evidence/screens/stale.png), [recheck the repair](../evidence/screens/fixed.png) and [repeat in CI](../OPERATIONS.md#ci-and-typescript).
 
-M00 combines F1.1–F1.4 in `src/engine/decide.ts`. Check C01, C02, C15, and FT01. `src/App.tsx` sends the local request to `src/preflight.worker.ts`. Shared schemas live in `shared/contracts.ts`. Client entries include the Web Worker, SDK, stdin CLI, and GitHub Actions. The golden corpus compares their verdicts and codes. [Capacity tests](capacity-tests.md) · [Forward tests](forward-tests.md) · [Browser acceptance](USE-CASES.md)
+Read each row from input to evidence. **M** defines the calculation, **I** the invariant. [C cases](capacity-tests.md) specify repeatable checks. [FT cases](forward-tests.md) define independent tests. The final column links to recorded runs with their own scope and dates.
+
+| Feature and input | UI and integration | Rule and implementation | Checks and plan | Observed evidence |
+|---|---|---|---|---|
+| **F1.3 · Displayed QR** and independent Testnet order | [CheckoutQr](../src/components/CheckoutQr.tsx) · Canvas, jsQR, [PNG CLI](../scripts/checkout-qr.mjs) | [M03](MATH-SPEC.md#m03) · I03 · [Decode](../src/engine/checkoutQr.ts) and [compare fields](../src/engine/compatEngine.ts) | [C08](capacity-tests.md#c08--rendered-checkout-qr-acceptance) · UC14 · [FT01b](forward-tests.md#ft01b-successor-plan--rendered-checkout-qr) | [Amount and memo differ](../evidence/screens/stale.png) → [match](../evidence/screens/fixed.png) |
+| **F1.3 · Link or generator output** | [Builder](../src/engine/zip321Builder.ts) · [SDK](../src/engine/sdk.ts) · [CI](../.github/workflows/privacy-ci.yml) | [M03](MATH-SPEC.md#release-compatibility-evidence) · I03 · [Generator](../scripts/checkout-release.mjs) → [strict CLI](../scripts/privacy-ci.mjs) | [C05–C08](capacity-tests.md#checkout-order-and-route-acceptance--c08-extension) · UC14 · [FT01b](forward-tests.md#ft01) | [Generator matched its fixture](../evidence/verification/2026-12-20-readme.md) |
+| **F1.1 · Secrets** in logs, JSON, HAR or config | [Input](../src/components/PreflightInput.tsx) → [Worker](../src/preflight.worker.ts) · local only | [M01](MATH-SPEC.md#m01) · I01 · [Scan](../src/engine/privacyScanner.ts) → [mask copy](../src/engine/localMasker.ts) | [C01–C02](capacity-tests.md#c01--har-and-escaped-authorization) · C16 · UC01 · [FT01a](forward-tests.md#ft01) | [Secret](../evidence/screens/private.png) → [duplicate remains](../evidence/screens/redacted.png) |
+| **F1.2 · Metadata** in support records | [Review line](../src/components/VerdictTrafficLight.tsx) · [support export](../src/components/IncidentReview.tsx) | [M02](MATH-SPEC.md#m02) · I02 · [Metadata](../src/engine/privacyScanner.ts) and [incident context](../src/engine/incident.ts) | [C03–C04](capacity-tests.md#c03--c08--source-informed-support-ticket) · UC01/15 · [FT01a](forward-tests.md#ft01) | [Synthetic controls](../evidence/forward/2026-12-19-category-vi-checkpoint.md#functionality-and-privacy) |
+| **F1.3/F1.4 · Wallet import and address** | [Receiver details](../src/components/VerdictTrafficLight.tsx) · [W1/W5 import data](../src/engine/walletObservations.json) | [M03](MATH-SPEC.md#m03) · [M04](MATH-SPEC.md#m04) · I03–I04 · [Decode](../src/engine/address.ts) → [TEX and NU8](../src/engine/compatEngine.ts) | C01, C08–C12 · UC13 · [FT01b](forward-tests.md#local-ft01-checkpoint-and-wallet-observation) | [Two wallet builds](../evidence/forward/2026-12-19-category-vi-checkpoint.md#use-of-zcash--wallet-observations) · [Zkool replay](../evidence/forward/2026-12-20-wallet-network-payment-replay.md#wallet-import) |
+| **F1.1–F1.4 · Local verdict** | [App](../src/App.tsx) → [Worker](../src/preflight.worker.ts) · [shared contract](../shared/contracts.ts) | [M00](MATH-SPEC.md#m00) · I01–I04 · [Aggregate findings](../src/engine/decide.ts) | C01–C12, C15 · UC01–04 · FT01a/b | [G28, 30 Worker matches and p95](capacity-tests.md#documentation-replay--2026-12-20-utc) |
+| **F1.5 · Node or manual transaction ID** | [Network panel](../src/components/NetworkStatusPill.tsx) → [client](../src/api.ts) → [GET/POST](../api/network.ts) | [M05](MATH-SPEC.md#m05) · I05 · [Readiness](../lib/networkReadiness.ts) → [lightwalletd](../lib/grpc.ts) | [C13–C15](capacity-tests.md#c13c15--server-comparison-evidence) · UC05–06 · [FT01c](forward-tests.md#ft01) | [12 incomplete node checks](../evidence/forward/2026-12-20-wallet-network-payment-replay.md#rpc) |
+| **F2.1 · Invoice and payment** | [Consent and QR](../src/components/IncidentReportCard.tsx) → [report API](../api/ai-report.ts) → [zecd](../lib/zecdInvoices.ts) | [M06](MATH-SPEC.md#m06) · I06 · [Payment](../lib/payment.ts) and [receipt](../lib/receipt.ts) | C16a–e · UC07–11 · [FT02](forward-tests.md#ft02) | [Confirmed Testnet payment](../evidence/forward/2026-12-19-ft02-browser.md#paid-browser-run--local-result) |
+| **F2.1 · Approved codes and priorities** | [Report card](../src/components/IncidentReportCard.tsx) → [API](../api/ai-report.ts) → [Overpay](../lib/overpay.ts) | [M06](MATH-SPEC.md#m06) · [M07](MATH-SPEC.md#m07) · I07–I08 · [Validation](../lib/reportGuard.ts) and [cost](../lib/economics.ts) | [C16a–f](capacity-tests.md#c16cf--review-and-same-invoice-recovery) · UC09–12 · FT02 | [Billed usage](../evidence/forward/2026-12-19-ft02-result.json) · [same-order recovery](../evidence/forward/2026-12-20-wallet-network-payment-replay.md#payment-and-judge-access) |
+
+[Browser scenarios](USE-CASES.md) · [Capacity assertions](../tests/capacity.test.ts) · [Golden cases](../tests/golden.test.ts) · [Browser tests](../tests/browser.spec.ts) · [Evidence index](../evidence/README.md)
 
 ## Invariants
 
-| ID | Requirement |
-|---|---|
-| I01 | F1.1–F1.4 input and redacted copies stay in the browser. Keep the original separate and matching secrets out of results. |
-| I02 | Co-disclosure indicates possible privacy exposure. Ownership remains unknown. |
-| I03 | Checking does not alter payment fields. A known invalid URI cannot pass. A producer exit 0 in strict single-URI mode establishes supported URI rules for the selected network. Order intent and wallet import evidence have separate acceptance criteria. |
-| I04 | Encoding, network, and ability to fund a payment are distinct. Address structure alone cannot determine transaction composition. |
-| I05 | Network PASS requires sufficient independent evidence. RPC never overrides local BLOCK. Transaction status requires separate consent and does not grant report access. |
-| I06 | Count each confirmed output once. A paid invoice grants one report and free reading while the session is active. Unresolved recovery requires reconciliation. |
-| I07 | The model receives approved codes and priorities. Its response cannot modify F1, execute changes, or initiate a payment. |
-| I08 | Include all charged attempts in cost. TAZ has no revenue, and unknown cost is distinct from zero. |
+- **I01** · F1.1–F1.4 input and redacted copies stay in the browser. Keep the original separate and matching secrets out of results.
+- **I02** · Co-disclosure indicates possible privacy exposure. Ownership remains unknown.
+- **I03** · Checking does not alter payment fields. A known invalid URI cannot pass. A producer exit 0 in strict single-URI mode establishes supported URI rules for the selected network. Order intent and wallet import evidence have separate acceptance criteria.
+- **I04** · Encoding, network, and ability to fund a payment are distinct. Address structure alone cannot determine transaction composition.
+- **I05** · Network PASS requires sufficient independent evidence. RPC never overrides local BLOCK. Transaction status requires separate consent and does not grant report access.
+- **I06** · Count each confirmed output once. A paid invoice grants one report and free reading while the session is active. Unresolved recovery requires reconciliation.
+- **I07** · The model receives approved codes and priorities. Its response cannot modify F1, execute changes, or initiate a payment.
+- **I08** · Include all charged attempts in cost. TAZ has no revenue, and unknown cost is distinct from zero.
+
+## Where each check ends
+
+- **Support.** [Mixed logs](USEFULNESS-AND-CREATIVITY.md#mixed-checkout-logs-and-excerpt-size--december-19-2026-utc) retain late payment defects after masking. Review identifiers at the original line. The reduced export, working copy and [study scorer](../tests/study/) serve different purposes. FT01a needs independent labels, missed-secret and false-block counts, and browser request capture.
+- **Order.** [Checkout QR incident](ARCHITECTURE.md#rendered-checkout-qr--f13) transfers only the expected URI. Verify it against the source order and supply a fresh image. The generator job checks successful stdout. The PNG job checks pixels. Both stop on exit 1 (blocked) or 2 (inconclusive). Raster quality is advisory.
+- **Wallet.** Compare W5 with W1 for the same build, platform, entry route and import stage. [Replay W1–W7](../OPERATIONS.md#replay-wallet-network-and-judge-preview-checks) separately. Mandatory route aggregation and independent merchant setup remain planned for FT01b.
+- **Network.** FT01c needs two independent references at a common height, preserved fallback provenance and a separately consented transaction check. A mined transaction cannot resolve an order mismatch.
+- **Report.** Controlled failures test zero premature inference calls, same-session retries and rejected advice with retained cost. FT02 requires independent allocation, confirmation timing, recovery on a fresh instance and provider reconciliation across attempts. [Participant benefit](USEFULNESS-AND-CREATIVITY.md#usefulness-study) remains a separate question.
 
 ## Invoice Gateway
+
+<details>
+<summary>Provider contract, payment eligibility and zecd Testnet setup</summary>
 
 Use `.env.example` as the configuration reference. `APP_ORIGIN` identifies the allowed origin. Enable at most one of `ENABLE_TESTNET_REPORTS` and `ENABLE_MAINNET_REPORTS`. Set a dedicated `RECEIPT_SIGNING_KEY`, provider `PAYMENT_API_URL` and `PAYMENT_API_KEY`, positive `PAYMENT_CONFIRMATIONS`, `OVERPAY_API_KEY`, `OVERPAY_MODEL`, and `OVERPAY_BUDGET_USD` between $0.01 and $0.99. Keep signing keys stable through recovery. Monitor invoice issuance and provider credit limits. Configure RPC references independently using the reference variables in `.env.example`.
 
@@ -46,127 +62,4 @@ the handler's authorization and 503 behavior. [Startup and smoke checks](../READ
 
 The prior local run used zecd v0.11.0-rc1, private loopback RPC and HTTPS, `NODE_EXTRA_CA_CERTS`, `testnet.fastz.cash:443`, and two confirmations. Verify the public deployment separately. [Implementation](../lib/zecdInvoices.ts) · [Testnet evidence](../evidence/forward/2026-12-19-testnet-zecd.md)
 
-## Product acceptance by rule
-
-Verified rubric weights against the [organizer FAQ](https://buildz.cash/#faq) on 2026-12-19 UTC. Functionality (30%), Use of Zcash (25%), and Usefulness and creativity (20%) total 75%. Category VI names both wallet interoperability and off-chain disclosure. The combined workflow lets a developer prepare a support artifact and resolve a payment defect in the same session. Establish the comparative benefit with V1 and V7 before making an originality claim.
-
-| Rule | User decision and invariant | Evidence required beyond the fixed corpus |
-|---|---|---|
-| F1.1 / I01 | Stop publication, create a local redacted copy, and rerun. The original and copy remain separate, and a mixed log retains the payment finding after masking. | FT01a independent labels, false-block and missed-secret counts, and browser outgoing-request capture. |
-| F1.2 / I02 | Review the remaining addresses, memo, or identifiers before sharing. Address co-occurrence on the same line shows possible disclosure. | FT01a same-line and separate-line controls, and a reviewer check that users understand the warning without inferring ownership. |
-| F1.3 / I03 | Correct the payment request while preserving the intended payee, memo, and amount. A parameter without a matching recipient at its index blocks the URI. Distinct payment findings retain their line positions. Reveal and select the affected line in the editor, confirm the intended amount externally, and rerun. C08 checks viewport visibility and selection after wrapped lines and after redaction. The receipt-free local result for an isolated link identifies its scope and keeps the redacted log available. Review the recipient and amount before generating the QR. W5 supplies versioned examples under the duplicate finding. That detail runs the public W5/W1 examples through the browser SDK. C08 checks actual outcomes, zero requests, and preservation of the active editor and verdict. C08 also exercises strict CLI output separately. | FT01b independent ZIP-321 decisions and a decoded QR byte comparison for a passing URI. Record wallet versions for wallet-specific claims. |
-| F1.4 / I04 | Choose the right network and review TEX funding constraints or Sapling epoch warnings. | FT01b independent ZIP-320 vectors and epoch boundary cases. A versioned wallet run is required to claim a wallet can fund the request. |
-| F1.5 / I05 | Decide whether to use the selected node. Keep the local verdict through a timeout and show fallback provenance. | FT01c compare same-network reference nodes at a common height, preserve incomplete results, and check a separately consented Testnet transaction against an independent source. |
-| F2.1 / I06–I08 | Confirm price and codes, pay once, use an actionable regression step, and reopen the report. | FT02 independently verify the invoice output and confirmation threshold, correlate inference start with the first eligible observation, recover on a fresh instance, and reconcile final provider usage. Measure whether the report adds a regression step beyond F1. The current UI displays the returned order cost. Use provider accounting for any charge outside that order before reporting total incident cost. |
-
-The shared local entry point is M00 through the worker, SDK, CLI, and CI. The deployed service uses only the two serverless handlers mapped above. The historical Testnet run exercised actual payment and inference with a CLI wallet and a local API. Its working tree was unpinned. The frozen forward tests and comparative usefulness study are open. [Prior Testnet run](../evidence/forward/2026-12-19-testnet-zecd.md) · [Comparative study](USEFULNESS-AND-CREATIVITY.md)
-
-## Independent assertions and evidence limits
-
-Expected results in the new capacity checks use literal findings, exact amounts, and provider observations. The tests exercise the local audit entry and serverless handler. They control the external responses and cannot establish live behavior by a wallet, chain, or provider.
-
-| Criteria | Business invariant and new assertion | Outstanding evidence |
-|---|---|---|
-| Functionality (30%) and Usefulness and creativity (20%) | I01–I03. Exact masked artifact preserves the complete broken URI. A second check still blocks with the same payment error. The explicit intended URI passes on Testnet and fails on Mainnet. | Blinded FT01 labels, participant completion time, payment details preserved by participants, and next-action selection. |
-| Use of Zcash (25%) and Functionality (30%) | I06. A missing, underconfirmed, underpaid, overpaid, duplicate, inactive, nonexclusive, or late output results in zero inference calls through the handler. | FT02 output attribution, wallet QR interpretation, provider exclusivity and recovery on distinct runtime instances. |
-| Functionality (30%) and Privacy and security (15%) | I07–I08. Rejected delivered advice stays withheld. Its reported cost and original order remain available on subsequent checks without another purchase. | Provider ledger reconciliation including errors and refunds, and an independent usefulness judgment on actual advice. |
-| Code and documentation (10%) | Assertions run through the documented test command with no provider credentials. | Judge reproduction on a clean checkout and exact submission SHA. |
-
-F1.3 / M03 / I03 / C08 also connects W5 to application output through the optional stdin CLI `--require-uri` check. The README documents this check. The local CLI applies the single-link shape requirement and then delegates to the same SDK. FT01b can independently test whether a developer can attach this check to a generator's output.
-
-The F1.3 W5 detail presents the W1 positive control for the same pinned versions and entry paths. The result is scoped to import and remains separate from M00, M05 and F2. C01 checks both control rows and FT01b covers the evidence replay. [Checkout scope](USEFULNESS-AND-CREATIVITY.md#category-vi-scope-decision--checkout-release-checks)
-
-## Checkout release decision trace
-
-The decision rows below refine existing IDs. C cases are capacity acceptance, FT cases are independent plans, and UTC observations are linked separately.
-
-| Decision | Feature, rule, invariant | Validation and evidence |
-|---|---|---|
-| Prepare an artifact for sharing | F1.1/F1.2 · M00–M02 · I01/I02. A supported secret blocks and is masked in a copy. Residual metadata and payment defects remain reviewable. | C01–C04, C07, FT01a, UC01. |
-| Review checkout and walletd support excerpts | F1.1/F1.2 · M01/M02 · I01/I02. Scoped `VK` masking preserves the URI and flags invoice and gateway IDs by category. | C01/C03 and UC01. The separate FT01a data collection remains open. |
-| Review sourced support formats | F1.1/F1.2/F1.3 · M01/M02/M03 · I01/I02/I03. Mask the supported login session marker, flag an invoice database address and walletd scan ID, and keep the missing recipient blocked after masking. | C01/C03 and UC01. FT01a independent replay is planned. [Public artifacts](USEFULNESS-AND-CREATIVITY.md#public-checkout-and-support-artifacts--december-19-2026-utc) |
-| Review mixed checkout logs | F1.1/F1.2/F1.3 · M00–M03 · I01–I03. Scan the full supported input, preserve the late duplicate-amount finding after masking, and review metadata separately from scan or transport failures. | C01/C03 and UC01. The FT01a/b study measures lost context from fixed windows. [Mixed logs](USEFULNESS-AND-CREATIVITY.md#mixed-checkout-logs-and-excerpt-size--december-19-2026-utc) |
-| Correct a request before release | F1.3/F1.4 · M03/M04 · I03/I04. Reject ambiguity and wrong network. Preserve the user's intended fields and encode only the reviewed URI in the QR. | C05–C12, FT01b, UC01. |
-| Interpret wallet behavior | F1.3 · M03 · I03. Match evidence to fixture, build, platform, network, entry path and stage. W5 and W1 are public import observations. | C01 and UC13 validate display. FT01b plans an independent replay. [Original observation](../evidence/forward/2026-12-19-category-vi-checkpoint.md) |
-| Check generator output | F1.3 · M03 · I03. Strict single-URI mode returns 0 only for a passing supported link, 1 for BLOCK or WARN, 2 for UNKNOWN or unsuitable input. | C08 and UC14. FT01b plans independent setup and replay. |
-| Verify the rendered checkout QR | F1.3 · M03 · I03. Browser canvas or CLI PNG pixels feed `checkoutQr.ts` and the shared M03 order fields. Amount and memo drift block. Raster metrics are advisory. | C08 runs the rendered transition, memo and network defects, dense QR, repair, upload and CLI results. FT01b independent merchant replay remains open. |
-| Check order intent | F1.3 · M03 · I03. The browser and CLI call the same SDK comparator for recipient, integer zatoshis and decoded memo. | C08 field mutations and browser recovery from a mismatch. FT01b independent replay is open. |
-| Run the checkout release job | F1.3 · M03 · I03. The wrapper passes successful Testnet generator stdout to the strict reference check. | C08 producer exit, empty output, duplicate amount, amount mismatch and passing control. FT01b independent replay is open. |
-| Check required wallet routes | Planned F1.3 · M03 · I03. Require matching observations for every required import route. | Planned FT01b extension. |
-| Decide whether to investigate an endpoint | F1.5 · M05 · I05. Apply two independent references, report observed target fields with a reason when verification is incomplete, and preserve both target and fallback provenance. | C13–C15, FT01c, UC05/UC06. |
-| Investigate an already submitted payment | F1.5 · M05 · I05. Begin with an empty transaction ID. Consent authorizes one POST to the selected target. Inclusion preserves the independent order verdict. | C15 and UC06. FT01c independently confirms an observed Testnet transaction. |
-| Get and reopen additional guidance | F2.1 · M06/M07 · I06–I08. Require exclusive verified payment, preserve entitlement and count all charged attempts. | C16, FT02, UC07–UC12. Comparative value of the advice is open. |
-
-[Capacity acceptance](capacity-tests.md) · [Forward plans](forward-tests.md) · [Use cases](USE-CASES.md) · [Local candidate verification](USEFULNESS-AND-CREATIVITY.md#w5w1-display-verification--december-19-2026-utc)
-
-F1.2 / M02 / I02 extends C03 and FT01a with the contextual support-ticket fixture
-in `tests/fixtures/examples.ts`. C01 checks the browser redaction and recheck
-while W5 stays blocked. C08 covers the strict isolated payment check.
-
-C01 / C03 verifies the F1.2 metadata detail can select its original source
-line in the locally redacted working copy. The paired F1.2 / F1.3 study scorer
-checks residual exposure, preservation of the reproducer, amount deviation
-and strict CI behavior. This scorer is separate from the application verdict.
-
-The checkout incident walkthrough spans M00–M07 and I01–I08 using existing
-C01/C03 (secret and same-record metadata), C08 (URI, order and QR), C12 (TEX),
-C15 (server failure) and C16 (report consent). It exercises the local worker
-and both existing API entry points. FT01a–c and FT02 remain the independent
-forward tests. [Walkthrough](USE-CASES.md#two-minute-checkout-incident-walkthrough) ·
-[Sources](USEFULNESS-AND-CREATIVITY.md#checkout-incident-source-review--2026-12-19-utc)
-
-### Incident triage
-
-| Input | Path | Coverage |
-|---|---|---|
-| Critical Leak | F1.1/F1.2 · M00–M02 · I01/I02 · privacyScanner → incident → IncidentReview export | C01–C04, FT01a |
-| Metadata Correlation | F1.2/F1.5 · M02/M05 · I02/I05 · incident → NetworkStatusPill → GET /api/network → networkReadiness | C03/C13–C15, FT01a/c |
-| Compatibility Fail | F1.3/F1.4 · M03/M04 · I03/I04 · compatEngine → address → IncidentReview | C07–C12, FT01b |
-| Optional guidance | F2.1 · M06/M07 · I06–I08 · IncidentReportCard → POST /api/ai-report | C16, FT02 |
-
-[Inputs](../tests/fixtures/incidents.json) · [Rules](MATH-SPEC.md#incident-triage)
-
-C01 covers unlabeled English BIP-39 and HTTP credentials through M01.
-C08 and G28 cover indexed ZIP-321 recipients through M03 and M04.
-The release comparator retains single-order semantics. FT01a/b still
-require independently collected samples and versioned wallet evidence.
-
-### After-scan actions
-
-| Action | Trace | Acceptance |
-|---|---|---|
-| Export a support log | F1.1/F1.2 · M00–M02 · I01/I02 · `IncidentReview.supportLog` | C01/C03, FT01a |
-| Wallet import coverage | F1.3/F1.4 · M03/M04 · I03/I04 · `WalletMatrix` and W1/W5 | C08/C12, FT01b |
-| Get a fix | F1.1/F1.3/F1.4 · M01/M03/M04 · I01/I03/I04 · `IncidentReview` examples. F2.1 · M06/M07 · I06–I08 · existing paid review. | C01/C07/C08/C12/C16, FT01a/b and FT02 |
-| Compare servers | F1.5 · M05 · I05 · `App` comparison view → `NetworkStatusPill` → GET `/api/network` | C13–C15, FT01c |
-
-F2.1 / M06–M07 / I06–I08. `api/ai-report.ts` labels retryable payment and
-report phases. `IncidentReportCard.tsx` coalesces manual checks with an
-in-flight background request. C16e/f covers phase labels and retry pacing.
-FT02 retains independent verification of payment, provider order identity
-and final cost, including charged retries.
-
-F1.1 / M01 / I01 / C01 now exercises structured English mnemonic and
-authorization formats. The capacity case compares exact masked copies
-and CLI-safe output. The browser case pairs both format variants with an
-independent ZIP-321 defect and checks for zero outgoing requests. The
-FT01a independent labelling requirement remains applicable.
-
-F1.1 / M01 / I01 extends C01 with HAR name/value records and escaped HTTP
-credentials. M00 receives the complete local input. The worker and SDK use
-the same raw spans as the CLI and CI. M03 still evaluates the payment URI in
-the working copy. See FT01a for the independent format replay.
-
-The replay pack links F1.3 / M03 / I03 / C08 to the FT01b W1–W7 QR vectors and
-separate wallet import routes. F1.5 / M05 / I05 / C13–C15 link the local
-measurement runner to FT01c. F2.1 / M06–M07 / I06–I08 / C16 link the anonymous
-preview check and the separate paid-session recovery to FT02.
-
-### Checkout log to screenshot
-
-F1.1/F1.3/F1.4 · M00–M04 · I01–I04 · C01/C08. Browser worker preflight
-masks the known key. `checkoutFromLog` compares the logged renderer and order
-locally. An explicit handoff carries the expected URI into `CheckoutQr`,
-which compares an independently supplied image. M05–M07, I05–I08 and C13–C16
-retain their existing consent and transport paths. FT01a/b cover independent
-redaction and checkout evidence. FT01c and FT02 retain their separate scope.
+</details>

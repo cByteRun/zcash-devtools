@@ -2,6 +2,8 @@
 
 Use independently sourced ZIP vectors, labeled synthetic secrets, and deterministic provider fixtures. Include inputs near each boundary. Keep fixed-corpus outcomes, observed timings, and future live test results separate. [Traceability](TRACEABILITY.md) · [Fixtures](../tests/fixtures/) · [Forward tests](forward-tests.md)
 
+[Rendered QR](#c08--rendered-checkout-qr-acceptance) · [Mobile](#c08--mobile-checkout-presentation) · [HAR](#c01--har-and-escaped-authorization) · [Server comparison](#c13c15--server-comparison-evidence) · [Paid recovery](#c16cf--review-and-same-invoice-recovery) · [Recorded runs](../evidence/README.md)
+
 | ID | Test input or action | Expected outcome |
 |---|---|---|
 | C01 | Synthetic key, WIF, and seed fields in logs, JSON, and environment fragments. Include one duplicate amount and a check with the browser offline. | BLOCK / SECRET_PATTERN. Copy masks the secret and remains idempotent. Duplicate amount stays visible. No input leaves the tab or is queued for reconnect. |
@@ -11,7 +13,7 @@ Use independently sourced ZIP vectors, labeled synthetic secrets, and determinis
 | C05 | Valid one-recipient ZIP-321 with amount 050, 0.0005, 21000000, or omitted. | PASS and correct integer conversion, or amount absent. |
 | C06 | Duplicate, .5, 50., excess precision, supply limit exceeded, amount plus req-asset. | BLOCK / INVALID_URI without substituting a value. |
 | C07 | Base64url memo with 512 or 513 decoded bytes, padding, invalid alphabet, transparent recipient. | First compatible case passes. Other cases BLOCK / INVALID_MEMO. |
-| C08 | Unknown required field, unknown optional field, valid two-recipient URI, and unmatched indexed or unindexed amount. | BLOCK, PASS, UNKNOWN / UNSUPPORTED_SCOPE, and BLOCK / INVALID_URI respectively. A matching indexed address may follow its amount. |
+| C08 | Unknown required field, unknown optional field, valid two-recipient URI, and unmatched indexed or unindexed amount. | BLOCK, PASS, PASS for [G28](../tests/fixtures/golden.json), and BLOCK / INVALID_URI respectively. The order comparator requires one unindexed recipient. A matching indexed address may follow its amount. |
 | C09 | Independent valid TEX vectors on both networks. | 20 decoded bytes and WARN / TRANSPARENT_INPUTS_REQUIRED. |
 | C10 | Corrupted TEX checksum, invalid length, other network. | Encoding or length BLOCK. Valid TEX on wrong network gives WRONG_NETWORK. |
 | C11 | Supported transparent and Unified formats, damaged encoding, valid unsupported format. | Supported valid inputs pass, damaged forms block, unsupported scope is UNKNOWN. |
@@ -26,6 +28,19 @@ Use independently sourced ZIP vectors, labeled synthetic secrets, and determinis
 | C16e | Lost response, fresh instance, 409, 422, invalid advice, expired session. | Restore using the original key and body. Wait on 409 and reconcile invalid or expired outcomes without a duplicate charge. |
 | C16f | Costs $0.015 and $0.005 with $0.10 hypothetical Mainnet revenue, plus Testnet and unknown-cost cases. | Cost $0.02, net $0.08 and margin 80% only when applicable. No invented margin. An invalid delivered report retains its known usage cost and order in REVIEW. Repeated checks only read the same provider order. |
 
+## Documentation replay · 2026-12-20 UTC
+
+Source `a31c5a33b3b6227af62dfc70031fecc59d038ff6` · Node 24.21.0 · pnpm 10.33.1 · Chrome 155.0.8059.39. Documentation changes only.
+
+| Check | Observed |
+|---|---|
+| C08 · [G28](../tests/fixtures/golden.json) through the [SDK](../src/engine/sdk.ts) | `inspectPayment` returned PASS with no findings. Comparing the same indexed URI against itself with `comparePaymentOrder` returned `null`. The single-order comparator cannot establish a match. |
+| `pnpm test` and `pnpm run test:checkout` | 128 tests passed. The Testnet generator matched its independent order. |
+| `pnpm run build` and `pnpm run test:bundle` | Build passed with a Vite chunk-size warning. 30 Worker matches. Standalone SHA-256 `bbcef1b886ba165e75d05b311e00fa025a31baed8e1942b78c7167cda20629e9`. |
+| `CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser` | 53 passed. The mobile-only focus test skipped desktop and passed on mobile. At 256 KiB, p95 was 125.0 ms desktop and 132.0 ms mobile (100 samples each). Dense QR p95 was 23 ms and 21 ms (20 samples each). |
+
+Mobile uses viewport emulation. This replay used installed dependencies and controlled API responses. It adds no live wallet, network, payment or participant observations.
+
 ## Additional Deployment Checks
 
 - Check GET and POST schemas on a fresh Vercel instance. Both protobuf files must be packaged. A missing file is a configuration failure. Include txid height 0, UINT64_MAX, normal height, absent response, and timeout. Inspect that txid is absent from F2, fallback requests, URLs, cache, and logs.
@@ -34,6 +49,9 @@ Use independently sourced ZIP vectors, labeled synthetic secrets, and determinis
 - Verify one provider order under concurrent requests with the same receipt. Confirm a retry uses the same key and body. Include legacy receipt semantics after a prompt revision.
 
 Use `pnpm test` for controlled cases, `pnpm run test:bundle` for bundled Worker equivalence, and `pnpm run test:browser` for browser rendering and request boundaries. Collect live observations separately. [Browser acceptance](USE-CASES.md)
+
+<details>
+<summary>December 19 migration, earlier builds and regression criteria</summary>
 
 ## pnpm Migration Verification · 2026-12-19 UTC
 
@@ -71,11 +89,13 @@ C08 retains the payment finding on every affected log line. Rechecking after cor
 
 C01/C07 preserve the exact surrounding JSON, address, amount, and benign memo for a secret inside a complete JSON string. A secret-bearing memo masks its encoded value and keeps the rest of the URI for review. C08 shows an explicit amount repair action on the affected line. For C03/C08, each line action focuses the editor, selects the reported row, and reveals it within both the editor scroll area and viewport. Include wrapped rows, jumps in both directions, line 118 after redaction, and a standalone URI below blank rows. The two versioned W5 observations remain context for the failure and do not change the verdict or choose an amount. The expanded W5 finding runs two public Testnet samples on request. C08 expects BLOCK with INVALID_URI and PASS with zero findings, zero diagnostic requests, preservation of the editor and main verdict, and removal of the action on edit. A payment URI checked separately shows a payment-specific PASS and keeps the redacted log available for return.
 
-C08 producer check expects strict exit 0 for a passing Testnet link, exit 1 with INVALID_URI for the duplicate and WRONG_NETWORK for a Mainnet URI, and exit 2 with EXPECTED_URI for empty output, a log line, or two links. None of the replies may echo the input. The README documents the release command.
+C08 producer check expects strict exit 0 for a passing Testnet link, exit 1 with INVALID_URI for the duplicate and WRONG_NETWORK for a Mainnet URI, and exit 2 with EXPECTED_URI for empty output, a log line, or two links. None of the replies may echo the input. See the [generator command](../OPERATIONS.md#ci-and-typescript).
 
 C01 expects the expanded W5 detail to show one W1 matching-recipient and matching-amount row per recorded wallet and the import-stage scope.
 
-### Checkout order and route acceptance · C08 extension
+</details>
+
+## Checkout order and route acceptance · C08 extension
 
 The order comparison is implemented and uses automated C08 mutations. Route aggregation remains planned. Start from a valid single synthetic Testnet URI and its independently frozen order tuple. Each mutation must keep the URI valid where applicable so it exercises business intent rather than syntax.
 
@@ -122,6 +142,9 @@ with Chrome 155.0.8059.39 and access to the local port. C01 passed offline
 in both viewports and the corrected link returned strict CLI exit 0.
 At 256 KiB, click-to-result p95 was 124.4 ms on desktop and 125.0 ms on mobile
 (100 samples each). Independent participant measurements remain open.
+
+<details>
+<summary>Study fixtures, mixed logs, inline examples and editor navigation</summary>
 
 ### C03 / C08 · paired checkout study extension
 
@@ -242,6 +265,8 @@ duplicate amount repair, metadata review, generic input review, and payment-link
 review. The wrapped-log fixture covered upward and downward jumps, and the
 redacted checkout fixture reached line 118.
 
+</details>
+
 ### C08 · Rendered checkout QR acceptance
 
 Current acceptance plan. Check Order A, switch the checkout link to B while
@@ -273,7 +298,7 @@ remain open. This working tree has no submission SHA.
 C01/C03 expect two masked spans in the seed checkout fixture, a preserved
 duplicate amount and same-record RPC metadata. The separate-line control
 must omit the combined metadata warning. C08 covers the builder, QR and
-unsupported indexed request. C12 checks the TEX receiver and funding warning.
+indexed request with a Sapling warning and no matching wallet import record. C12 covers the NU8 boundary. The TEX example requires transparent funding under C09.
 C15 and C16 check separate consent, a controlled RPC timeout, and the outgoing
 code payload with the invoice service disabled in the scenario.
 
@@ -306,6 +331,9 @@ network calls. C07–C12 expect invalid Cyrillic memo and TEX funding results
 together, with a pool warning only for explicit shielded origin. C13–C15
 rank fresh verified targets, exclude incomplete evidence and keep transaction
 lookup on the original target. C16 sends only approved findings after consent.
+
+<details>
+<summary>December 19 triage, Testnet launch, retries and request failures</summary>
 
 ### Incident triage observations · 2026-12-19 UTC
 
@@ -505,7 +533,9 @@ A read of a confirmed invoice may return PAID. Only check can start
 inference. Repeated reads of the resulting report must preserve the
 charge and cause zero additional inference orders.
 
-### C16c–f · review and same-invoice recovery
+</details>
+
+## C16c–f · review and same-invoice recovery
 
 Expect multiple confirmed outputs on a matched invoice to return REVIEW with
 `multiple_outputs` and zero inference calls. For a verified invoice whose
@@ -542,7 +572,7 @@ was `1aa36274a6c515c26082ca633583c024c89baa41cf22bfdee4a5965190501677`.
 See the [separate live incident observation](forward-tests.md#ft02-follow-up-observation--2026-12-20-utc)
 for provider results.
 
-### C01 · HAR and escaped Authorization
+## C01 · HAR and escaped Authorization
 
 Expect BLOCK / SECRET_PATTERN for a synthetic HAR Basic or Bearer credential
 and a quoted JSON credential containing an escaped slash. Assert exact
@@ -559,6 +589,9 @@ unchanged controls. C08 generates the W1–W7 replay PNGs, independently
 compares decoded URI bytes, and runs the PNG CLI on W1, W2, W5 and W7.
 W1/W2 must match the order, W5 must block for invalid payment syntax, and
 W7 must block as a valid payment with the wrong amount.
+
+<details>
+<summary>Checkout log handoff and earlier QR checks</summary>
 
 ### C01/C08 · Observed checkout handoff and QR regression
 
@@ -591,7 +624,9 @@ order transitions produced an automatic verdict. Switching between different
 QR sizes preserved the manual check button's position relative to the input
 panel. Dense QR check p95 was 25 ms desktop and 24 ms mobile (20 checks each).
 
-### C13–C15 · Server comparison evidence
+</details>
+
+## C13–C15 · Server comparison evidence
 
 Expect a matching positive tip after at most one retry for differing heights.
 Without configured references, show each allowlisted endpoint with its observed
@@ -600,6 +635,9 @@ rank an incomplete result. A fallback must display its HTTPS hostname and
 retain the original gRPC status and target. In C08 browser coverage, display
 only versioned or user-recorded wallet imports and expose the validated
 recipient locally.
+
+<details>
+<summary>December 20 live server display observation</summary>
 
 ### 2026-12-20 UTC · Live server display spot check
 
@@ -625,7 +663,9 @@ and `pnpm run test:bundle` matched 30 vectors. The final bundle digest was
 `pnpm run test:browser` passed all 52 cases. The 256 KiB browser p95 was
 101.5 ms on desktop and 107.8 ms on mobile.
 
-### C08 · Mobile checkout presentation
+</details>
+
+## C08 · Mobile checkout presentation
 
 At widths of 320, 375, 430 and 768 CSS pixels, the stale QR example should be fully visible on arrival. Its result heading should receive focus and be fully visible without a manual scroll. Generating a replacement should focus the visible recheck button. Rechecking by keyboard should focus the PASS heading. The document should fit the viewport width. Phone-width example buttons should be at least 44 CSS pixels tall.
 

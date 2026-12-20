@@ -1,10 +1,63 @@
-# Use Cases · Browser Acceptance
+# Use cases · Browser acceptance
 
-The historical acceptance run used revision `57b50022484e03e293802d14101601d9b62e6ee3` on December 19, 2026 UTC. Node 24.21.0, Chrome 155.0.8059.39 headless, Playwright 1.64.0, and a local Vite production preview. Viewports were 1440 × 945 and 375 × 815. Standalone SHA-256 was `de12fbdf20ed28c96b8799a5716d87f34ef0429b073a38ee0a2d39ff70bd5b2b`.
+| Review path | What to verify | Evidence |
+|---|---|---|
+| Checkout · UC14 | A valid link can accompany a stale QR. Repair and recheck the displayed image. | [Mismatch](../evidence/screens/stale.png) → [Match](../evidence/screens/fixed.png) |
+| Privacy · UC01 | Mask the secret while retaining the payment defect. | [Original](../evidence/screens/private.png) → [Copy](../evidence/screens/redacted.png) |
+| Payment · UC11 | Reopen a verified Testnet report on a second process. | [Local paid run](../evidence/forward/2026-12-19-ft02-browser.md#paid-browser-run--local-result) |
 
-Add a stable UC ID and links to the applicable C and FT cases for each new scenario. Record the user action, observable acceptance, environment, and result. Append a dated evidence record when rerunning an existing case. [Traceability](TRACEABILITY.md)
+[Scenario matrix](#scenario-matrix) · [Rule map](TRACEABILITY.md) · [Test results](../evidence/verification/2026-12-20-readme.md) · [Official rubric](BRIEF.md#how-are-the-projects-scored)
 
-| ID | User action | Acceptance criterion | Historical result |
+## Two-minute checkout incident walkthrough
+
+| Time | Action | Expected decision |
+|---|---|---|
+| 0:00–0:30 | Open **Payment and log → Seed and checkout error**, create a redacted copy, and review line 4. | The public test mnemonic and fake UFVK are masked. The client address and timestamp remain for review, and line 5 still has two amounts. |
+| 0:30–1:05 | Check the payment link separately, keep the amount from the reference order, and recheck. Use **Build a payment link** from an empty editor or **Verify checkout QR** for the rendered checkout. | The corrected link passes. A stale QR still fails the independent order comparison. The indexed preset shows a Sapling warning and no matching import record. |
+| 1:05–1:25 | Select **TEX withdrawal** and expand **Recipient and receiver types**. | The receiver is transparent P2PKH. The sender needs transparent funding under ZIP-320. Wallet funding and actual pool selection require separate evidence. |
+| 1:25–1:40 | Select **Unexpected walletd height**, then authorize **Check network**. | The server result is independent of the pasted log. In the capacity replay an RPC timeout yields UNKNOWN and the local finding remains. |
+| 1:40–2:00 | Return to the incident and open **Get an optional AI report**. Review the price, network and codes. | Availability and pricing are checked before purchase. On a verified deployment, allow time for Testnet payment and report recovery beyond the two-minute walkthrough. |
+
+The browser capacity scenario uses controlled responses for the RPC timeout and
+disabled purchases. The [historical Testnet evidence](../evidence/forward/2026-12-19-testnet-zecd.md)
+covers actual payment and inference under its documented setup. [Forward plan](forward-tests.md)
+
+<details>
+<summary>More examples and rehearsal steps</summary>
+
+### UC01 / UC05 / UC13 incident replay
+
+1. Select **Critical Leak**. Review the two matches, open the export preview,
+   download the reduced log and verify the customer and key values are absent.
+   Create a working copy and inspect the remaining memo risk.
+2. Select **Metadata Correlation**. Follow the lookup pair on lines 2 and 3.
+   Open the server panel from the timeout on line 4 and choose **Compare
+   public servers**. An incomplete result must stay out of the recommendation.
+3. Select **Compatibility Fail**. Inspect the invalid memo, TEX funding rule
+   and planned public output. Filter the wallet table. The Node.js encoding
+   example applies only to recipients that support memos.
+
+[Fixture data](../tests/fixtures/incidents.json) · [Acceptance](capacity-tests.md#incident-triage-acceptance-criteria)
+
+### Judge rehearsal
+
+At 1366 × 768, paste a synthetic HTTP request with a Bearer credential and
+run **Check**. Create a redacted copy and verify that the credential value
+is gone. Repeat with a public English BIP-39 test vector without a field
+label. Load **Indexed payment and memo** and show the Sapling warning and
+wallet import evidence. Open **Verify checkout QR**, select **Stale QR
+after order change**, replay Order A and switch back to B. Check the image before and after repair. In the web build, use **Get an optional AI report** to show the finding
+codes, consent and Testnet price. The recorded paid run covers verified
+payment, inference and recovery on a second process.
+[Paid Testnet evidence](../evidence/forward/2026-12-19-ft02-browser.md)
+
+</details>
+
+## Scenario matrix
+
+Each result applies to its recorded build and input. Controlled API responses exercise UI behavior. UC11 records actual payments. [Forward plans](forward-tests.md) track independent acceptance.
+
+| ID | User action | Acceptance criterion | Evidence and limits |
 |---|---|---|---|
 | UC01 · C01, C06 | Open the app, disconnect, scan the mixed log, redact, correct the URI, and rerun. | Secret masked. Duplicate amount remains blocked. Corrected URI passes and generates a local QR. | Passed both viewports. No HTTP requests in the observed interval, excluding the icon asset. |
 | UC02 · C01–C12 | Check all 30 golden cases with their declared networks. Isolate the URI from redacted G30. | Exact statuses and finding codes, including the remaining duplicate amount. No horizontal page overflow. | 60/60 checks and zero API requests. The standalone Worker, SDK, and CLI matched the corpus. |
@@ -16,11 +69,34 @@ Add a stable UC ID and links to the applicable C and FT cases for each new scena
 | UC08 · C16b–c | Request invoice, underpay, and close an expired invoice. | Render the Testnet QR and 0.0005 TAZ URI for a valid invoice. Hide the QR on underpayment. Allow eligible close. | Passed both viewports with substituted responses. Independent wallet decoding remains open. |
 | UC09 · C16c–f | Observe confirmation, delay, generation, review, and the completed report. | Continue checking the same order. Show priority, impact, fix, regression test, and cost. Preserve F1. | Passed both viewports with substituted responses, advice, and cost. |
 | UC10 · C16d–e | Leave the report, reopen it, close it, then try reading again. | Reopen through read. Clearing the session leads to EMPTY and payment reconciliation guidance. | Passed both viewports with substituted responses. |
-| UC11 · FT02 | Pay a real Testnet invoice, receive a report, then recover on a separate instance. | One confirmed output, same Overpay order, repeatable reading and cost. | A prior live API run paid 0.0005 TAZ and recorded $0.00026 in Overpay cost. A frozen browser-based FT02 window remains open. [Testnet evidence](../evidence/forward/2026-12-19-testnet-zecd.md) |
-| UC12 · FT01a, FT02 | Compare manual and Guard workflows, then identify an additional action from the paid report. | Measure time, missed issues, prompts, and incremental paid value. | Open. The synthetic flow shows what remains to fix after redaction. Participant comparison has yet to be run. [Study method](USEFULNESS-AND-CREATIVITY.md#usefulness-study) |
+| UC11 · FT02 | Pay a real Testnet invoice, receive a report, then recover on a separate instance. | One confirmed output, same Overpay order, repeatable reading and cost. | A prior live API run paid 0.0005 TAZ and recorded $0.00026 in Overpay cost. A separate [local browser run](../evidence/forward/2026-12-19-ft02-browser.md#paid-browser-run--local-result) cost USD 0.000222. Public FT02 remains open. [Testnet evidence](../evidence/forward/2026-12-19-testnet-zecd.md) |
+| UC12 · FT01a, FT02 | Compare manual and Guard workflows, then identify an additional action from the paid report. | Measure time, missed issues, prompts, and incremental paid value. | Open. The synthetic flow shows what remains to fix after redaction. The [assisted pilot](USEFULNESS-AND-CREATIVITY.md#moderated-chrome-pilot--december-19-2026-utc) did not establish a benefit. [Study method](USEFULNESS-AND-CREATIVITY.md#usefulness-study) |
 | UC13 · C01, FT01b | Open the duplicate-amount detail and review W5 and W1 on both builds. | Both control rows and the import-stage limit are visible. | Display passed both viewports on the local candidate. Wallet results retain their original observation date. |
-| UC14 · C08, FT01b | Copy the public regression and run the single-URI check against synthetic generator output. | Public control passes. Valid Testnet output returns 0. Duplicate amount and wrong network return 1. Empty, log-only and multiple links return 2. Output omits the input. | Automated C08 passed both viewports. Independent generator setup remains open. [Candidate verification](USEFULNESS-AND-CREATIVITY.md#w5w1-display-verification--december-19-2026-utc) |
-| UC14 · inline example revision | Run the public Testnet example in the duplicate-amount detail. | See the actual BLOCK and PASS outcomes while preserving the current input and verdict. Use the README for the generator release check. | See C08 for verification. |
+| UC14 · C08, FT01b | Run W5 and W1 in the duplicate detail without changing the editor. Check [generator output](../OPERATIONS.md#ci-and-typescript) and the [rendered QR](capacity-tests.md#c08--rendered-checkout-qr-acceptance) independently. | W5 blocks, W1 passes. Stale pixels block even with a valid link. Valid Testnet output returns 0. Duplicate amount and wrong network return 1. Empty, log-only and multiple links return 2. Output omits the input. | Automated C08 passed both viewports. Independent generator setup remains open. [Candidate verification](USEFULNESS-AND-CREATIVITY.md#w5w1-display-verification--december-19-2026-utc) |
+| UC15 · C01/C03/C07, FT01a | **Critical Leak → Get a fix** | Show an Express example with a fixed event and status. Preserve the protected preview without API calls. | [Playwright](../tests/browser.spec.ts) checks the UI. The developer must apply the snippet and recheck the resulting log. |
+
+## Local fixes and report recovery
+
+UC15 covers the free fix. For UC09, lose the invoice response and select **Check report payment**. The browser distinguishes transport failure from REVIEW, recovers through `read` and shows any known charge. C16d–f test rejected advice and order retention. [Recovery cases](capacity-tests.md#c16cf--review-and-same-invoice-recovery)
+
+UC09 status refresh. With an existing unpaid invoice, **Check the same
+order** displays the last successful check time even if the state stays
+pending. When the gateway sees payment, the UI distinguishes waiting for
+confirmations. A transport failure on `check` preserves that retry action.
+
+UC07–UC09 label the report invoice separately from the free fix and the
+checkout QR. The consent view quotes the configured price before creating
+the invoice. **Check report status** replaces **Check report payment**
+after the payment is verified.
+
+## Earlier runs and team estimates
+
+<details>
+<summary>December 19 browser environments, internal rubric estimates and reruns</summary>
+
+These scores were provisional team estimates for earlier work. The organizers assign the final score.
+
+The historical acceptance run used revision `57b50022484e03e293802d14101601d9b62e6ee3` on December 19, 2026 UTC. Node 24.21.0, Chrome 155.0.8059.39 headless, Playwright 1.64.0, and a local Vite production preview. Viewports were 1440 × 945 and 375 × 815. Standalone SHA-256 was `de12fbdf20ed28c96b8799a5716d87f34ef0429b073a38ee0a2d39ff70bd5b2b`.
 
 ## Jury Rubric Assessment
 
@@ -63,7 +139,7 @@ Standalone SHA-256
   substituted responses. Prior wallet and paid evidence retain their
   original revisions.
 
-Category VI assessment was **76/100**. Functionality 4/5, Use of Zcash 4/5,
+The team’s Category VI estimate for `69707df` was **76/100**. Functionality 4/5, Use of Zcash 4/5,
 Usefulness and creativity 3/5, Privacy and security 4/5, and Code and
 documentation 4/5. The checkout workflow is reproducible and uses a
 versioned wallet discrepancy. Comparative developer outcomes and independent
@@ -109,60 +185,4 @@ the HTTP failure or constraint name. **Walletd transaction scan** identifies
 the ID for manual removal before public posting. All three artifacts are
 synthetic. [Source and fixture comparison](USEFULNESS-AND-CREATIVITY.md#public-checkout-and-support-artifacts--december-19-2026-utc)
 
-## Two-minute checkout incident walkthrough
-
-| Time | Action | Expected decision |
-|---|---|---|
-| 0:00–0:30 | Select **Seed and checkout error**, create a redacted copy, and review line 4. | The public test mnemonic and fake UFVK are masked. The client address and timestamp remain for review, and line 5 still has two amounts. |
-| 0:30–1:05 | Check the payment link separately, keep the amount from the reference order, and recheck. Use **Build a payment link** from an empty editor or **Verify checkout QR** for the rendered checkout. | The corrected link passes. A stale QR still fails the independent order comparison. The indexed payment preset shows the unsupported scope and wallet evidence status. |
-| 1:05–1:25 | Select **TEX withdrawal** and expand **Recipient and receiver types**. | The receiver is transparent P2PKH. The sender needs transparent funding under ZIP-320. Wallet funding and actual pool selection require separate evidence. |
-| 1:25–1:40 | Select **Unexpected walletd height**, then authorize **Check network**. | The server result is independent of the pasted log. In the capacity replay an RPC timeout yields UNKNOWN and the local finding remains. |
-| 1:40–2:00 | Return to the incident and open **Get an optional AI report**. Review the price, network and codes. | Availability and pricing are checked before purchase. On a verified deployment, allow time for Testnet payment and report recovery beyond the two-minute walkthrough. |
-
-The browser capacity scenario uses controlled responses for the RPC timeout and
-disabled purchases. The [historical Testnet evidence](../evidence/forward/2026-12-19-testnet-zecd.md)
-covers actual payment and inference under its documented setup. [Forward plan](forward-tests.md)
-
-### UC01 / UC05 / UC13 incident replay
-
-1. Select **Critical Leak**. Review the two matches, open the export preview,
-   download the reduced log and verify the customer and key values are absent.
-   Create a working copy and inspect the remaining memo risk.
-2. Select **Metadata Correlation**. Follow the lookup pair on lines 2 and 3.
-   Open the server panel from the timeout on line 4 and choose **Compare
-   public servers**. An incomplete result must stay out of the recommendation.
-3. Select **Compatibility Fail**. Inspect the invalid memo, TEX funding rule
-   and planned public output. Filter the wallet table. The Node.js encoding
-   example applies only to recipients that support memos.
-
-[Fixture data](../tests/fixtures/incidents.json) · [Acceptance](capacity-tests.md#incident-triage-acceptance-criteria)
-
-### Judge rehearsal
-
-At 1366 × 768, paste a synthetic HTTP request with a Bearer credential and
-run **Check**. Create a redacted copy and verify that the credential value
-is gone. Repeat with a public English BIP-39 test vector without a field
-label. Load **Indexed payment and memo** and show the Sapling warning and
-wallet import evidence. Open **Verify checkout QR**, select **Stale QR
-after order change**, switch to Order B and check before and after updating
-the QR. In the web build, use **Get an optional AI report** to show the finding
-codes, consent and Testnet price. The recorded paid run covers verified
-payment, inference and recovery on a second process.
-[Paid Testnet evidence](../evidence/forward/2026-12-19-ft02-browser.md)
-
-## Local fixes and report recovery
-
-| ID | User action | Expected result | Verification |
-|---|---|---|---|
-| UC15 · C01/C03/C07 | Run the synthetic Critical Leak example and open **Get a fix**. | Show the Express snippet using a fixed event and response status. Opening the example preserves the protected preview and makes no API calls. The developer applies the change in their application, reproduces the failure, and checks the resulting log. | Playwright checks the displayed snippet, protected preview and request count. Running the snippet in a developer's real Express app is outside this acceptance test. |
-| UC09 · C16e/f recovery | Start an invoice, lose the response, then select **Check report payment**. | Show the request failure separately from an explicit order review. Recover with `read` in the same session. Display a returned cost if the server requests review. | Playwright substitutes a failed request and a REVIEW response. C16d–f separately checks advice rejection and retention of the original server order. See UC11 for live evidence. |
-
-UC09 status refresh. With an existing unpaid invoice, **Check the same
-order** displays the last successful check time even if the state stays
-pending. When the gateway sees payment, the UI distinguishes waiting for
-confirmations. A transport failure on `check` preserves that retry action.
-
-UC07–UC09 label the report invoice separately from the free fix and the
-checkout QR. The consent view quotes the configured price before creating
-the invoice. **Check report status** replaces **Check report payment**
-after the payment is verified.
+</details>

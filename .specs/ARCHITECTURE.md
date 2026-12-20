@@ -7,7 +7,8 @@ One React application, one screen, and two Node.js 24 Vercel Functions. Vite bui
 | Area | Files | Responsibility |
 |---|---|---|
 | Client and application state | `src/App.tsx`, `src/App.module.css`, `src/components/` | Input and network selection, local verdict, optional network panel, consent, and report |
-| Local rule engine | `src/preflight.worker.ts`, `src/engine/` | Deterministic redaction, address and URI validation, network-profile application, and QR rendering |
+| Local rule engine | `src/preflight.worker.ts`, `src/engine/` | Deterministic redaction, address and URI validation, network profiles and QR payload checks |
+| Checkout QR | [CheckoutQr](../src/components/CheckoutQr.tsx), [checkoutQr](../src/engine/checkoutQr.ts), [PNG CLI](../scripts/checkout-qr.mjs) | Canvas and jsQR read the rendered image. The browser and CLI share the order comparison. |
 | Shared contract | `shared/contracts.ts` | Types, strict schemas, rule codes, and diagnostic copy |
 | RPC | `api/network.ts`, `lib/networkReadiness.ts`, `lib/grpc.ts`, `lib/proto/`, `config/` | Target allowlist, gRPC via Node HTTP/2 and TLS, protobuf messages, and reference comparison |
 | Paid report | `api/ai-report.ts`, `lib/http.ts`, `lib/payment.ts`, `lib/receipt.ts`, `lib/reportGuard.ts`, `lib/overpay.ts`, `lib/economics.ts` | Request checks, invoice validation, signed session, safe retries, output schema, and actual cost |
@@ -51,32 +52,15 @@ and use the existing provider idempotency key.
 
 Server handlers enforce route and body shape, same-origin operations where required, and supported targets. Responses are not cached for sessions. Server secrets remain outside Vite client configuration and bundles. Browser requests go to the same origin. No own application database is required. The legacy version 1 session preserves its original inference body. Version 2 requests English advice without changing how existing invoices are identified or read. [M06](MATH-SPEC.md#m06)
 
-## Verification
+## Local state and boundaries
 
-The acceptance matrix covers usability, negative branches, and the rubric. Tests with substituted provider responses establish app behavior under those responses. The earlier local zecd Testnet run demonstrates actual server-side payment and inference. A new frozen public deployment and independent live browser test are open. [Use cases](USE-CASES.md) · [Testnet evidence](../evidence/forward/2026-12-19-testnet-zecd.md)
-
-F1.3 presents the verified single recipient and entered amount in `VerdictTrafficLight` before `localQr` encodes the same URI. M00 carries distinct payment positions to the result, and the report consent boundary projects those findings to unique codes. The browser keeps a temporary redacted log when editing an isolated URI. Result-to-editor actions in `src/App.tsx` select the requested line and measure its visual position at the textarea width before scrolling the editor and page into view. `VerdictTrafficLight` exposes the action for line-bearing findings when the editor is available. The UI reads static W5 evidence from `src/engine/walletObservations.json`, independent of the deterministic rule outcome and the report API. The expanded W5 finding runs two public Testnet URIs through `inspectPayment` in `src/engine/sdk.ts`. The SDK uses M00, and the result component holds the two outcomes in memory until the active finding is removed. The action makes zero requests and writes no files or clipboard data.
-
-The W5 panel also shows how to pass a local generator's output to `scripts/privacy-ci.mjs --require-uri --strict`. That explicit CLI option requires a standalone ZIP-321 URI before it calls the existing SDK. The process emits only status and findings or an input error. The developer owns any file used to hold the generator output and can remove it and verify its absence locally. The command requires no network recipient, consent screen, or API route.
-
-The W5 detail pairs each recorded negative import result with the W1 positive import result from the same local checkpoint. Both rows come from the static bundled evidence. Result display does not infer wallet behavior from an arbitrary pasted URI.
-
-The optional local release gate uses `scripts/privacy-ci.mjs` with strict single-URI mode. It reads generator output on stdin and a bounded reference file with `--expect-uri=order.uri`. Both pass through M03, which shares its field parser with the browser. Only verdicts and field names leave the process through stdout. The checkout study harness runs outside the shipped UI.
-
-The local scanner recognizes walletd's Compose `VK` assignment and flags named invoice and gateway correlation IDs. These inputs stay in the shared browser worker, SDK and CLI path. The persistent picker loads synthetic fixtures or derived links bundled with the web and standalone builds. `App` tracks the selected example while its input is edited or rechecked. A new selection clears the prior original, isolated link, order reference and remote context before running the selected fixture. `src/engine/privacyScanner.ts` also masks supported ZGo session markers, classifies walletd scan IDs and flags BTCPay address details. `src/engine/compatEngine.ts` flags the missing recipient sentinel independently of the masked memo. `PreflightInput` shows static provenance links with no referrer. The public page is the recipient only when the user follows a link. Loading or scanning a fixture keeps values in tab memory. Clear or reload discards the local copy and can be verified by the empty editor. Selecting an example starts the same local worker with Testnet selected.
-
-`scripts/checkout-release.mjs` runs the configured generator without a shell and forwards successful stdout directly to that gate. GitHub Actions exercises the Testnet invoice URI builder against a separately stored synthetic reference. The wrapper suppresses producer stderr and does not persist the generated URI.
-
-`VerdictTrafficLight` offers local order comparison for a passing standalone URI. `App` holds the reference in tab memory and calls `comparePaymentOrder` from the shared SDK, the same function used by the CLI. Clear or reload removes the reference. The separate **Payment already submitted?** action opens `NetworkStatusPill` with an empty transaction field. The existing consented POST sends only the manually entered transaction ID, network, server ID and consent to `api/network.ts`. The handler uses `GetLightdInfo` and `GetLatestBlock` for target context and `GetTransaction` on that target for inclusion. A response shows source and height when available. Order and log text remain local. F2 continues to consume the original finding codes and priorities.
-
-For F1.2, `src/engine/privacyScanner.ts` emits contextual LOG_METADATA findings
-with constant detail and a line number. `src/engine/decide.ts` keeps the first
-occurrence per detail. The existing browser result renders the detail and the
-CLI keeps values out of its output.
-
-The LOG_METADATA detail reuses the local editor selection callback in
-`src/App.tsx`. The paired checkout study kit under `tests/study/` scores
-synthetic artifacts and stdin regression checks outside the application.
+| Component | What it keeps | What leaves the component |
+|---|---|---|
+| [PreflightInput](../src/components/PreflightInput.tsx) | The selected synthetic example stays highlighted during edits. Selecting another resets the original, isolated link, reference and remote context. Clear or reload removes the working input. | Selecting an example starts the local Testnet Worker. Source links suppress the referrer and open only on request. |
+| [Scanner](../src/engine/privacyScanner.ts) and [masker](../src/engine/localMasker.ts) | Original spans for mnemonic lists, headers, HAR, walletd keys and session markers. Metadata keeps the first line per detail. | A local copy preserves neighboring fields. The [SDK](../src/engine/sdk.ts) and CLI omit the source, masked copy and user labels. [M01–M02](MATH-SPEC.md#m01) |
+| [App](../src/App.tsx) and [verdict](../src/components/VerdictTrafficLight.tsx) | A temporary redacted log during isolated link edits, an order reference until clear or reload, and distinct payment positions. Wrapped lines are measured before scrolling and selecting. | The builder sends its URI to the Worker. After review, `localQr` encodes the entered URI. The consent panel deduplicates codes. |
+| [Wallet evidence](../src/engine/walletObservations.json) | W5 and W1 store paired import observations. The public example runs both URIs through `inspectPayment` until the finding is removed. | No network, file or clipboard writes. Observations cannot override the audit. |
+| [Release wrapper](../scripts/checkout-release.mjs) | Runs the producer without a shell, suppresses stderr and forwards successful stdout to [privacy-ci](../scripts/privacy-ci.mjs). | `--strict --require-uri` checks one link. `--expect-uri=order.uri` adds the SDK comparison. Output omits the URI. The caller owns any saved files. |
 
 ### Rendered checkout QR · F1.3
 
@@ -99,71 +83,20 @@ empty reference field. The two API handlers remain
 separate from this flow. A replacement QR goes through `localQr` only after
 recipient and amount review.
 
-The browser payment builder in `src/components/PreflightInput.tsx` sends a
-local URI to `App.tsx` and the existing worker. `decodeAddress` returns
-receiver type names with validated address metadata for the standalone result
-detail in `VerdictTrafficLight.tsx`. These paths use existing request and
-result contracts. The two Node handlers receive the same explicit requests as
-before. [Checkout incident trace](TRACEABILITY.md)
-
 ### Incident review
 
-The browser worker, SDK and CLI call M00. The local audit includes a fixed
-signal summary from `src/engine/incident.ts`. The public SDK and CLI keep
-their existing code-only output. `src/components/IncidentReview.tsx` renders
-the score, export preview, repair examples and exact-case wallet evidence.
-GET /api/network accepts zecrocks and fastz via the static server maps in
-`config/servers.json` and `config/alternates.json`. The optional rpcMs field
-covers the initial target queries. POST remains restricted to zecrocks.
-Each comparison requires independent configured references distinct from
-the target. The same environment variables in `.env.example` apply.
-
-The preflight editor and its primary action precede the example list.
-The local scanner recognizes Basic and Bearer credentials in HTTP
-authorization fields and checks unlabeled English BIP-39 word sequences.
-Indexed payment validation checks the addresses and amounts per recipient.
-The browser order review and PNG release gate keep a single order reference.
+[IncidentReview](../src/components/IncidentReview.tsx) displays the [signal summary](../src/engine/incident.ts), receiver and wallet context, fixes and a reduced export. The preview is built on demand. A new check or leaving the result discards the preview and manual wallet observations. Users control downloaded files and can verify deletion in their download folder.
 
 ### After-scan actions
 
-`VerdictTrafficLight` leads with the local finding and the action to resolve
-it. `IncidentReview` renders the support export, wallet evidence and fixes,
-and opens the comparison view for supported outage patterns. The support
-projection is built when previewed or downloaded. A preview and manually
-recorded wallet observations live in the result component for that check.
-Rechecking or leaving the result discards them. The downloaded file is
-user-owned and can be deleted and checked for absence in the download folder.
-The outage comparison view calls the existing two allowlisted GET targets
-after the user starts it. The report entry opens the existing F2.1 review.
+| Action | Boundary |
+|---|---|
+| Compare public servers | GET uses [zecrocks](../config/servers.json) and [fastz](../config/alternates.json) after user action. Each requires two distinct eligible references. `rpcMs` covers initial target queries. |
+| Payment already submitted? | Open an empty transaction field. With separate consent, POST to the zecrocks route only. `GetLightdInfo` and `GetLatestBlock` supply context for `GetTransaction`. Source and height appear when available. |
+| Optional AI report | [Invoice adapter](../scripts/testnet-gateway.mjs) runs separately over loopback HTTPS. The [launcher](../OPERATIONS.md#run-the-whole-testnet-demo-in-one-terminal) preserves the dedicated wallet and signing material across restarts. |
 
-For local Testnet operation, `scripts/testnet-gateway.mjs` exposes the
-existing `zecdInvoices` handler over loopback HTTPS in a separate process.
-The app still calls it through the configured external invoice interface.
-Use the same dedicated wallet and signing material across restarts.
-[Five-minute check](../README.md#check-in-five-minutes)
+## Verification
 
-`scripts/run-testnet-demo.sh` starts the wallet daemon, loopback invoice
-gateway, and Vite together. It keeps the dedicated Testnet wallet and
-signing material in the ignored local setup directory across restarts.
-[Demo launcher](../README.md#run-the-whole-testnet-demo-in-one-terminal)
+[Playwright](../tests/browser.spec.ts) exercises local flows and controlled provider responses. The [paid browser run](../evidence/forward/2026-12-19-ft02-browser.md#paid-browser-run--local-result) used real Testnet and Overpay on local processes. Public HTTPS acceptance remains open.
 
-F1.1 recognizes English mnemonic words in whitespace-separated text and
-quoted word lists, and in scalar strings with common escaped whitespace.
-HTTP credentials can appear in plain headers, serialized scalar fields,
-Node.js raw header pairs and arrays of distinct header values. The scanner
-uses ranges in the original text to preserve neighboring fields. A matched
-word list collapses to one redaction marker. These formats use the existing
-Worker, SDK and stdin CLI path described under M00.
-
-For F1.1 HAR and quoted HTTP headers, `src/engine/privacyScanner.ts` locates
-source spans and `src/engine/localMasker.ts` applies them. HAR header matching
-does not require the surrounding input to be a single JSON document. The
-worker, SDK and CLI share M01, keeping the source and masked copy local.
-
-The replay utilities are outside the browser and deployment entry points.
-`scripts/wallet-qr-fixtures.mjs` exports public Testnet URI and PNG pairs.
-`scripts/measure-network.mjs` runs the existing GET handler from the
-operator's Node process. It records target RPC timing and readiness separately.
-`scripts/verify-judge-preview.mjs` checks anonymous HTTPS availability and the
-existing F2 consent guard. It submits a synthetic finding with consent false
-and receives no session or invoice.
+The [study kit](../tests/study/) scores artifacts outside the application. Separate [replay utilities](../OPERATIONS.md#replay-wallet-network-and-judge-preview-checks) generate wallet fixtures, time the GET handler and check anonymous access and rejection without consent.

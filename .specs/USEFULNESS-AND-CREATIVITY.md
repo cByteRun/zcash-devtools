@@ -1,14 +1,13 @@
 # Usefulness and Creativity · 20%
 
-A wallet developer preparing a support issue needs to understand both why a payment fails and what the log may expose. A mixed log with a viewing-key marker and two amount parameters tests whether a single workflow can identify and help correct both problems. [Wallet Devtools proposal](https://forum.zcashcommunity.com/t/59218) · [TEX vectors](https://github.com/cryppit/zcash-tex-vectors)
+**A link check can miss the image the buyer scans.** The [synthetic checkout](../evidence/screens/stale.png) shows the correct link alongside an old QR. A screenshot and an independent order let the developer identify the stale amount and memo, repair the renderer and repeat the comparison in CI.
 
-| Baseline | Task comparison |
-|---|---|
-| Manual editor and ZIP specification | Compare time, completion, and preservation of payment details on the same task. |
-| Blockchain explorer and network monitor | Test what can be diagnosed before payment and whether node observations are sufficient for a specific connection. |
-| Payment URI generator | Compare creation of a valid request with diagnosis of a broken request in an existing log. |
-
-The Wallet Devtools proposal already includes privacy-aware logging and ZIP-321 diagnostics. Guard's concrete workflow starts with a pasted support artifact, offers a local redacted copy, and runs the same payment checks again in the browser or CI. The comparative study measures the benefit of that workflow. [Wallet Devtools proposal](https://forum.zcashcommunity.com/t/zcash-wallet-devtools-privacy-aware-debugging-toolkit-for-web-developers/59218)
+| Question | Evidence | Limit |
+|---|---|---|
+| What does this add to existing tools? | [Tool comparison](#developer-tool-comparison) · [QR case sources](#rendered-qr-case-research) | Secret scanning, wallet instrumentation and ZIP-321 validation overlap with existing work. The demonstrated workflow connects an existing incident to a rendered checkout test. |
+| Do wallets interpret the same request differently? | [W5 and W1](../evidence/forward/2026-12-19-category-vi-checkpoint.md#use-of-zcash--wallet-observations) | Different builds and import routes. Camera scanning and settlement need separate evidence. |
+| Did a developer finish faster and safely? | [One assisted pilot](#moderated-chrome-pilot--december-19-2026-utc) | Neither workflow passed end to end. The Guard submission retained a fake key and lost the reproducer. The facilitator supplied the CI command. |
+| What remains to measure? | [Paired tasks](#checkout-study-kit) · [Scoring](#facilitator-handoff-and-paired-analysis) | The five-developer comparison, independent setup and incremental value of paid advice remain open. |
 
 ## Benefit and measurement by action
 
@@ -17,7 +16,7 @@ The Wallet Devtools proposal already includes privacy-aware logging and ZIP-321 
 | Mask and rerun a support artifact | V1/V5/V6 · time to a correct artifact, disclosures and missed payment defects | C01 and the guided walkthrough. Comparative sessions are open. |
 | Interpret a payment finding | V2/V4/V7 · identify the right next action and explain what the wallet evidence covers | W5/W1 versioned import checkpoint and C01 display. Unaided decisions are open. |
 | Add a release check | V3/V5/V6 · time to a working job, rejected mutations and incorrect passes | C08 strict CLI and browser reproduction. The local order-intent check is implemented. Independent setup and participant outcomes are open. |
-| Use paid guidance | Additional testable action and actual inference cost | Historical FT02 API payment and cost. Independent advice assessment is open. |
+| Use paid guidance | Additional testable action and actual inference cost | [Local FT02 payment and cost](../evidence/forward/2026-12-19-ft02-browser.md#paid-browser-run--local-result). Independent advice assessment is open. |
 
 Use the [checkout release decision trace](TRACEABILITY.md#checkout-release-decision-trace) for the exact decision, rule, invariant, and relevant validation. [Functional workflow](FUNCTIONALITY.md#checkout-release-workflow)
 
@@ -29,7 +28,7 @@ Use the [checkout release decision trace](TRACEABILITY.md#checkout-release-decis
 | Create a redacted copy | The key is hidden, and the duplicate amount and remaining metadata stay visible. |
 | Fix the URI and run it separately | The developer confirms the correction while preserving the recipient and intended amount. |
 | Request optional server verification | A timeout remains visible and the local finding is preserved. |
-| Read the paid report | A developer can identify an additional regression check and explain why it matters. |
+| Read the paid report | Ask whether the report supplies a new regression check and why it matters. |
 
 G30 demonstrates the first three steps with synthetic input. The usefulness of a specific wallet integration still requires tests on the relevant wallet version. [Use cases](USE-CASES.md)
 
@@ -54,6 +53,9 @@ For F2 use the historical synthetic `SECRET_PATTERN/P0` case, show the free outp
 
 Use consenting volunteers and only synthetic inputs. Participants see fixtures and the researcher receives only task outcomes and optional feedback. Publish aggregate results and coded rows without account details. Do not record the screen or collect personal wallet data. Delete notes containing participant identifiers after scoring and verify that published rows contain no identifiers. Five developer sessions remain uncollected.
 
+<details>
+<summary>December 19 walkthrough and earlier builds</summary>
+
 ### Moderated walkthrough · December 19, 2026 UTC
 
 One project collaborator reviewed the mixed-log scenario in visible Chrome. The participant recognized a possible secret on the initial screen and identified the duplicated amount and metadata warning after redaction. The next step was unclear with the old **Go to input** label. The facilitator clarified which amount the order intended, isolated and corrected the link, and generated a QR. This session was guided and untimed, and contributes qualitative V7 feedback.
@@ -71,6 +73,11 @@ Working tree based on `e802a43dbd2c6045d1bd679c11919b569461f876`. Standalone SHA
 - `CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser` passed all 16 cases on Chrome 155.0.8059.39. C01 exercised the primary action, highlighted affected line, expanded wallet observations, checked the separate link and returned to the exact redacted log. The 256 KiB click-to-result p95 was 123.0 ms desktop and 126.4 ms mobile viewport, with 100 samples each.
 - `node scripts/privacy-ci.mjs --strict --testnet` returned exit 1 and `BLOCK/INVALID_URI` for W5 via stdin. Removing the second amount gave exit 0 and `PASS`. Both responses omitted the input.
 - W5 observations were imported from the earlier versioned wallet run. No new wallet outcome, payment, inference, comparative timing or independent human result was collected. [Wallet checkpoint](../evidence/forward/2026-12-19-category-vi-checkpoint.md)
+
+</details>
+
+<details>
+<summary>Design rationale, published wallet issues and the W5 regression</summary>
 
 ## Product direction · Turn a support incident into a release check
 
@@ -129,15 +136,20 @@ Research checked on December 19, 2026 UTC. Category VI explicitly includes walle
 
 Follow F1.3, M03, I03, C08 and FT01b. The existing single screen starts with **Create redacted copy** when a secret blocks publication. After recheck, the result points to the duplicate amount and its line. The developer opens the affected URI, gets the intended amount from the order, edits the link and checks it again. Keep the return path to the redacted artifact. Keep wallet versions, entry paths and observed outcomes under the expanded finding. The existing recipient and amount review still gates QR creation.
 
-The versioned finding offers **Run Testnet example**. It evaluates the two public W5 and W1 URIs with the browser SDK and displays the actual verdicts. C08 checks BLOCK with INVALID_URI for the duplicate and PASS for the single amount. The editor, active verdict, and recorded wallet observations retain their scope. The release command remains in the README for integrators.
+The versioned finding offers **Run Testnet example**. It evaluates the two public W5 and W1 URIs with the browser SDK and displays the actual verdicts. C08 checks BLOCK with INVALID_URI for the duplicate and PASS for the single amount. The editor, active verdict, and recorded wallet observations retain their scope. See the [generator command](../OPERATIONS.md#ci-and-typescript).
 
-### Comparative decision
+</details>
+
+## Comparative decision
 
 Keep the existing five-developer crossover and add a second finish point after the edited artifact is handed in. Ask participants to leave behind a local check that detects a recurrence, using their assigned tool and equivalent public fixtures. Provide the baseline editor, local secret search and small URI parser up front. The parser must report duplicate values rather than discarding repetitions. Freeze the baseline and test inputs before sessions. Alternate tool order and report task assignment per coded participant.
 
 Measure time to correct artifact and time to a reproducible check separately. Score a regression check only if it catches the broken case and clears the corrected case. Count original input leakage, incorrect payment fields, unexpected passes, and facilitator hints. Record the first unaided action before hints. Review every paired result, including failures and timeouts. Treat a positive median paired time improvement with no increase in disclosure or payment-field errors as a signal to continue. Five participants provide directional evidence. The paid report has its own test of whether it enables an additional action beyond these free checks.
 
-Usefulness and creativity remains a provisional self-assessment of 3/5 (12/20). Existing evidence supports a relevant failure mode, a guided correction, and a repeatable strict-CLI check. The clipboard workflow supplies an executable check for recurring W5 failures. Comparative task outcomes, unaided next actions, and independent review of paid advice still require participant evidence.
+Usefulness and creativity remains a provisional self-assessment of 3/5 (12/20). Existing evidence supports a relevant failure mode, a guided correction, and a repeatable strict-CLI check. The CLI checks recurring W5 failures. Comparative task outcomes, unaided next actions, and independent review of paid advice still require participant evidence.
+
+<details>
+<summary>Early generator experiments, tooling overlap and proposed acceptance criteria</summary>
 
 ### W5 implementation verification · December 19, 2026 UTC
 
@@ -156,7 +168,7 @@ The W5 replay demonstrates the failure using public controls. The application-ou
 
 The reusable asset is a maintained corpus of independently classified cases and versioned observations tied to wallet, platform, network, entry path, and stage. A shell wrapper by itself requires little time to reproduce. Prioritize a second wallet reproduction and a verified corrected control on both target versions. A wallet form result should report whether recipient and amount match the expected fixture. Keep import, balance, and broadcast separate. An optional endpoint result can answer reachability and synchronization questions. ZIP 280 retains v5 and v6, so absence of a demonstrated v7 path does not by itself make an integration unusable after NU8. [ZIP 280](https://zips.z.cash/zip-0280) · [Zcash Foundation NU8 update](https://zfnd.org/nu8-update/) · [Organizer rubric](https://buildz.cash/#faq)
 
-Keep the provisional 3/5. To support 4/5, pair the existing study with a producer task. The baseline receives an editor, a local secret search, and a URI parser that preserves repeated values. Give both conditions the same synthetic generator and freeze the passing, duplicate-amount, and missing-URI modes ahead of time. End the task when an unattended job correctly accepts and rejects each case. Report time to the first working check, errors in generated payment fields, private data emitted, and correctness of the first unaided action. A case for 5/5 needs repeated independently observed benefit, such as a second integration catching a regression before release while preserving payment intent and avoiding disclosure. A separate paid-report study must establish that readers get an additional testable action.
+For the proposed comparison, pair the existing study with a producer task. The baseline receives an editor, a local secret search, and a URI parser that preserves repeated values. Give both conditions the same synthetic generator and freeze the passing, duplicate-amount, and missing-URI modes ahead of time. End the task when an unattended job correctly accepts and rejects each case. Report time to the first working check, errors in generated payment fields, private data emitted, and correctness of the first unaided action. A case for 5/5 needs repeated independently observed benefit, such as a second integration catching a regression before release while preserving payment intent and avoiding disclosure. A separate paid-report study must establish that readers get an additional testable action.
 
 ### Local verification · December 19, 2026 UTC
 
@@ -169,7 +181,7 @@ Working tree based on `2f4333bbdd32a7c641ff5550aa3d5d0219a07d0b`. Standalone SHA
 
 ## Category VI scope decision · Checkout release checks
 
-A checkout integrator needs to decide whether to ship the payment request their application actually emits. The release check accepts that output from a synthetic order. The browser helps an integrator diagnose an incident and shows how to connect that check to the producer. The Wallet Devtools proposal instruments application-reported wallet and payment events through an SDK and a dashboard. Both projects cover ZIP-321 and privacy-aware diagnostics. Guard's distinct deliverable is a repeatable checkout release test with independently expected output, versioned consumer evidence, and an offline path for private support artifacts. The current CLI enforces a passing single URI. Order-intent assertions and route aggregation are the next implementation boundary. [Wallet Devtools proposal](https://forum.zcashcommunity.com/t/zcash-wallet-devtools-privacy-aware-debugging-toolkit-for-web-developers/59218) · [Category VI](https://buildz.cash/category/developer-tools-infrastructure)
+A checkout integrator needs to decide whether to ship the payment request their application actually emits. The release check accepts that output from a synthetic order. The browser helps an integrator diagnose an incident and shows how to connect that check to the producer. The Wallet Devtools proposal instruments application-reported wallet and payment events through an SDK and a dashboard. Both projects cover ZIP-321 and privacy-aware diagnostics. Guard's distinct deliverable is a repeatable checkout release test with independently expected output, versioned consumer evidence, and an offline path for private support artifacts. The CLI compares a single payment with an independent order. Aggregation across required wallet routes remains planned. [Wallet Devtools proposal](https://forum.zcashcommunity.com/t/zcash-wallet-devtools-privacy-aware-debugging-toolkit-for-web-developers/59218) · [Category VI](https://buildz.cash/category/developer-tools-infrastructure)
 
 ### Category ideas and user evidence
 
@@ -192,11 +204,13 @@ Reddit and organizer sources checked on December 19, 2026 UTC. Posts are qualita
 
 ### Follow-on implementation and acceptance
 
-1. Freeze a synthetic order tuple independently of the producer. Extend the existing strict stdin path to compare exact recipient, decimal amount converted to zatoshis, and decoded memo bytes. Preserve the distinction between absent and zero or empty. Assert that valid URIs with a wrong amount, recipient, or memo fail. Emit findings only. Keep the expected fixture and generated output local. A user who saves either can delete the local files and verify that no copies exist in CI artifacts or logs.
+1. Freeze a synthetic order tuple independently of the producer. Use the strict stdin path to compare recipient, network, integer zatoshis, memo bytes, label and message. Preserve the distinction between absent and zero or empty. Assert that valid URIs with a wrong amount, recipient, or memo fail. Emit findings only. Keep the expected fixture and generated output local. A user who saves either can delete the local files and verify that no copies exist in CI artifacts or logs.
 2. Use the same browser result block. Lead with the first fix for the artifact. Expand the versioned wallet evidence and release command on demand. W5 and W1 show the currently observed import pair. Add W3 as an independent NU8-sensitive candidate only after recording the exact observed fields, import state and an appropriate passing control per required route. Keep protocol observations and the paid incident report out of the release decision.
 3. Freeze one further case with a fresh reviewer in FT01b. Compare a prepared editor-plus-parser baseline against Guard on time to first passing release job, missed regressions, incorrect payment fields, and disclosures. A second checkout integration that independently catches a mutation prior to release would strengthen the 5/5 argument. Retain the 3/5 self-assessment until comparative evidence is available. [Organizer rubric](https://buildz.cash/#faq)
 
-### W5/W1 display verification · December 19, 2026 UTC
+</details>
+
+## W5/W1 display verification · December 19, 2026 UTC
 
 Local candidate based on `2f4333bbdd32a7c641ff5550aa3d5d0219a07d0b`. Standalone SHA-256 `95741913ca6291255f6f7d7659785b74f615c47d9d78c6fbe8447066fba05bdc`. Wallet display data SHA-256 `71c772e05020552e1f961ee5a70f5830d77af5694f9c28af3da65045a499bb2e`. Node 24.21.0, pnpm 10.33.1, Chrome 155.0.8059.39.
 
@@ -217,6 +231,9 @@ Run the matched tasks from the repository root on Node 24. Each uses a public Te
 
 Store synthetic artifacts locally for scoring. Participants submit code and Boolean outcomes to the facilitator during the session. Publish coded rows and aggregate counts with consent. Delete temporary artifacts and local identifying notes after scoring and verify their removal and absence from published material. Freeze the candidate SHA, fixture script digest, tool versions, instructions and time limit before participant sessions. Participant measurements remain open.
 
+<details>
+<summary>December 19 checkout comparison</summary>
+
 ### Checkout comparison checkpoint · December 19, 2026 UTC
 
 Working tree based on `2f4333bbdd32a7c641ff5550aa3d5d0219a07d0b`. Standalone SHA-256 `5090d1bb119c3af118151338dd29c5388bba3a29b9c9f255d76044bb6df0d664`. Study script SHA-256 `e26720cc40329a3c3c2a667b4972b53a8dc78e679cd01343e26c51e9326e1bec`. Node 24.21.0, pnpm 10.33.1, Chrome 155.0.8059.39. This candidate has no separate submission commit.
@@ -225,6 +242,8 @@ Working tree based on `2f4333bbdd32a7c641ff5550aa3d5d0219a07d0b`. Standalone SHA
 - `CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser` passed 18 cases. At 256 KiB, click-to-result p95 was 118.7 ms desktop and 125.3 ms on the mobile viewport, with 100 runs each.
 - The local facilitator replay generated tasks A and B in temporary directories, verified the baseline output and scored known corrected artifacts. The strict order gate passed both controls and rejected duplicate amount, valid wrong amount and empty output. The format-only gate accepted the valid wrong amount in both tasks, and the scorer rejected both checks on that basis. The scorer accepted equivalent decimal strings and rejected a substituted empty memo.
 - The replay used public synthetic Testnet links and software checks. The wallet import evidence remains the dated W5/W1 checkpoint. No new wallet imports, transfers, timed participants, or comparative improvements were observed.
+
+</details>
 
 ## Support-ticket evidence and product scope
 
@@ -242,6 +261,9 @@ unknown. Count detected disclosure categories, missed or false warnings, whether
 the reviewer preserves the intended payment, and task completion time in the
 paired study. A source-informed synthetic case establishes coverage. An
 independent participant comparison is needed to measure the improvement.
+
+<details>
+<summary>Support research, related work and synthetic timing checks</summary>
 
 ## Where integration and support time goes
 
@@ -282,7 +304,9 @@ absolute amount error respectively. Removing the diagnostic caused failure even
 with a clean reproducer and the correct isolated link. These are software
 observations. Independent human timings and any Mainnet effects remain unknown.
 
-### Facilitator handoff and paired analysis
+</details>
+
+## Facilitator handoff and paired analysis
 
 Run the checkout study with five independent wallet or checkout developers.
 Use a 12-minute cap per arm, frozen before recruitment. In both arms, allow
@@ -305,7 +329,7 @@ Participant brief:
 Use the assignment sequence Guard/A, Guard/B, baseline/A, baseline/B, Guard/A
 for the first arm of P01 through P05. Each second arm uses the other condition
 and fixture. The baseline gets the local inspector and ZIP-321 reference.
-The Guard arm gets the offline artifact and README commands.
+The Guard arm gets the offline artifact and [CLI commands](../OPERATIONS.md#ci-and-typescript).
 
 Fill `timeLimitSeconds` and `participants` in a local JSON file. Each participant
 has `id` and ordered `arms`. Each arm has `condition` (guard or baseline),
@@ -332,7 +356,7 @@ unscored timeout handling, and rejection of nonmonotonic timestamps.
 The timings used in these checks were synthetic. No participant result
 has been recorded for this extension.
 
-### Moderated Chrome pilot · December 19, 2026 UTC
+## Moderated Chrome pilot · December 19, 2026 UTC
 
 One participant completed the manual A then Guard B walkthrough in Chrome
 with staged browser forms. Guard standalone SHA-256
@@ -365,6 +389,9 @@ synthetic reproducer, and from a passing isolated link to an order-aware CI
 command. This pilot supplies usability findings. The planned independent
 comparison and the 4/5 usefulness claim remain open.
 
+<details>
+<summary>Incident walkthrough and walletd source notes</summary>
+
 ## Checkout incident walkthrough · December 19, 2026 UTC
 
 Public support discussions illustrate different stages of a failed payment. A user reported an invalid Coinbase Wallet receiving address and later reported that the wallet did not list Zcash for receiving. A Zashi user reported a payment screen stuck on pending. Another Zcash thread reported that a wallet balance and an exchange's transfer status gave different signals. These posts identify user symptoms. They do not establish root cause or the frequency of merchant incidents. [Receiving-address thread](https://www.reddit.com/r/zec/comments/rjodgz/) · [Zashi pending thread](https://www.reddit.com/r/zec/comments/1q9fya1/zashi_transactions_not_working/) · [Exchange and wallet status thread](https://www.reddit.com/r/zec/comments/11hgsum/)
@@ -392,7 +419,9 @@ BTCPay administrators can inspect application logs under **Server Settings → L
 
 ZEC Invoice Preflight already documents merchant-side ZIP-321 validation, fixtures and CLI checking for BTCPay. The overlapping capabilities are part of that proposal and its prototype. The behavior exercised here is investigation of an existing support artifact, local masking while retaining the payment reproducer, and a separate comparison with the intended order. [ZEC Invoice Preflight proposal](https://github.com/ZcashCommunityGrants/zcashcommunitygrants/issues/410)
 
-### Public checkout and support artifacts · December 19, 2026 UTC
+</details>
+
+## Public checkout and support artifacts · December 19, 2026 UTC
 
 The intended user is a merchant integration engineer or wallet support maintainer
 preparing an issue or a checkout regression. The sources below are a targeted
@@ -428,7 +457,7 @@ release decisions and the first action selected. Keep strict CLI replay as a
 separate distribution check. This extends the [FT01 plan](forward-tests.md).
 No participant results have been collected for these cases.
 
-### Mixed checkout logs and excerpt size · December 19, 2026 UTC
+## Mixed checkout logs and excerpt size · December 19, 2026 UTC
 
 A checkout engineer filing a public issue needs to recover the failing operation
 from several components and keep enough context for someone else to reproduce it.
@@ -448,6 +477,9 @@ defect is at line 118. The [walletd fixture](../tests/fixtures/mixed-walletd-sup
 contains 16 lines and 705 bytes. These are two different developer tasks. The first
 is to retain a ZIP-321 reproducer and validate the corrected order. The second is
 to keep transport and scan context while removing the values that affect privacy.
+
+<details>
+<summary>Study design for mixed logs and excerpt size</summary>
 
 #### How to test the value
 
@@ -477,6 +509,8 @@ The checked-in fixtures are capacity exercises. The source reports establish
 that important context can be distributed across services. They do not establish
 that real checkout bundles commonly exceed 256 KiB. Participant time, volume
 distribution and lost-context rates remain unmeasured. [Forward plan](forward-tests.md#ft01ab-mixed-log-study-plan)
+
+</details>
 
 ## Checkout incident source review · 2026-12-19 UTC
 
