@@ -1,4 +1,4 @@
-import { useTranslation, type Translate } from '../i18n'
+import { StableText, useTranslation, type Translate } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import QRCode from 'qrcode'
 import { compareCheckoutPayload, inspectCheckoutQr, maxQrBytes, maxQrPixels } from '../engine/checkoutQr'
@@ -204,16 +204,16 @@ export function CheckoutQr({ initialReference, clearHandoff }: { initialReferenc
     <div className={c.grid}>
       <section className={c.card} aria-label={t("Checkout QR input")}>
         <div id="checkout-examples" className={c.examplePicker} role="group" aria-label={t("Synthetic Testnet checkout examples")} tabIndex={-1}>
-          <small>{t("Synthetic examples · Testnet")}</small>
+          <small><StableText message="Synthetic examples · Testnet" /></small>
           <div>
             {Object.entries(checkoutPresets).map(([key, preset]) => (
               <button key={key} type="button" className={c.link} disabled={busy} aria-pressed={example === key}
-                onClick={() => void loadSample(key as Preset)}>{t(preset.label)}</button>
+                onClick={() => void loadSample(key as Preset)}><StableText message={preset.label} /></button>
             ))}
           </div>
         </div>
         <div className={c.heading}>
-          <h2>{t("Checkout QR")}</h2>
+          <h2><StableText message="Checkout QR" /></h2>
           {(example !== 'upload' || reference || file) && (
             <button type="button" className={c.link} disabled={busy} onClick={() => {
               setExample('upload')
@@ -225,18 +225,18 @@ export function CheckoutQr({ initialReference, clearHandoff }: { initialReferenc
               setResult(undefined)
               setRepairError('')
               setGeneratedReference('')
-            }}>{t("Clear checkout check")}</button>
+            }}><StableText message="Clear checkout check" /></button>
           )}
         </div>
-        <p className={c.inputHelp}>{t("Compare a screenshot with an independent Testnet order. Both stay in your browser.")}</p>
+        <p className={c.inputHelp}><StableText message="Compare a screenshot with an independent Testnet order. Both stay in your browser." /></p>
         {example !== 'upload' && <button type="button" className={c.secondary} disabled={busy}
           onClick={() => { setExample('upload'); setResult(undefined); setSample(''); setGeneratedReference(''); setRepairError('') }}>
-          {t("Use a screenshot")}
+          <StableText message="Use a screenshot" />
         </button>}
         <form className={c.qrForm} onSubmit={(event) => { event.preventDefault(); void check(reference, example === 'upload' ? undefined : sample) }}>
           {example === 'upload' && (
             <label>
-              {t("Checkout QR screenshot (PNG or JPEG)")}
+              <StableText message="Checkout QR screenshot (PNG or JPEG)" />
               <input key={fileReset} type="file" accept="image/png,image/jpeg" disabled={busy} onChange={(event) => {
                 setFile(event.currentTarget.files?.[0])
                 setResult(undefined)
@@ -245,7 +245,7 @@ export function CheckoutQr({ initialReference, clearHandoff }: { initialReferenc
           )}
           {initialReference && example === 'upload' && <p>{t("Expected URI was copied from the log. Verify it against the order before checking the screenshot.")}</p>}
           <label>
-            {t("Expected order payment URI")}
+            <StableText message="Expected order payment URI" />
             <textarea rows={3} value={reference} disabled={busy} onChange={(event) => {
               setReference(event.currentTarget.value)
               setResult(undefined)
@@ -253,7 +253,7 @@ export function CheckoutQr({ initialReference, clearHandoff }: { initialReferenc
             }} />
           </label>
           <button type="submit" ref={checkButton} className={c.primary} disabled={busy || !reference.trim() || (example === 'upload' && !file)}>
-            {t("Check displayed QR")}
+            <StableText message="Check displayed QR" />
           </button>
           {example !== 'upload' && (
             <div className={c.qrPreview}>
@@ -277,7 +277,7 @@ export function CheckoutQr({ initialReference, clearHandoff }: { initialReferenc
         </form>
       </section>
       <section className={c.card} aria-label={t("Checkout QR result")}>
-        <h2>{t("Release result")}</h2>
+        <h2><StableText message="Release result" /></h2>
         <div role="status" className={c.qrResult} data-status={result?.status}>
           {result ? (
             <>

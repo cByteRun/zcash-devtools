@@ -1,4 +1,4 @@
-import { useTranslation } from '../i18n'
+import { StableText, StableTranslation, useTranslation } from '../i18n'
 import { LockKeyhole, ChevronRight, Code2, RefreshCw, ScanLine, Server } from 'lucide-react'
 import type { Audit, Network } from '../../shared/contracts'
 
@@ -34,7 +34,7 @@ export function PreflightInput(p: Props) {
     <section className={c.card}>
       {p.examples.length > 0 && (
         <div className={c.examplePicker} role="group" aria-label={t("Synthetic Testnet examples")}>
-          <small>{t("Synthetic examples · Testnet")}</small>
+          <small><StableText message="Synthetic examples · Testnet" /></small>
           <div>
             {p.examples.map((example) => (
                 <button
@@ -44,17 +44,26 @@ export function PreflightInput(p: Props) {
                   aria-pressed={example.label === p.selectedExample}
                   onClick={() => p.runExample(example)}
                 >
-                {t(example.label)}
+                <StableText message={example.label} />
               </button>
             ))}
           </div>
           <details>
-            <summary>{t("What the examples show and where they came from")}</summary>
+            <summary>
+              <StableText message="What the examples show and where they came from" />
+              <ChevronRight aria-hidden="true" />
+            </summary>
             <ul>
               {p.examples.map(({ label, note, source, sourceLabel }) => (
                 <li key={label}>
-                  <strong>{t(label)}</strong> · {t(note)}{' '}
-                  <a href={source} target="_blank" rel="noreferrer">{t(sourceLabel)}</a>
+                  <StableTranslation>
+                    {(translate) => (
+                      <>
+                        <strong>{translate(label)}</strong> · {translate(note)}{' '}
+                        <a href={source} target="_blank" rel="noreferrer">{translate(sourceLabel)}</a>
+                      </>
+                    )}
+                  </StableTranslation>
                 </li>
               ))}
             </ul>
@@ -62,14 +71,14 @@ export function PreflightInput(p: Props) {
         </div>
       )}
       <div className={c.heading}>
-        <h2>{t("Paste what you want to check")}</h2>
+        <h2><StableText message="Paste what you want to check" /></h2>
         {(p.text || p.original) && (
           <button className={c.link} onClick={p.clear}>
-            {t("Clear")}
+            <StableText message="Clear" />
           </button>
         )}
       </div>
-      <p className={c.inputHelp}>{t("Log, address, or payment link · up to 256 KiB")}</p>
+      <p className={c.inputHelp}><StableText message="Log, address, or payment link · up to 256 KiB" /></p>
       {!p.text && !p.original && (
         <details>
           <summary>{t("Build a payment link")}</summary>

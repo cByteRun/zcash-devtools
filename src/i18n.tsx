@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import messages from './messages.json'
+import c from './App.module.css'
 
 const storageKey = 'zecshield.locale'
 const subtitle = 'Privacy CI for Zcash Payments'
@@ -55,6 +56,24 @@ export function useLanguage() {
 
 export function useTranslation() {
   return useLanguage().t
+}
+
+// Overlay each translation in the same layout box, including inline links.
+export function StableTranslation({ children }: { children: (translate: (message: string) => string) => ReactNode }) {
+  const { locale } = useLanguage()
+  return (
+    <span className={c.stableText}>
+      {options.map(({ locale: option }) => (
+        <span key={option} lang={option} aria-hidden={option !== locale || undefined}>
+          {children((message) => messageFor(option, message))}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+export function StableText({ message }: { message: string }) {
+  return <StableTranslation>{(translate) => translate(message)}</StableTranslation>
 }
 
 export function LanguagePicker({ className }: { className: string }) {

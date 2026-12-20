@@ -1153,3 +1153,117 @@ test('EN / RU / KZ preserve checkout and log state without horizontal overflow',
   await expect(page.getByRole('checkbox', { name: /Я согласен на отправку/ })).toBeVisible()
   expect(requests).toEqual(['GET'])
 })
+
+test('locale changes keep the header, tabs, and first form controls in place', async ({ page }, info) => {
+  const widths = info.project.name === 'mobile' ? [320, 375, 560, 768] : [1024, 1280, 1440]
+  const language = page.getByRole('group', { name: /Language|Язык|Тіл/ })
+  const tabs = page.getByRole('navigation')
+  const checkoutLabels = /Expected order payment URI|Платёжный URI ожидаемого заказа|Күтілетін тапсырыстың төлем URI мекенжайы/
+  const logLabels = /Log, address, or payment URI|Журнал, адрес или платёжный URI|Журнал, мекенжай немесе төлем URI мекенжайы/
+  const getLayout = async (checkout: boolean) => {
+    const anchors = [
+      page.getByRole('banner'), language, page.getByRole('heading', { level: 1 }),
+      tabs.getByRole('button').first(), tabs.getByRole('button').last(),
+      page.getByRole('heading', { level: 2 }).first(),
+      page.getByRole('textbox', { name: checkout ? checkoutLabels : logLabels }),
+    ]
+    return Promise.all(anchors.map((anchor) => anchor.boundingBox()))
+  }
+  await page.goto('/')
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: info.project.name === 'mobile' ? 815 : 945 })
+    for (const checkout of [true, false]) {
+      const tab = checkout ? tabs.getByRole('button').first() : tabs.getByRole('button').last()
+      await tab.click()
+      const english = language.getByRole('button', { name: 'English', exact: true })
+      await english.click()
+      await page.evaluate(() => document.fonts.ready.then(() => undefined))
+      const baseline = await getLayout(checkout)
+      expect(baseline.every((box) => box !== null)).toBe(true)
+      for (const name of ['Русский', 'Қазақша', 'English']) {
+        const button = language.getByRole('button', { name, exact: true })
+        await button.focus()
+        const scrollBefore = await page.evaluate(() => window.scrollY)
+        await page.keyboard.press('Enter')
+        await expect(button).toHaveAttribute('aria-pressed', 'true')
+        await expect(button).toBeFocused()
+        expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+        expect(await getLayout(checkout), `${width}px · ${checkout ? 'checkout' : 'log'} · ${name}`).toEqual(baseline)
+      }
+    }
+  }
+})
+
+test('localized example disclosure keeps one readable label and aligned source rows', async ({ page }, info) => {
+  const widths = info.project.name === 'mobile' ? [320, 375, 560] : [1024, 1440]
+  const locales = [
+    ['English', 'What the examples show and where they came from', 'Checkout bug', 'Stop. Keep this log private', 'Clear'],
+    ['Русский', 'Что показывают примеры и откуда они взяты', 'Ошибка оформления платежа', 'Стоп. Не публикуйте этот журнал', 'Очистить'],
+    ['Қазақша', 'Мысалдар нені көрсетеді және қайдан алынған', 'Төлемді рәсімдеу қатесі', 'Тоқтаңыз. Бұл журналды жарияламаңыз', 'Тазарту'],
+  ] as const
+  await page.goto('/')
+  const language = page.getByRole('group', { name: /Language|Язык|Тіл/ })
+  await page.getByRole('navigation').getByRole('button', { name: 'Payment and log' }).click()
+  const picker = page.getByRole('group', { name: /Synthetic Testnet examples|Синтетические примеры Testnet|Testnet синтетикалық мысалдары/ })
+  const disclosure = picker.locator('details')
+  const summary = disclosure.locator('summary')
+  const rows = disclosure.getByRole('listitem')
+  const descriptionGeometry = () => rows.evaluateAll(items => items.map(item => {
+    const { x, y, width, height } = item.getBoundingClientRect()
+    return { x, y: y - item.closest('details')!.getBoundingClientRect().y, width, height }
+  }))
+  const assertTextFits = async () => {
+    const clipped = await disclosure.evaluate(details => {
+      const bounds = details.getBoundingClientRect()
+      const walker = document.createTreeWalker(details, NodeFilter.SHOW_TEXT)
+      while (walker.nextNode()) {
+        const node = walker.currentNode
+        if (!node.textContent?.trim() || getComputedStyle(node.parentElement!).visibility === 'hidden') continue
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        for (const rect of range.getClientRects()) {
+          if (rect.width && (rect.left < bounds.left - 1 || rect.right > bounds.right + 1))
+            return node.textContent.trim()
+        }
+      }
+      return null
+    })
+    expect(clipped).toBeNull()
+  }
+
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: info.project.name === 'mobile' ? 815 : 945 })
+    await language.getByRole('button', { name: 'English', exact: true }).click()
+    await summary.click()
+    await expect(disclosure).toHaveAttribute('open', '')
+    const baseline = await descriptionGeometry()
+    expect(baseline.length).toBeGreaterThan(1)
+
+    for (const [name, label, example] of [locales[1], locales[2], locales[0]]) {
+      await language.getByRole('button', { name, exact: true }).click()
+      await expect(summary).toHaveAccessibleName(label)
+      await expect(disclosure).toHaveAttribute('open', '')
+      await expect(disclosure.getByRole('link')).toHaveCount(baseline.length)
+      await expect(rows.filter({ hasText: example })).toBeVisible()
+      await assertTextFits()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+      expect(await descriptionGeometry(), `${width}px · ${name}`).toEqual(baseline)
+      await summary.click()
+      await expect(disclosure).not.toHaveAttribute('open', '')
+      await summary.click()
+      await expect(disclosure).toHaveAttribute('open', '')
+    }
+    await summary.click()
+  }
+
+  for (const [name, , example, verdict, clear] of locales) {
+    await language.getByRole('button', { name, exact: true }).click()
+    const choice = picker.getByRole('button', { name: example, exact: true })
+    await choice.click()
+    await expect(choice).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('heading', { name: verdict })).toBeVisible()
+    await page.getByRole('button', { name: clear, exact: true }).click()
+    await expect(choice).toHaveAttribute('aria-pressed', 'false')
+  }
+})

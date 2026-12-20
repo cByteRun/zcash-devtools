@@ -1,4 +1,4 @@
-import { LanguagePicker, useTranslation } from './i18n'
+import { LanguagePicker, StableText, useTranslation } from './i18n'
 import incidents from '../tests/fixtures/incidents.json'
 import { useRef, useState, useEffect } from 'react'
 import { ArrowLeft, ChevronRight, FileText, LockKeyhole, QrCode, X } from 'lucide-react'
@@ -174,8 +174,14 @@ export default function App() {
     if (view === 'rules' || view === 'report') setCheckoutQr(false)
     setPanel(view)
     requestAnimationFrame(() => {
-      if (window.innerWidth <= 900) right.current?.scrollIntoView({ block: 'start' })
-      right.current?.focus({ preventScroll: true })
+      const result = right.current
+      if (!result) return
+      if (window.innerWidth <= 900) {
+        result.scrollIntoView({ block: 'start' })
+      } else if (view === 'result') {
+        result.querySelector(`.${c.resultAction} button`)?.scrollIntoView({ block: 'nearest' })
+      }
+      result.focus({ preventScroll: true })
     })
   }
   function reset(value: string) {
@@ -297,14 +303,14 @@ export default function App() {
             <img src="/guard.svg" alt="" />
             ZecShield Guard
           </div>
-          <span className={c.subtitle}>{t("Privacy CI for Zcash Payments")}</span>
+          <span className={c.subtitle}><StableText message="Privacy CI for Zcash Payments" /></span>
           <span className={c.private}>
-            <LockKeyhole size={19} />{t("In your browser")}
+            <LockKeyhole size={19} /><StableText message="In your browser" />
           </span>
           <LanguagePicker className={c.languagePicker} />
           <button className={c.rulesButton} onClick={() => open('rules')} aria-label={t("Validation rules")}>
             <FileText size={21} />
-            <span>{t("Validation rules")}</span>
+            <span><StableText message="Validation rules" /></span>
             <ChevronRight size={18} />
           </button>
         </div>
@@ -312,9 +318,11 @@ export default function App() {
       <main className={c.wrap}>
         <div className={c.hero}>
           <div>
-            <h1>{checkoutQr ? t("Verify the checkout QR") : t("Check Zcash logs and payments")}</h1>
+            <h1><StableText message={checkoutQr ? 'Verify the checkout QR' : 'Check Zcash logs and payments'} /></h1>
             <p>
-              {checkoutQr ? t("Check that the QR presented to the buyer still matches the current order.") : t("Paste a log, address, or payment link. See what to fix before sharing or paying.")}
+              <StableText message={checkoutQr
+                ? 'Check that the QR presented to the buyer still matches the current order.'
+                : 'Paste a log, address, or payment link. See what to fix before sharing or paying.'} />
             </p>
           </div>
           <Layers />
@@ -322,11 +330,11 @@ export default function App() {
         <nav className={c.checkSwitcher} aria-label={t("Preflight checks")}>
           <button type="button" aria-pressed={checkoutQr} onClick={() => setCheckoutQr(true)}>
             <QrCode size={18} aria-hidden="true" />
-            <span>{t("Verify checkout QR")}</span>
+            <span><StableText message="Verify checkout QR" /></span>
           </button>
           <button type="button" aria-pressed={!checkoutQr} onClick={() => setCheckoutQr(false)}>
             <FileText size={18} aria-hidden="true" />
-            <span>{t("Payment and log")}</span>
+            <span><StableText message="Payment and log" /></span>
           </button>
         </nav>
         <div hidden={!checkoutQr}>
