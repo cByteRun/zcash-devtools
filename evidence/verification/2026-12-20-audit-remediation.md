@@ -16,7 +16,7 @@ build SHA-256 is
 | C08 | The old rendered QR failed the release gate after switching orders. The regenerated QR passed. |
 | Testnet launcher, zecd 0.11.0-rc1 | Availability returned Testnet. The real local handler created an unpaid invoice with HTTP 200 and a session, then read it back as PENDING. No new payment or inference was performed. |
 
-The [Category VI demo](../demo.mp4) is 68.67 seconds,
+The [archived Category VI demo](https://github.com/cByteRun/zcash-devtools/blob/62d2c34aa9534508072eb71105739ac1d02bb89a/evidence/demo.mp4) is 68.67 seconds,
 1440 × 980, H.264 with AAC English synthetic narration. It uses six
 screens captured from the standalone build. It shows the rendered QR
 mismatch and repair, full credential masking, and the corrected payment

@@ -1,6 +1,6 @@
 # ZecShield Guard evidence
 
-[Watch the demo](demo.mp4) · [Run the examples](../README.md#check-in-five-minutes) · [Review the test plan](../.specs/forward-tests.md)
+[Watch the demo (2:45)](demo-studio.mp4) · [English subtitles](demo-studio.srt) · [Latest local replay](verification/2026-12-20-judge-replay.md) · [Run the examples](../README.md#check-in-five-minutes) · [Review the test plan](../.specs/forward-tests.md)
 
 ## Checkout and privacy
 

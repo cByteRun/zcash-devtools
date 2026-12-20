@@ -2,9 +2,13 @@
 
 [Five-minute check](README.md#check-in-five-minutes) · [Browser](#browser) · [CI and TypeScript](#ci-and-typescript) · [Deployment](#payments-and-deployment) · [Replay](#replay-wallet-network-and-judge-preview-checks)
 
+## Quick review
+
+After [host installation](README.md#4-installation), run `pnpm dev` and open <http://localhost:5173>. Vite includes the API handlers. The Testnet wallet and gateway require a separate launch. For offline checks, build and open [the standalone file](README.md#quick-review-and-offline-checks).
+
 ## Docker Testnet walkthrough
 
-From the repository root, start Docker and run the following in one terminal. The first build needs internet access. Leave port 5174 free.
+For the pnpm launcher, use Bash, Node.js 24 and pnpm 10.33.1. With Docker Compose alone, use [the direct commands](README.md#run-the-whole-testnet-demo-in-one-terminal). From the repository root, start Docker and run the following in one terminal. The first build needs internet access. Leave port 5174 free.
 
 ```sh
 pnpm run demo -d
@@ -36,13 +40,13 @@ At <http://localhost:5174>, open **Payment and log → Critical Leak**. Select *
 
 To reopen yesterday's report after a restart, reuse the same browser, Compose project and volume, and Overpay account. Open **Check existing report**. Once Overpay creates an order, the signed browser session lasts 30 days from invoice issue. An earlier 12-hour browser cookie must still be present when the updated server first reads the order to refresh its expiry. Save delivered advice locally for access after the browser session expires.
 
-In the synthetic **Critical Leak** report card, expand **View example AI report** to see the recorded December 19 Testnet response and its measured inference cost without creating a new order. [Paid-run evidence](evidence/forward/2026-12-19-ft02-browser.md#paid-browser-run--local-result)
+Select **Payment and log → Critical Leak → Get an optional AI report**, then expand **View example AI report** to see the recorded December 19 Testnet response and its measured inference cost without creating a new order. [Paid-run evidence](evidence/forward/2026-12-19-ft02-browser.md#paid-browser-run--local-result)
 
 If **This server cannot reopen the report session** appears after switching Compose projects or payment networks, reopen the original deployment with its original volume and network if you already paid. If you never paid, open <http://localhost:5174> in a private window, select **Critical Leak** and create an invoice after consent. If **Another report order is active** appears, select **Check existing report** to resume the active invoice or report.
 
 If a Testnet report shows **Review required** after payment, keep the original browser session and select **Check report status**. If the gateway reports multiple outputs, save the payment details for the operator and stop sending payments.
 
-After a verified full refund from an unavailable inference model, that check can try GPT-5 mini, then Gemini Flash if GPT-5 mini also fails and its authorization is fully refunded using the app's Overpay credits and your original Testnet payment.
+If **Try backup model** appears after a fully refunded upstream failure, the next attempt uses the original Testnet invoice and the same approved findings. The default sequence tries GPT-5 mini, then Gemini Flash only after another eligible full refund. [Recovery conditions](.specs/MATH-SPEC.md#m07)
 
 ## Native development
 

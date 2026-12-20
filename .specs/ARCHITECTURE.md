@@ -1,6 +1,12 @@
 # ZecShield Guard Architecture
 
-One React application, one screen, and two Node.js 24 Vercel Functions. Vite builds static client assets. Server-only modules live in `lib/`. Payment and AI order state live with external providers. The prototype has no application database or background service. [Privacy and security](PRIVACY-AND-SECURITY.md) · [Traceability](TRACEABILITY.md)
+One React screen uses a local rule engine and two optional Node.js 24 handlers. Server code lives in `api/` and `lib/`. The application has no database. The browser holds a signed session cookie, the invoice provider tracks payments and Overpay stores inference orders.
+
+| [Run mode](../README.md#5-running-the-project) | Where the checks run | Services started |
+|---|---|---|
+| `pnpm dev` | Browser | [Vite](../vite.config.ts) with both API handlers. A configured invoice gateway must run separately. |
+| `pnpm run demo` | Browser | [Compose](../compose.yaml) starts Vite preview with both handlers, a local HTTPS gateway and zecd on Testnet. |
+| `DevGuard.html` after build | Browser | None. The [offline build](../scripts/offline.mjs) blocks network connections. |
 
 ## Stack and File Map
 
@@ -13,10 +19,9 @@ One React application, one screen, and two Node.js 24 Vercel Functions. Vite bui
 | RPC | `api/network.ts`, `lib/networkReadiness.ts`, `lib/grpc.ts`, `lib/proto/`, `config/` | Target allowlist, gRPC via Node HTTP/2 and TLS, protobuf messages, and reference comparison |
 | Paid report | `api/ai-report.ts`, `lib/http.ts`, `lib/payment.ts`, `lib/receipt.ts`, `lib/reportGuard.ts`, `lib/overpay.ts`, `lib/economics.ts` | Request checks, invoice validation, signed session, safe retries, output schema, and actual cost |
 | External Testnet invoice adapter | `lib/zecdInvoices.ts` | Optional external HTTPS invoice service backed by dedicated zecd wallet RPC |
-
 | Build and deployment | `package.json`, `pnpm-lock.yaml`, `vite.config.ts`, `vercel.json`, `.env.example`, `scripts/offline.mjs` | Pinned pnpm dependencies, local API integration, headers, server configuration, and standalone offline HTML |
 | SDK and stdin CLI | `src/engine/sdk.ts`, `scripts/privacy-ci.mjs`, `.github/workflows/privacy-ci.yml` | Local checks with the same engine |
-| Tests and evidence | `tests/`, `playwright.config.ts`, [`evidence/`](../evidence/README.md) | Vitest, Playwright, Node Worker checks, independent corpora, and live observations |
+| Tests and evidence | `tests/`, `playwright.config.ts`, [`evidence/`](../evidence/README.md) | Vitest, Playwright, Node Worker checks, fixed corpora, and dated observations |
 
 For local judging, [Compose](../compose.yaml) runs the built UI with Vite preview, both API handlers, the HTTPS adapter and zecd in one container. Only the UI and API port is published on host loopback. Wallet RPC and gateway HTTPS use container loopback. The named volume at `/state` persists the receiver, keys and private logs outside the web root. The container is a single trust boundary. [Launcher](../scripts/run-testnet-demo.sh) · [Readiness probe](../scripts/demo-health.mjs)
 
@@ -39,7 +44,7 @@ React and TypeScript strict mode use CSS Modules. Zod validates structured reque
 | GET `/api/ai-report` | Availability check | Enabled payment network or null |
 | POST `/api/ai-report` | `create`, version, allowed flags, network, and consent. Other supported actions use the signed session. | EMPTY, UNAVAILABLE, PENDING, PAID, EXPIRED, GENERATING, RETRYABLE, REVIEW, or COMPLETE, according to the action and provider state |
 
-For REVIEW, the handler can return `multiple_outputs` or `payment_review` from invoice verification, and `report_review` after payment verification. The report status button sends `check` from REVIEW. With a stored provider order, the handler reads that order. With only an invoice, it revalidates payment before submitting the same idempotent Overpay request.
+For REVIEW, the handler can return `multiple_outputs` or `payment_review` from invoice verification, and `report_review` after payment verification. The report action sends `check` from REVIEW. With a stored provider order, the handler reads that order. With only an invoice, it revalidates payment before submitting the same idempotent Overpay request.
 
 On Testnet, `report_recovery` identifies an eligible fully refunded model
 failure. An explicit `check` can submit GPT-5 mini and, after another verified full refund, Gemini Flash. Each attempt uses the existing invoice, a distinct deterministic key, the same budget and the approved findings. The signed receipt records the provider order and recovery step. `read` only observes the stored order.
@@ -95,7 +100,7 @@ Only a matching replacement can be downloaded.
 |---|---|
 | Compare public servers | GET uses [zecrocks](../config/servers.json) and [fastz](../config/alternates.json) after user action. Each requires two distinct eligible references. `rpcMs` covers initial target queries. |
 | Payment already submitted? | Open an empty transaction field. With separate consent, POST to the zecrocks route only. `GetLightdInfo` and `GetLatestBlock` supply context for `GetTransaction`. Source and height appear when available. |
-| Optional AI report | [Invoice adapter](../scripts/testnet-gateway.mjs) runs separately over loopback HTTPS. The [launcher](../OPERATIONS.md#run-the-whole-testnet-demo-in-one-terminal) preserves the dedicated wallet and signing material across restarts. |
+| Optional AI report | [Invoice adapter](../scripts/testnet-gateway.mjs) runs separately over loopback HTTPS. The [Compose launcher](../OPERATIONS.md#docker-testnet-walkthrough) preserves the dedicated wallet and signing material across restarts. |
 
 ### Public checkout reproducer
 

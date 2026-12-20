@@ -2,11 +2,13 @@
 
 | Boundary | Data received | Access and retention |
 |---|---|---|
-| Browser and Worker | Input, redacted copy, network selection, local findings | Kept within the tab. Reloading clears the working input. A copied or displayed QR includes the full payment URI. |
-| Vercel network handler | IP and public network context. A manual txid only with separate consent. | Only the selected node receives a transaction lookup. HTTPS fallback receives public network context. |
+| Browser and Worker | Input, screenshot, decoded fields, redacted copy, network selection, local findings | Kept within the tab. Reloading clears the working input. A copied or displayed QR includes the full payment URI. |
+| [Network handler](../api/network.ts) | IP and public network context. A manual txid only with separate consent. | Only the selected node receives a transaction lookup. HTTPS fallback receives public network context. |
 | Invoice provider | Network, amount, invoice and payment observations | Provider handles allocation and may retain order and payment records. |
-| Vercel report handler | Approved code/priority pairs and signed order-session cookie | Strict JSON, Origin, size, and session checks. Cookie is HttpOnly, Secure, SameSite=Strict, and limited to 12 hours before attaching a verified provider order and 30 days after attachment, both measured from invoice issue. |
+| [Report handler](../api/ai-report.ts) | Approved code/priority pairs and signed order-session cookie | Strict JSON, Origin, size, and session checks. Cookie is HttpOnly, Secure, SameSite=Strict, and limited to 12 hours before attaching a verified provider order and 30 days after attachment, both measured from invoice issue. |
 | Overpay | Fixed instruction, approved code/priority pairs, model, budget, and opaque idempotency key | Order and inference records are subject to provider terms. No original input, txid, or wallet secrets are sent. |
+
+The [Docker demonstration](../OPERATIONS.md#docker-testnet-walkthrough) stores the Testnet receiver, private keys, gateway credentials and initialization log in a named volume. Stopping the container preserves that state. Anyone with access to that volume can read sensitive files. The standalone HTML needs no wallet or server.
 
 ## Browser and network
 
@@ -18,8 +20,7 @@ Network calls use fixed allowed targets. GET uses public context. POST accepts a
 
 The server independently verifies provider invoice state and exclusive allocation. Accept one exact, confirmed output. Handle ambiguous records, expired sessions, and provider failures with reconciliation. A stable order key, model, prompt version, and budget preserve retry semantics across instances. Browser access removal clears the order cookie. Provider retention and on-chain records remain outside that control.
 
-An explicit status check may send the same approved findings to Overpay once
-more using the fixed backup model after a verified zero-cost refund on Testnet.
+On Testnet, **Try backup model** can send the same approved findings to Overpay for up to two additional attempts. Each requires a verified full refund and zero captured and settled charges for the preceding eligible failure. [Conditions and costs](MATH-SPEC.md#m07)
 The original report consent covers the same inference service and findings.
 Provider records follow the same retention and browser access removal rules.
 Server diagnostics record status codes and failure stages without raw payloads.

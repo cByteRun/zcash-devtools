@@ -138,11 +138,7 @@ The signed invoice session binds network, invoice, codes, prompt version, model,
 
 ## M07
 
-For Testnet, one operator-funded backup attempt is eligible after a matching
-order reports `upstream_unavailable`, confirmed rejection and full refund.
-Require captured and settled cents to equal zero and refunded and authorized
-cents to equal the signed budget. The original attempt contributes zero to
-total inference cost. Record the replacement attempt's observed cost.
+On Testnet, at most two operator-funded backup attempts are eligible. After each matching `upstream_unavailable` rejection, require a full refund, zero captured and settled cents, and refunded and authorized cents equal to the signed budget. The sequence advances to GPT-5 mini and then Gemini Flash. Starting on GPT-5 mini leaves only Gemini Flash. Starting on Gemini Flash leaves no backup. Each fully refunded attempt contributes zero to the total. Record the final observed cost. [Selection](../api/ai-report.ts) · [Refund validation](../lib/overpay.ts)
 
 **F2.1 · I08.** Record final decimal USD usage cost per attempt. C = total final cost across attempts, including charged errors. Unknown cost leaves the total incomplete. When a delivered order reports valid usage and its advice fails validation, preserve the reported cost in REVIEW with the same order and without advice. Reconcile provider errors and refunds against the provider ledger. Reserves and startup credits are excluded. For verified Mainnet revenue, R = received ZEC × USD/ZEC rate at confirmation. Proceeds after inference are R − C. Margin is 100 × (R − C) / R if R > 0 and all values are known. TAZ and simulations have no revenue. A synthetic $0.10 receipt and $0.015 + $0.005 in costs yield $0.08 and 80%. [Overpay Inference](https://overpay.com/docs/services/inference)
 

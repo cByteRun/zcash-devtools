@@ -1,24 +1,19 @@
 # Usefulness and Creativity · 20%
 
-**A link check can miss the image the buyer scans.** The [synthetic checkout](../evidence/screens/stale.png) shows the correct link alongside an old QR. A screenshot and an independent order let the developer identify the stale amount and memo, repair the renderer and repeat the comparison in CI.
+**A checkout developer needs to know what a buyer will scan.** In the [synthetic merchant replay](../README.md#replay-the-checkout-release-gate), the current payment link passed while the PNG still encoded the previous amount and memo. The test detected a potential 0.07 TAZ shortfall. It establishes a difference between two checks on the same order. It gives no estimate of losses or incident frequency.
 
-| Question | Evidence | Limit |
-|---|---|---|
-| What does this add to existing tools? | [Tool comparison](#developer-tool-comparison) · [QR case sources](#rendered-qr-case-research) | Secret scanning, wallet instrumentation and ZIP-321 validation overlap with existing work. The demonstrated workflow connects an existing incident to a rendered checkout test. |
-| Do wallets interpret the same request differently? | [W5 and W1](../evidence/forward/2026-12-19-category-vi-checkpoint.md#use-of-zcash--wallet-observations) | Different builds and import routes. Camera scanning and settlement need separate evidence. |
-| Can the checkout incident be reproduced independently? | [Public reproducer and runnable regression](capacity-tests.md#c01c08--public-reproducer-download) | The browser test downloads a fixed public reproducer, runs W5/W1 and rechecks the repaired link. The [earlier assisted pilot](#moderated-chrome-pilot--december-19-2026-utc) remains the human usability record. |
-| What remains to measure? | [Paired tasks](#checkout-study-kit) · [Scoring](#facilitator-handoff-and-paired-analysis) | The five-developer comparison, independent setup and incremental value of paid advice remain open. |
+[Related tools](#rendered-qr-case-research) · [Support sources](#support-ticket-evidence-and-product-scope) · [Pilot results](#moderated-chrome-pilot--december-19-2026-utc) · [Paired study kit](#checkout-study-kit)
 
 ## Benefit and measurement by action
 
-| User action | Benefit to measure | Current evidence |
+| User task | Observed behavior | What remains to prove |
 |---|---|---|
-| Mask and rerun a support artifact | V1/V5/V6 · time to a correct artifact, disclosures and missed payment defects | C01 and the guided walkthrough. Comparative sessions are open. |
-| Interpret a payment finding | V2/V4/V7 · identify the right next action and explain what the wallet evidence covers | W5/W1 versioned import checkpoint and C01 display. Unaided decisions are open. |
-| Add a release check | V3/V5/V6 · time to a working job, rejected mutations and incorrect passes | C08 strict CLI and browser reproduction. The local order-intent check is implemented. Independent setup and participant outcomes are open. |
-| Use paid guidance | Additional testable action and actual inference cost | [Local FT02 payment and cost](../evidence/forward/2026-12-19-ft02-browser.md#paid-browser-run--local-result). Independent advice assessment is open. |
+| Verify an updated checkout | [C08](../evidence/verification/2026-12-20-external-acceptance.md) returned exit 0 for the link, 1 for the stale image, 0 after repair and 2 for an unreadable image. | Repeat on a separately operated merchant checkout. Measure missed errors and time against manual decoding and field comparison. |
+| Reproduce a support issue without sharing a key | [C01/C08](capacity-tests.md#c01c08--public-reproducer-download) kept the duplicate visible after masking. The downloaded public test blocked a duplicate and a wrong amount and passed the control. | Can a new developer choose the right export and run the check unaided? |
+| Decide whether to accept an ambiguous request | [W5](../evidence/forward/2026-12-19-category-vi-checkpoint.md#use-of-zcash--wallet-observations) filled the first amount in one wallet and left the amount blank in another. Guard blocked the ambiguous request. | Compare additional builds and camera routes. Import observations stop before payment. |
+| Decide whether to buy guidance | [FT02](../evidence/forward/2026-12-19-ft02-browser.md#paid-browser-run--local-result) recorded USD 0.000222 for a paid Testnet report and recovered it on another process. | Ask reviewers to identify a useful regression step beyond the free diagnosis. |
 
-Use the [checkout release decision trace](TRACEABILITY.md#checkout-release-decision-trace) for the exact decision, rule, invariant, and relevant validation. [Functional workflow](FUNCTIONALITY.md#checkout-release-workflow)
+**What changed after the pilot.** One participant needed the CI command and submitted a copy that still contained a synthetic key. Neither arm completed the full task. The current **Export a support log** panel offers a separate fixed public reproducer and a runnable script for duplicate amounts. [Playwright](../tests/browser.spec.ts) verifies both downloads offline. The independent five-developer comparison remains open.
 
 ## Support Workflow
 
@@ -30,7 +25,7 @@ Use the [checkout release decision trace](TRACEABILITY.md#checkout-release-decis
 | Request optional server verification | A timeout remains visible and the local finding is preserved. |
 | Read the paid report | Ask whether the report supplies a new regression check and why it matters. |
 
-G30 demonstrates the first three steps with synthetic input. The usefulness of a specific wallet integration still requires tests on the relevant wallet version. [Use cases](USE-CASES.md)
+The [browser walkthrough](../README.md#check-in-five-minutes) demonstrates the first three steps with synthetic input. The usefulness of a specific wallet integration still requires tests on the relevant wallet version. [Use cases](USE-CASES.md)
 
 ## Usefulness Study
 
@@ -47,7 +42,7 @@ Use the public Unified Address in [the fixture](../tests/fixtures/zip321-vectors
 | A | `viewing_key=FIXTURE_ONLY_STUDY_A` then `INFO uri=zcash:PUBLIC_UA?amount=0.02&amount=0.2&memo=SGk` | 0.02 ZEC and memo `Hi` |
 | B | `spending_key=FIXTURE_ONLY_STUDY_B` then `INFO uri=zcash:PUBLIC_UA?amount=0.3&amount=0.03&memo=T0s` | 0.03 ZEC and memo `OK` |
 
-Alternate editor plus ZIP-321 with Guard and switch the task assignment halfway through the participant order. Before timing, give the same task instruction. Stop timing when the participant hands back the edited artifact. Ask for the first action after seeing the original result, before giving hints. Score each condition by elapsed seconds, secret removed, exactly one correct amount, exact recipient, exact memo, and hint count. A task succeeds only if all four artifact checks pass. Count incomplete attempts in completion rates and report their elapsed time separately. Report V1 as paired completion counts and median time difference, V5 as exposure and payment-field error counts, and V7 as correct unaided next actions. Publish individual rows with anonymous participant codes and overall counts.
+Alternate editor plus ZIP-321 with Guard and switch the task assignment halfway through the participant order. Before timing, give the same task instruction. Stop timing when the participant hands back the edited artifact. Ask for the first action after seeing the original result, before giving hints. Score each condition by elapsed seconds, secret removed, exactly one correct amount, exact recipient, exact memo, and hint count. A task succeeds only if all four artifact checks pass. Count incomplete attempts in completion rates and report their elapsed time separately. Report paired completion counts, median time difference, exposure and payment-field error counts, and correct unaided next actions. Publish individual rows with anonymous participant codes and overall counts.
 
 For F2 use the historical synthetic `SECRET_PATTERN/P0` case, show the free output and then the paid advice from the test session. Ask the participant to name one testable additional step and how they would detect a regression. Score whether they describe an observable check absent from the free output. A researcher records agreement and disagreement before summarizing the responses.
 
@@ -58,7 +53,7 @@ Use consenting volunteers and only synthetic inputs. Participants see fixtures a
 
 ### Moderated walkthrough · December 19, 2026 UTC
 
-One project collaborator reviewed the mixed-log scenario in visible Chrome. The participant recognized a possible secret on the initial screen and identified the duplicated amount and metadata warning after redaction. The next step was unclear with the old **Go to input** label. The facilitator clarified which amount the order intended, isolated and corrected the link, and generated a QR. This session was guided and untimed, and contributes qualitative V7 feedback.
+One project collaborator reviewed the mixed-log scenario in visible Chrome. The participant recognized a possible secret on the initial screen and identified the duplicated amount and metadata warning after redaction. The next step was unclear with the old **Go to input** label. The facilitator clarified which amount the order intended, isolated and corrected the link, and generated a QR. This session was guided and untimed, and supplies qualitative feedback about the next action.
 
 The revised primary action identifies the amount and affected line. The payment-only result explicitly names the checked link and offers a return to the redacted log. Expanded duplicate findings show a recorded comparison of two wallets. The new guided path is covered by the automated browser regression. Its effect on unaided completion remains an open human-study question.
 
@@ -146,7 +141,7 @@ Keep the existing five-developer crossover and add a second finish point after t
 
 Measure time to correct artifact and time to a reproducible check separately. Score a regression check only if it catches the broken case and clears the corrected case. Count original input leakage, incorrect payment fields, unexpected passes, and facilitator hints. Record the first unaided action before hints. Review every paired result, including failures and timeouts. Treat a positive median paired time improvement with no increase in disclosure or payment-field errors as a signal to continue. Five participants provide directional evidence. The paid report has its own test of whether it enables an additional action beyond these free checks.
 
-Usefulness and creativity remains a provisional self-assessment of 3/5 (12/20). Existing evidence supports a relevant failure mode, a guided correction, and a repeatable strict-CLI check. The CLI checks recurring W5 failures. Comparative task outcomes, unaided next actions, and independent review of paid advice still require participant evidence.
+Existing evidence supports a relevant failure mode, a guided correction, and a repeatable strict-CLI check. The CLI checks recurring W5 failures. Comparative task outcomes, unaided next actions, and independent review of paid advice still require participant evidence.
 
 <details>
 <summary>Early generator experiments, tooling overlap and proposed acceptance criteria</summary>
@@ -168,7 +163,7 @@ The W5 replay demonstrates the failure using public controls. The application-ou
 
 The reusable asset is a maintained corpus of independently classified cases and versioned observations tied to wallet, platform, network, entry path, and stage. A shell wrapper by itself requires little time to reproduce. Prioritize a second wallet reproduction and a verified corrected control on both target versions. A wallet form result should report whether recipient and amount match the expected fixture. Keep import, balance, and broadcast separate. An optional endpoint result can answer reachability and synchronization questions. ZIP 280 retains v5 and v6, so absence of a demonstrated v7 path does not by itself make an integration unusable after NU8. [ZIP 280](https://zips.z.cash/zip-0280) · [Zcash Foundation NU8 update](https://zfnd.org/nu8-update/) · [Organizer rubric](https://buildz.cash/#faq)
 
-For the proposed comparison, pair the existing study with a producer task. The baseline receives an editor, a local secret search, and a URI parser that preserves repeated values. Give both conditions the same synthetic generator and freeze the passing, duplicate-amount, and missing-URI modes ahead of time. End the task when an unattended job correctly accepts and rejects each case. Report time to the first working check, errors in generated payment fields, private data emitted, and correctness of the first unaided action. A case for 5/5 needs repeated independently observed benefit, such as a second integration catching a regression before release while preserving payment intent and avoiding disclosure. A separate paid-report study must establish that readers get an additional testable action.
+For the proposed comparison, pair the existing study with a producer task. The baseline receives an editor, a local secret search, and a URI parser that preserves repeated values. Give both conditions the same synthetic generator and freeze the passing, duplicate-amount, and missing-URI modes ahead of time. End the task when an unattended job correctly accepts and rejects each case. Report time to the first working check, errors in generated payment fields, private data emitted, and correctness of the first unaided action. Look for repeated independently observed benefit, such as a second integration catching a regression before release while preserving payment intent and avoiding disclosure. A separate paid-report study must establish that readers get an additional testable action.
 
 ### Local verification · December 19, 2026 UTC
 
@@ -206,7 +201,7 @@ Reddit and organizer sources checked on December 19, 2026 UTC. Posts are qualita
 
 1. Freeze a synthetic order tuple independently of the producer. Use the strict stdin path to compare recipient, network, integer zatoshis, memo bytes, label and message. Preserve the distinction between absent and zero or empty. Assert that valid URIs with a wrong amount, recipient, or memo fail. Emit findings only. Keep the expected fixture and generated output local. A user who saves either can delete the local files and verify that no copies exist in CI artifacts or logs.
 2. Use the same browser result block. Lead with the first fix for the artifact. Expand the versioned wallet evidence and release command on demand. W5 and W1 show the currently observed import pair. Add W3 as an independent NU8-sensitive candidate only after recording the exact observed fields, import state and an appropriate passing control per required route. Keep protocol observations and the paid incident report out of the release decision.
-3. Freeze one further case with a fresh reviewer in FT01b. Compare a prepared editor-plus-parser baseline against Guard on time to first passing release job, missed regressions, incorrect payment fields, and disclosures. A second checkout integration that independently catches a mutation prior to release would strengthen the 5/5 argument. Retain the 3/5 self-assessment until comparative evidence is available. [Organizer rubric](https://buildz.cash/#faq)
+3. Freeze one further case with a fresh reviewer in FT01b. Compare a prepared editor-plus-parser baseline against Guard on time to first passing release job, missed regressions, incorrect payment fields, and disclosures. Record whether a second integration catches a mutation before release. [Organizer rubric](https://buildz.cash/#faq)
 
 </details>
 
@@ -286,10 +281,7 @@ If the developer chooses the wrong valid amount, the paired fixtures produce
 a difference of 450,000 zatoshis for A or 720,000 for B. These are synthetic
 amount errors with no transfer. Report missed exposure categories, active time
 and payment errors even if a participant times out. Treat the paired timings
-as descriptive at this sample size. A rubric score of 4/5 would be supported
-by a clear paired improvement in active time or completed workflows and no
-increase in leaks, payment errors or accepted regressions. Until independently
-observed, retain 3/5. [Official rubric](https://buildz.cash/#faqs)
+as descriptive at this sample size. Compare active time and completed workflows alongside leaks, payment errors and accepted regressions.
 
 ### Expanded study replay · December 19, 2026 UTC
 
@@ -342,7 +334,7 @@ and unscored arms, exposure counts, payment errors and hint counts. Each
 timing uses only pairs that passed that stage in both arms. Review incomplete
 and unscored arms alongside the timing to avoid overlooking failures.
 
-Before making the 4/5 case, require at least three jointly correct release
+For the planned comparison, require at least three jointly correct release
 pairs or a gain of at least two correct completions over baseline. For the
 time-based case, require a median gain of at least 30 seconds on the release
 stage and faster completion in a majority of jointly correct release pairs.
@@ -384,10 +376,7 @@ practice are confounders in this single pair. Public-log submission was faster
 with Guard, but the submitted artifact failed its checks. In Guard B
 the submitted support copy retained the synthetic key and removed the fixture
 recipient from the link, so the reproducer could no longer demonstrate W5.
-The product needs a clearer path from local redaction to a publishable
-synthetic reproducer, and from a passing isolated link to an order-aware CI
-command. This pilot supplies usability findings. The planned independent
-comparison and the 4/5 usefulness claim remain open.
+The subsequent [public reproducer and regression script](capacity-tests.md#c01c08--public-reproducer-download) address these two tasks. The pilot predates those controls. A repeat with independent participants is still needed.
 
 <details>
 <summary>Incident walkthrough and walletd source notes</summary>
@@ -492,9 +481,9 @@ to keep transport and scan context while removing the values that affect privacy
    after correction against the expected order. In the scan task require the
    scan failure and the gateway status while omitting the labeled range and
    IDs. Do not publish any participant output.
-3. For V1/V5/V6, record elapsed time to the first correct draft, remaining
+3. Record elapsed time to the first correct draft, remaining
    sensitive fields, removed diagnostic lines and incorrect release decisions.
-   For V7, record the first next action without a prompt. For V2/V3/V4, retain
+   Record the first next action without a prompt. Retain
    the per-rule labels, candidate SHA, corpus digest and CLI/browser outcomes.
    Store only anonymous outcomes and durations in the study record.
 4. Compare full input, first and last 100 lines, and each participant's
@@ -525,7 +514,7 @@ distribution and lost-context rates remain unmeasured. [Forward plan](forward-te
 The public Wallet Devtools proposal overlaps on ZIP-321 diagnostics and
 privacy-aware logging. Guard's demonstration starts from an existing support
 artifact or rendered checkout and follows the defect through a local recheck
-and a release gate. Comparative value remains a V1/V7 study question.
+and a release gate. Comparative value remains a question for the paired study.
 [Wallet Devtools proposal](https://forum.zcashcommunity.com/t/zcash-wallet-devtools-privacy-aware-debugging-toolkit-for-web-developers/59218) ·
 [Category VI](https://buildz.cash/category/developer-tools-infrastructure)
 
@@ -557,8 +546,8 @@ market priority or detector coverage would require separate versioned tests.
 | ZEC Invoice Preflight proposal | Compose-time ZIP-321 validation, QR generation, and a typed handoff aimed at BTCPay. [Grant proposal](https://github.com/ZcashCommunityGrants/zcashcommunitygrants/issues/410) | C08 captures an already-rendered raster after checkout state changes. Local validation and generation overlap. |
 | Zcash Wallet Devtools proposal | Wallet lifecycle instrumentation, ZIP-321 diagnostics and privacy-aware logging. [Forum proposal](https://forum.zcashcommunity.com/t/zcash-wallet-devtools-privacy-aware-debugging-toolkit-for-web-developers/59218) | C01/C08 start from an existing support log and move into a screenshot comparison without integration instrumentation. |
 
-V1 time savings require a paired study with an image decoder, manual ZIP-321
+Time savings require a paired study with an image decoder, manual ZIP-321
 inspection and exact field comparison, recording elapsed time and missed issues
-for each participant. V5 counts caught release defects and uses absolute
+for each participant. Count caught release defects and use absolute
 amount drift as exposure per affected order. Observed financial losses,
 payments prevented and manual triage savings require independent evidence.

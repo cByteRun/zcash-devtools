@@ -10,19 +10,7 @@
 
 ## Category VI review · December 20, 2026 UTC
 
-Internal estimate for the [Docker walkthrough](../evidence/verification/2026-12-20-compose.md) on `7c77bff`. The [rubric](BRIEF.md#how-are-the-projects-scored) gives **80/100** if each area earns 4/5.
-
-| Area | Points | Evidence and remaining uncertainty |
-|---|---:|---|
-| Functionality | 24/30 | The browser and CLI distinguish a valid link, stale pixels, repaired pixels and unreadable input. The paid recovery evidence comes from an earlier local build. |
-| Use of Zcash | 20/25 | ZIP-321 field checks, TEX funding rules and [different W5 imports](../evidence/forward/2026-12-19-category-vi-checkpoint.md) support the workflow. Physical camera coverage is open. |
-| Usefulness and creativity | 16/20 | The stale amount exposes a concrete 0.07 TAZ shortfall. The [study](USEFULNESS-AND-CREATIVITY.md#rendered-qr-case-research) still needs independent merchants and baseline times. |
-| Privacy and security | 12/15 | Offline checking, residual metadata and consent boundaries have regression coverage. Provider retention and deployment access remain trust assumptions. |
-| Code and documentation | 8/10 | The one-command setup and four visible decisions were reproduced with a fresh volume. Cold downloads and an independent operator run remain open. |
-
-[Wallet Devtools](https://forum.zcashcommunity.com/t/zcash-community-grants-zcg-meeting-minutes-11-23-2026/59650/1) proposes in-app payment diagnostics. [Zec App](https://forum.zcashcommunity.com/t/zec-app-is-coming-soon/56605/4) describes ZIP-321 generation and scanning. Guard demonstrates a separate trusted order checked against a merchant screenshot in CI, followed by local log repair. These are ecosystem comparisons. The public sources checked on December 20 did not establish the competition field.
-
-A 3/5 for usefulness brings the estimate to 76. A 5/5 for functionality brings it to 86 with the other scores held at four. At equal totals, Use of Zcash takes precedence, followed by Functionality. The strongest additional evidence would pair a merchant capture before and after a real renderer fix with versioned wallet-camera observations and a timed manual comparison.
+See the [five judging criteria](../README.md#for-judges) and the [browser, Docker and offline replay](../evidence/verification/2026-12-20-judge-replay.md) on `163819b`. The [renderer test](../README.md#replay-the-checkout-release-gate) uses synthetic orders. Independent merchant testing, physical wallet scans and timed comparisons remain open.
 
 ## Two-minute checkout incident walkthrough
 
@@ -77,11 +65,11 @@ Each result applies to its recorded build and input. Controlled API responses ex
 |---|---|---|---|
 | UC01 · C01, C06 | Open the app, disconnect, scan the mixed log, redact, correct the URI, and rerun. | Secret masked. Duplicate amount remains blocked. Corrected URI passes and generates a local QR. | Passed both viewports. No HTTP requests in the observed interval, excluding the icon asset. |
 | UC02 · C01–C12 | Check all 30 golden cases with their declared networks. Isolate the URI from redacted G30. | Exact statuses and finding codes, including the remaining duplicate amount. No horizontal page overflow. | 60/60 checks and zero API requests. The standalone Worker, SDK, and CLI matched the corpus. |
-| UC03 · C02 | Run 100 checks of 256 KiB synthetic input per viewport. | p95 from click to visible result below 3 s. | 163.5 ms desktop and 165.8 ms mobile. |
+| UC03 · C02 | Run 100 checks of 256 KiB synthetic input per viewport. | p95 from click to visible result below 3 s. | [139.0 ms desktop and 150.9 ms mobile viewport](../evidence/verification/2026-12-20-judge-replay.md) on `163819b`. |
 | UC04 · C01, C06 | Open DevGuard.html from disk and scan a duplicate amount. | Offline Worker returns a specific BLOCK explanation. | Passed both viewports. |
 | UC05 · C13–C15 | Consent to network verification, observe a gRPC timeout with HTTPS fallback, and return to F1. | No request before consent. GET sends network and server ID. Preserve timeout, fallback source, and local BLOCK. | Passed with substituted API responses. Vitest exercised agreement and conflicts. Live FT01c remains open. |
 | UC06 · C15 | Enter invalid and valid manual txids, then provide consent. | Editing resets consent. One POST carries the txid in the body. Clear input after the request. | Passed both viewports with MINED, MEMPOOL, OFF_CHAIN, UNKNOWN, and missing status fixtures. |
-| UC07 · C16a | Open an unavailable payment panel, then inspect a Testnet panel and consent. | No order POST while unavailable. Valid POST includes approved codes, priorities, version, and network. | Passed both viewports with substituted responses. The standard Playwright test checks the exact body. |
+| UC07 · C16a | Open an unavailable payment panel, then inspect a Testnet panel and consent. | No order POST while unavailable. Valid POST includes approved codes, priorities, version, and network. | Passed both viewports with substituted responses. Playwright checks the exact body and opens the recorded **Critical Leak** report with purchases disabled and zero POSTs. |
 | UC08 · C16b–c | Request invoice, underpay, and close an expired invoice. | Render the Testnet QR and 0.0005 TAZ URI for a valid invoice. Hide the QR on underpayment. Allow eligible close. | Passed both viewports with substituted responses. Independent wallet decoding remains open. |
 | UC09 · C16c–f | Observe confirmation, delay, generation, review, and the completed report. | Continue checking the same order. Show priority, impact, fix, regression test, and cost. Preserve F1. | Passed both viewports with substituted responses, advice, and cost. |
 | UC10 · C16d–e | Leave the report, reopen it, close it, then try reading again. | Reopen through read. Clearing the session leads to EMPTY and payment reconciliation guidance. | Passed both viewports with substituted responses. |
@@ -95,8 +83,7 @@ Each result applies to its recorded build and input. Controlled API responses ex
 
 UC15 covers the free fix. For UC09, lose the invoice response and select **Check report payment**. The browser distinguishes transport failure from REVIEW, recovers through `read` and shows any known charge. C16d–f test rejected advice and order retention. [Recovery cases](capacity-tests.md#c16cf--review-and-same-invoice-recovery)
 
-UC09 status refresh. With an existing unpaid invoice, **Check the same
-order** displays the last successful check time even if the state stays
+UC09 status refresh. With an existing unpaid invoice, **Check report payment** displays the last successful check time even if the state stays
 pending. When the gateway sees payment, the UI distinguishes waiting for
 confirmations. A transport failure on `check` preserves that retry action.
 
@@ -105,28 +92,12 @@ checkout QR. The consent view quotes the configured price before creating
 the invoice. **Check report status** replaces **Check report payment**
 after the payment is verified.
 
-## Earlier runs and team estimates
+## Earlier runs
 
 <details>
-<summary>December 19 browser environments, internal rubric estimates and reruns</summary>
-
-These scores were provisional team estimates for earlier work. The organizers assign the final score.
+<summary>December 19 browser environments and reruns</summary>
 
 The historical acceptance run used revision `57b50022484e03e293802d14101601d9b62e6ee3` on December 19, 2026 UTC. Node 24.21.0, Chrome 155.0.8059.39 headless, Playwright 1.64.0, and a local Vite production preview. Viewports were 1440 × 945 and 375 × 815. Standalone SHA-256 was `de12fbdf20ed28c96b8799a5716d87f34ef0429b073a38ee0a2d39ff70bd5b2b`.
-
-## Jury Rubric Assessment
-
-Historical team assessment based on the demonstrated evidence. [Official scoring rubric](BRIEF.md#how-are-the-projects-scored)
-
-| Criterion | Score | Evidence and remaining gap |
-|---|---:|---|
-| Functionality · 30% | 3/5 | Local flow and substituted F2 branches passed. A repeatable live browser report on a judge-accessible build is pending. |
-| Use of Zcash · 25% | 3/5 | ZIP-321, TEX, networks, and a live Testnet payment are demonstrated. Independent wallet QR reading and live windows are pending. |
-| Usefulness and creativity · 20% | 3/5 | One input demonstrates the two defects and the effect of successive fixes. Comparative time and paid value remain unmeasured. |
-| Privacy and security · 15% | 4/5 | Offline behavior, scoped consent, API boundaries, and retry risks are tested. A deployment-level audit remains open. |
-| Code and documentation · 10% | 4/5 | Build and test commands are reproducible in the workspace. Independent clean installation and live Preview validation remain open. |
-
-Weighted assessment **65/100**.
 
 ## Verification Record
 
@@ -154,13 +125,6 @@ Standalone SHA-256
   access were outside this run. Network and paid browser branches used
   substituted responses. Prior wallet and paid evidence retain their
   original revisions.
-
-The team’s Category VI estimate for `69707df` was **76/100**. Functionality 4/5, Use of Zcash 4/5,
-Usefulness and creativity 3/5, Privacy and security 4/5, and Code and
-documentation 4/5. The checkout workflow is reproducible and uses a
-versioned wallet discrepancy. Comparative developer outcomes and independent
-labels remain open. The local checkout had no Git remote configured, so
-judge access to the submitted SHA was unverified.
 
 The December 19 UTC judge walkthrough records mobile and desktop layout,
 primary-action visibility, keyboard and touch use, a live incomplete

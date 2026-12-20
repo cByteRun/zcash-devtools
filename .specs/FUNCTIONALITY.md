@@ -7,7 +7,7 @@ Guard checks the QR a buyer sees against a trusted Testnet order. The browser al
 | Check | Try it | Expected decision |
 |---|---|---|
 | Displayed QR | **Verify checkout QR → Stale QR after order change**. Replay Order A, then switch to B. | A passes. B expects 0.22 TAZ while the image still requests 0.15 TAZ and the old memo. Block release for a potential 0.07 TAZ shortfall. |
-| Repair | Review recipient and amount, generate a replacement and **Check displayed QR**. | A match enables download. For a real fix, capture the updated checkout and recheck against the original order. An unreadable image yields UNKNOWN. Density and contrast warnings are advisory. |
+| Repair | Review recipient and amount, then select **Generate corrected QR**. | Guard decodes the replacement automatically. A match enables **Download corrected QR**. For a real fix, capture the updated checkout and recheck against the original order. An unreadable image yields UNKNOWN. Density and contrast warnings are advisory. |
 | Logged incident | **Payment and log → Checkout QR incident**. Mask the fake key and review the remaining metadata. | The malformed memo and amount mismatch remain visible. Transfer the expected URI, verify it against the order and supply an independent screenshot. |
 | Support ticket | **Checkout bug → Create redacted copy**. Select the affected line, confirm the amount externally and recheck the isolated link. | The duplicate survives masking. A corrected link can pass. Review the recipient and amount before encoding the unchanged URI. |
 | Wallet import | Compare W5 with W1 in the duplicate-amount detail. | W5 blocks and W1 passes. Recorded imports apply only to the named build, platform and route. |
@@ -27,9 +27,13 @@ The local verdict precedence is BLOCK, UNKNOWN, WARN, then PASS. A secret takes 
 
 ## F2 · Invoice and Recovery
 
+**Recorded example.** Open **Payment and log → Critical Leak → Get an optional AI report → View example AI report**. The bundled [December 19 response](../evidence/forward/2026-12-19-ft02-browser.md#paid-browser-run--local-result) shows a past Testnet result. Opening it creates no order and incurs no new inference charge.
+
+**Live order.** Follow the [paid Testnet setup](../OPERATIONS.md#paid-testnet-walkthrough).
+
 1. Preview the exact codes and priorities, server-selected network, price, and session terms. Get explicit consent before sending codes.
 2. Display the provider-issued invoice as a checked ZIP-321 URI and QR. Wait for an independently confirmed payment. Expired or disputed orders require the corresponding status and recovery path.
-3. Generate once per confirmed invoice under the provider’s idempotency contract. Keep local findings intact when AI fails. Retry the same order. Only a verified full refund permits the documented [Testnet backup model](ARCHITECTURE.md#api-contracts).
+3. Retry the same provider request for a confirmed invoice. Keep local findings intact when AI fails. On Testnet, **Try backup model** can advance to the next [backup model](ARCHITECTURE.md#api-contracts) only after a verified full refund of an eligible failed attempt.
 4. Show each finding’s assigned priority, impact, fix, and regression test. Show the payment network, amount, and provider usage cost. The user applies and verifies any advice.
 5. Allow free repeat reading in the active session. Closing an order clears browser access. If a paid session is lost, direct the user to reconciliation before making another payment. [M06–M07](MATH-SPEC.md#m06) · [C16](capacity-tests.md) · [FT02](forward-tests.md#ft02)
 
