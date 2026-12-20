@@ -2,7 +2,7 @@ import { json, input } from '../lib/http.ts'
 import { operation } from '../lib/reportGuard.ts'
 import { paymentNetwork, configured, createInvoice, paymentStatus, PaymentProviderUnavailable } from '../lib/payment.ts'
 import { receipt, sign, type Receipt } from '../lib/receipt.ts'
-import { place, readReport } from '../lib/overpay.ts'
+import { OverpayOrderRejected, place, readReport } from '../lib/overpay.ts'
 import type { Order } from '../shared/contracts.ts'
 export default {
   async fetch(req: Request) {
@@ -62,7 +62,17 @@ export default {
         return json({ state: 'REVIEW', reason: 'active' })
       if (ticket.order) {
         const result = await readReport(ticket)
-        return send(ticket, result.state === 'RETRYABLE' ? { ...result, reason: 'report_retry' } : result)
+        if (result.reason === 'report_recovery') {
+          if (data.action !== 'check') return send(ticket, result)
+          const order = await place(ticket, true)
+          return order
+            ? send({ ...ticket, order, recovery: true }, { state: 'GENERATING' })
+            : send(ticket, result)
+        }
+        if (result.reason === 'report_unavailable') return send(ticket, result)
+        if (result.state === 'RETRYABLE') return send(ticket, { ...result, reason: 'report_retry' })
+        if (result.state === 'REVIEW') return send(ticket, { ...result, reason: 'report_review' })
+        return send(ticket, result)
       }
       const status = await paymentStatus(ticket)
       if (status.state !== 'PAID' || data.action !== 'check') return send(ticket, status)
@@ -73,6 +83,9 @@ export default {
         : { state: 'RETRYABLE', reason: 'report_retry' })
     } catch (e) {
       if (!ticket) return json({ state: 'UNAVAILABLE' })
+      if (e instanceof OverpayOrderRejected) {
+        console.warn('Overpay order rejected with HTTP status', e.status)
+      }
       if (e instanceof PaymentProviderUnavailable ||
           (e instanceof Error && ['TimeoutError', 'TypeError'].includes(e.name))) {
         return json({
@@ -80,7 +93,10 @@ export default {
           reason: ticket.order || paymentVerified ? 'report_retry' : 'payment_retry',
         })
       }
-      return json({ state: 'REVIEW' })
+      return send(ticket, {
+        state: 'REVIEW',
+        reason: ticket.order || paymentVerified ? 'report_review' : 'payment_review',
+      })
     }
   },
 }

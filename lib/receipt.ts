@@ -13,6 +13,7 @@ const schema = z.strictObject({
   model: z.string().max(100),
   budget: z.number().int(),
   order: id.optional(),
+  recovery: z.literal(true).optional(),
   v: z.union([z.literal(1), z.literal(2)]),
 })
 export type Receipt = z.infer<typeof schema>

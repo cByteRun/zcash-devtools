@@ -34,6 +34,8 @@ Use `.env.example` as the configuration reference. `APP_ORIGIN` identifies the a
 2. HTTPS GET `/invoices/{id}` returns the same invoice fields plus outputs with `amount`, `includedAt` in Unix milliseconds, `block`, `tip`, `active`, and `exclusive`. Use Bearer authorization and reject redirects.
 3. Count one exact, timely, canonical, exclusive output after k confirmations. Wait for an unpaid or underpaid invoice. Reconcile conflicting results and preserve confirmed entitlement. Validate recovery on another instance under C16d–e and FT02.
 
+C16c checks the reason for multiple outputs and verifies zero inference requests. C16e checks explicit recovery from report review using the same signed receipt and Overpay request. C16f checks that review of a stored order preserves its cost and uses only provider reads.
+
 ### zecd Testnet Adapter
 
 The external handler `lib/zecdInvoices.ts` allocates a fresh transparent Testnet address for 30 minutes and signs an ID containing the address and expiration. It checks chain state, synchronization, and incoming outputs. Unstable snapshots return 503. Deploy it behind private authenticated zecd RPC and an external HTTPS invoice adapter. All instances share one persistent wallet, signing secret, and Bearer token. Use `ZECD_RPC_URL`, `ZECD_RPC_USER`, `ZECD_RPC_PASSWORD`, `ZECD_INVOICE_SIGNING_KEY`, and `PAYMENT_API_KEY`. Each secret must be scoped to its role. A restored wallet or rolled-back wallet state requires stopping issuance, replacing the wallet and signing secret, and reconciling old orders.

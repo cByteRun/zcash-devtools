@@ -146,3 +146,26 @@ browser-to-HTTPS latency to the matching deployment as distinct samples.
 Do not publish client IPs. Record source, transport, timeout, status,
 reference completeness and all elapsed times. Repeat the frozen cadence
 on each network and preserve failures in the denominator.
+
+### FT02 follow-up · same-invoice review
+
+For a future separately frozen run, record the review reason after an authorized
+Testnet payment. In the existing browser session, select **Check report status**
+and compare the invoice and provider order across requests. If multiple outputs
+are present, record the reconciliation outcome and verify that inference did
+not start. Record actual provider usage for attempted recovery.
+
+### FT02 follow-up observation · 2026-12-20 UTC
+
+The synchronized local Testnet wallet observed one 50,000-zatoshi output
+with 24 confirmations for the reported recipient. The browser's original
+report session reached inference. Overpay rejected the original Claude Haiku
+order and the GPT-5 Mini backup with `upstream_unavailable`. Both authorizations
+were refunded in full with zero capture, and no report was delivered. Separate
+minimal probes using the catalog's Gemini Flash and DeepSeek Flash returned
+the same rejection and zero capture. The initial five-cent probe was rejected
+before order creation because its authorization was below the listing bounds.
+No new Testnet payment was sent for these checks. This is an incident
+observation on the working tree based on `3ee570326508a115613f343c01b1b866838e2884`,
+with the buyer's browser and authenticated read-only provider reconciliation.
+It does not establish successful FT02 fulfillment or a general service outage.

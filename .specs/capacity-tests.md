@@ -500,3 +500,40 @@ C16 expects a changed finding set to leave the active invoice in place.
 A read of a confirmed invoice may return PAID. Only check can start
 inference. Repeated reads of the resulting report must preserve the
 charge and cause zero additional inference orders.
+
+### C16c–f · review and same-invoice recovery
+
+Expect multiple confirmed outputs on a matched invoice to return REVIEW with
+`multiple_outputs` and zero inference calls. For a verified invoice whose
+initial Overpay request is rejected, expect `report_review` and an active receipt.
+The browser status button must send `check` without showing a new payment QR.
+If the provider recovers, expect the same request body and idempotency key to
+return the original order or complete its creation. A stored order under review
+must use only provider reads and keep any observed inference cost.
+
+For an upstream rejection on Testnet, a read must detect recovery eligibility
+without purchasing inference. A check after a verified full refund may attempt
+the fixed backup model with one stable recovery key across concurrent requests.
+A partial refund or a failed replacement must leave the order under review.
+
+Observed on 2026-12-20 UTC in the working tree based on
+`3ee570326508a115613f343c01b1b866838e2884`. Standalone build SHA-256
+`208cbe0813b83bdb988cbda4e31e0cc955704db07e858763eba5f3d4081148b2`.
+Node 24.21.0 and pnpm 10.33.1 ran `pnpm test` (123 passed),
+`pnpm run build` (passed with a chunk-size warning), and
+`pnpm run test:bundle` (30 matches). The initial restricted unit run
+encountered subprocess EPERM. The authorized rerun passed.
+`CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser` passed all
+48 cases on headless Chrome 155.0.8059.39. Browser input p95 was 122.6 ms
+on desktop and 129.7 ms on mobile. Payment and Overpay responses were
+controlled fixtures. The reported live invoice and its transfers were
+unverified by this run.
+
+The later recovery build on the same base and UTC date passed `pnpm test`
+(124 cases), `pnpm run build` (chunk-size warning), `pnpm run test:bundle`
+(30 matches), and all 48 headless Chrome cases. The browser test exercises
+backup selection, report delivery and reopening with fixture responses.
+Input p95 was 123.8 ms desktop and 130.5 ms mobile. The standalone SHA-256
+was `1aa36274a6c515c26082ca633583c024c89baa41cf22bfdee4a5965190501677`.
+See the [separate live incident observation](forward-tests.md#ft02-follow-up-observation--2026-12-20-utc)
+for provider results.

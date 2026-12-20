@@ -18,6 +18,12 @@ Network calls use fixed allowed targets. GET uses public context. POST accepts a
 
 The server independently verifies provider invoice state and exclusive allocation. Accept one exact, confirmed output. Handle ambiguous records, expired sessions, and provider failures with reconciliation. A stable order key, model, prompt version, and budget preserve retry semantics across instances. Browser access removal clears the order cookie. Provider retention and on-chain records remain outside that control.
 
+An explicit status check may send the same approved findings to Overpay once
+more using the fixed backup model after a verified zero-cost refund on Testnet.
+The original report consent covers the same inference service and findings.
+Provider records follow the same retention and browser access removal rules.
+Server diagnostics record status codes and failure stages without raw payloads.
+
 Validate request Origin and content type before provider calls. Keep keys out of the client build, URLs, and logs. Validate the exact output schema and render advice as text. Code and priority must match the paid request. Reject invalid or unsafe responses. An unavailable provider leaves the local verdict available. [C16](capacity-tests.md)
 
 ## Residual risks and release evidence

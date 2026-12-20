@@ -300,7 +300,7 @@ it('C16e · retry, review, and session lifetime', async () => {
     const result = await (await endpoint.fetch(post({ action: 'check' }, sign(t)))).json()
     expect(result).toMatchObject(status === 409
       ? { state: 'RETRYABLE', reason: 'report_retry' }
-      : { state: 'REVIEW' })
+      : { state: 'REVIEW', reason: 'report_review' })
   }
   const unavailable = vi.fn(async () => new Response('', { status: 503 }))
   vi.stubGlobal('fetch', unavailable)
@@ -313,6 +313,29 @@ it('C16e · retry, review, and session lifetime', async () => {
   }
   expect(unavailable).toHaveBeenCalledTimes(2)
   expect(() => receipt(sign({ ...t, issued: start - 43200000 }))).toThrow()
+})
+
+it('C16e · a verified invoice can recover from report review with the same order key', async () => {
+  config()
+  const attempts: Array<{ key: string | null; body: string }> = []
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    if (url.startsWith('https://payments.invalid')) return Response.json(paid)
+    attempts.push({
+      key: new Headers(init.headers).get('Idempotency-Key'),
+      body: String(init.body),
+    })
+    return attempts.length === 1
+      ? new Response('', { status: 422 })
+      : Response.json({ data: { id: 'order-A' } })
+  })
+  const first = await endpoint.fetch(post({ action: 'check' }, sign(t)))
+  expect(await first.json()).toMatchObject({ state: 'REVIEW', reason: 'report_review' })
+  const recovered = await endpoint.fetch(post({ action: 'check' }, first.headers.get('set-cookie')!))
+  expect(await recovered.json()).toMatchObject({ state: 'GENERATING' })
+  expect(receipt(recovered.headers.get('set-cookie'))?.order).toBe('order-A')
+  expect(attempts).toHaveLength(2)
+  expect(attempts[0].key).toBeTruthy()
+  expect(attempts[1]).toEqual(attempts[0])
 })
 it('C16f · receipt and priorities', async () => {
   config()
@@ -330,6 +353,51 @@ it('C16f · receipt and priorities', async () => {
     expect(data.state).toBe(priority === 'P0' ? 'COMPLETE' : 'REVIEW')
     if (priority === 'P0') expect(data.cost).toBe('0.02')
   }
+})
+
+it('C16e · a fully refunded upstream failure allows one idempotent fallback on the paid invoice', async () => {
+  config()
+  const refunded = {
+    fulfillment_status: 'rejected', rejection: { reason_code: 'upstream_unavailable' },
+    refund_status: 'refunded', captured_cents: 0, settled_amount_cents: 0,
+    authorized_cents: t.budget, refunded_cents: t.budget,
+  }
+  const attempts: string[] = []
+  let source = refunded
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    if (url === 'https://overpay.com/api/v1/orders') {
+      attempts.push(new Headers(init.headers).get('Idempotency-Key')!)
+      const { buyer_note } = JSON.parse(String(init.body))
+      expect(JSON.parse(buyer_note).model).toBe('openai/gpt-5-mini')
+      return Response.json({ data: { id: 'fallback-order' } })
+    }
+    const order = url.split('/').at(-1)
+    return Response.json({ data: { id: order, ...source } })
+  })
+  const original = sign({ ...t, order: 'original-order' })
+  const read = await endpoint.fetch(post({ action: 'read' }, original))
+  expect(await read.json()).toMatchObject({ state: 'REVIEW', reason: 'report_recovery', cost: '0.00' })
+  expect(attempts).toHaveLength(0)
+
+  source = { ...refunded, refunded_cents: t.budget - 1 }
+  const partial = await endpoint.fetch(post({ action: 'check' }, original))
+  expect(await partial.json()).toMatchObject({ state: 'REVIEW', reason: 'report_review' })
+  expect(attempts).toHaveLength(0)
+
+  source = refunded
+  const responses = await Promise.all(Array.from({ length: 2 }, () =>
+    endpoint.fetch(post({ action: 'check' }, original)),
+  ))
+  expect(attempts).toHaveLength(2)
+  expect(new Set(attempts).size).toBe(1)
+  for (const response of responses) {
+    expect(await response.json()).toMatchObject({ state: 'GENERATING' })
+    const cookie = response.headers.get('set-cookie')
+    expect(receipt(cookie)).toMatchObject({ invoice: t.invoice, order: 'fallback-order', recovery: true })
+    const failedFallback = await endpoint.fetch(post({ action: 'check' }, cookie!))
+    expect(await failedFallback.json()).toMatchObject({ state: 'REVIEW', reason: 'report_unavailable', cost: '0.00' })
+  }
+  expect(attempts).toHaveLength(2)
 })
 import { economics } from '../lib/economics'
 it('C16f · exact inference cost and no Testnet revenue', () => {
@@ -571,7 +639,10 @@ it.each([
   vi.stubGlobal('fetch', provider)
   const result = await endpoint.fetch(post({ action: 'check' }, sign({ ...t, expires })))
   expect(result.status).toBe(200)
-  expect(await result.json()).toMatchObject({ state })
+  expect(await result.json()).toMatchObject({
+    state,
+    ...(outputs.length > 1 ? { reason: 'multiple_outputs' } : {}),
+  })
   expect(provider).toHaveBeenCalledTimes(1)
 })
 
@@ -596,7 +667,7 @@ it('C16d–f · rejected advice retains the order and reported charge without a 
   for (const action of ['read', 'check']) {
     const response = await endpoint.fetch(post({ action }, cookie))
     const result = await response.json()
-    expect(result).toMatchObject({ state: 'REVIEW', cost: '0.00026' })
+    expect(result).toMatchObject({ state: 'REVIEW', reason: 'report_review', cost: '0.00026' })
     expect(result).not.toHaveProperty('advice')
     cookie = response.headers.get('set-cookie')!
     expect(receipt(cookie)?.order).toBe('order-A')

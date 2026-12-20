@@ -392,9 +392,43 @@ test('C16f · review shows the known charge and preserves local findings', async
   await expect(page.getByRole('heading', { name: 'Review required' })).toBeVisible()
   await expect(page.getByText('$0.00026', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Check report status' }).click()
-  await expect.poll(() => actions).toEqual(['read', 'read'])
+  await expect.poll(() => actions).toEqual(['read', 'check'])
   await page.getByText('Back to results').click()
   await expect(page.getByText('Stop. Keep this log private')).toBeVisible()
+})
+
+test('C16e · check resumes the reviewed invoice without offering another payment', async ({ page }) => {
+  let recovered = false
+  await page.route('**/api/ai-report', (route) => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { network: 'test' } })
+    const { action } = route.request().postDataJSON()
+    if (action === 'check') {
+      recovered = true
+      return route.fulfill({ json: { state: 'GENERATING', network: 'test' } })
+    }
+    expect(action).toBe('read')
+    return route.fulfill({ json: recovered ? {
+      state: 'COMPLETE', network: 'test', cost: '0.001',
+      advice: [{ code: 'SECRET_PATTERN', priority: 'P0', impact: 'Secret exposure',
+        fix: 'Redact the key', test: 'Recheck the log' }],
+    } : { state: 'REVIEW', reason: 'report_recovery', network: 'test' } })
+  })
+  await page.goto('/')
+  await check(page, 0)
+  await page.getByRole('button', { name: 'Get an optional AI report', exact: true }).click()
+  await page.getByRole('button', { name: 'Check existing report' }).click()
+  await expect(page.getByText(/try the backup model without paying again/)).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Payment QR code for the AI report' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Try backup model' }).click()
+  await expect(page.getByRole('heading', { name: 'Generating report' })).toBeVisible()
+  await page.getByRole('button', { name: 'Check report status' }).click()
+  await expect(page.getByRole('heading', { name: 'Overpay AI report' })).toBeVisible()
+  await expect(page.getByText('$0.001', { exact: true })).toBeVisible()
+  await page.reload()
+  await check(page, 0)
+  await page.getByRole('button', { name: 'Get an optional AI report', exact: true }).click()
+  await page.getByRole('button', { name: 'Check existing report' }).click()
+  await expect(page.getByRole('heading', { name: 'Overpay AI report' })).toBeVisible()
 })
 
 test('C16e · failed invoice response can recover the same session by reading', async ({ page }) => {

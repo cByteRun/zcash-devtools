@@ -97,9 +97,17 @@ The provider must establish one exclusive, active output for the exact amount, a
 
 Send unique allowed code/priority pairs with a fixed instruction. BLOCK maps to P0, WARN to P1, UNKNOWN to P2. Pass outcomes, input, positions, hashes, payment data, and client identifiers are excluded. The response must reproduce each code and priority and contain impact, fix, and regression test.
 
+An observation with more than one output for the matched invoice returns `multiple_outputs`, including when each output equals 50,000 zatoshis. An explicit status check after report review can resume an eligible invoice using the original invoice and idempotency key.
+
 The signed invoice session binds network, invoice, codes, prompt version, model, and budget. Its lifetime is 12 hours from issue. For every retry use the same Overpay account, request body, and stable opaque idempotency key. An English receipt is version 2. Legacy version 1 retains its original prompt for safe recovery. HTTP 409 waits. HTTP 422, expiry, or unresolved outcomes require REVIEW. Reading an existing order does not create a new inference purchase. [Overpay Orders](https://overpay.com/docs/reference/orders)
 
 ## M07
+
+For Testnet, one operator-funded backup attempt is eligible after a matching
+order reports `upstream_unavailable`, confirmed rejection and full refund.
+Require captured and settled cents to equal zero and refunded and authorized
+cents to equal the signed budget. The original attempt contributes zero to
+total inference cost. Record the replacement attempt's observed cost.
 
 **F2.1 · I08.** Record final decimal USD usage cost per attempt. C = total final cost across attempts, including charged errors. Unknown cost leaves the total incomplete. When a delivered order reports valid usage and its advice fails validation, preserve the reported cost in REVIEW with the same order and without advice. Reconcile provider errors and refunds against the provider ledger. Reserves and startup credits are excluded. For verified Mainnet revenue, R = received ZEC × USD/ZEC rate at confirmation. Proceeds after inference are R − C. Margin is 100 × (R − C) / R if R > 0 and all values are known. TAZ and simulations have no revenue. A synthetic $0.10 receipt and $0.015 + $0.005 in costs yield $0.08 and 80%. [Overpay Inference](https://overpay.com/docs/services/inference)
 

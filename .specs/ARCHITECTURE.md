@@ -35,6 +35,14 @@ React and TypeScript strict mode use CSS Modules. Zod validates structured reque
 | GET `/api/ai-report` | Availability check | Enabled payment network or null |
 | POST `/api/ai-report` | `create`, version, allowed flags, network, and consent. Other supported actions use the signed session. | EMPTY, UNAVAILABLE, PENDING, PAID, EXPIRED, GENERATING, RETRYABLE, REVIEW, or COMPLETE, according to the action and provider state |
 
+For REVIEW, the handler can return `multiple_outputs` or `payment_review` from invoice verification, and `report_review` after payment verification. The report status button sends `check` from REVIEW. With a stored provider order, the handler reads that order. With only an invoice, it revalidates payment before submitting the same idempotent Overpay request.
+
+On Testnet, `report_recovery` identifies an eligible fully refunded model
+failure. An explicit `check` can submit one backup inference using the existing
+invoice and a distinct deterministic key with a fixed model and the same budget
+and approved findings. The signed receipt records the new provider order and
+the recovery flag. `read` only observes the stored order.
+
 A retryable report response can include `payment_retry` for a temporary
 invoice verification failure or `report_retry` for a temporary Overpay
 failure after verified payment. The browser polls the same session after

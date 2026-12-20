@@ -86,20 +86,21 @@ const observation = invoice.extend({
     }),
   ),
 })
-export function evaluate(ticket: Receipt, data: unknown, k: number, now = Date.now()): Order['state'] {
+function assess(ticket: Receipt, data: unknown, k: number, now: number): Pick<Order, 'state' | 'reason'> {
   const parsed = observation.safeParse(data)
-  if (!parsed.success || !Number.isSafeInteger(k) || k < 1) return 'REVIEW'
+  const review = { state: 'REVIEW', reason: 'payment_review' } as const
+  if (!parsed.success || !Number.isSafeInteger(k) || k < 1) return review
   const v = parsed.data
   if (
     v.network !== ticket.network ||
     v.id !== ticket.invoice ||
     v.address !== ticket.address ||
-    v.expires !== ticket.expires ||
-    v.outputs.length > 1
+    v.expires !== ticket.expires
   )
-    return 'REVIEW'
+    return review
+  if (v.outputs.length > 1) return { state: 'REVIEW', reason: 'multiple_outputs' }
   const event = v.outputs[0]
-  if (!event) return now >= v.expires ? 'EXPIRED' : 'PENDING'
+  if (!event) return { state: now >= v.expires ? 'EXPIRED' : 'PENDING' }
   if (
     !event.active ||
     !event.exclusive ||
@@ -110,18 +111,17 @@ export function evaluate(ticket: Receipt, data: unknown, k: number, now = Date.n
     event.block < 1 ||
     event.tip < event.block
   )
-    return 'REVIEW'
-  if (event.amount < PRICE) return now >= v.expires ? 'REVIEW' : 'PENDING'
-  return event.tip - event.block + 1 >= k ? 'PAID' : 'PENDING'
+    return review
+  if (event.amount < PRICE)
+    return now >= v.expires ? review : { state: 'PENDING', reason: 'underpaid' }
+  return event.tip - event.block + 1 >= k ? { state: 'PAID' } : { state: 'PENDING', reason: 'confirming' }
 }
+
+export function evaluate(ticket: Receipt, data: unknown, k: number, now = Date.now()): Order['state'] {
+  return assess(ticket, data, k, now).state
+}
+
 export async function paymentStatus(ticket: Receipt) {
   const data = await provider('/' + ticket.invoice)
-  return {
-    state: evaluate(ticket, data, Number(process.env.PAYMENT_CONFIRMATIONS)),
-    reason: data?.outputs?.length
-      ? data.outputs[0]?.amount < PRICE
-        ? 'underpaid'
-        : 'confirming'
-      : undefined,
-  }
+  return assess(ticket, data, Number(process.env.PAYMENT_CONFIRMATIONS), Date.now())
 }

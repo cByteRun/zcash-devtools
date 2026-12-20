@@ -264,6 +264,10 @@ See the candidate test counts, release digests, and open forward checks in the [
 
 ## 7. Project Limitations
 
+If a Testnet report shows **Review required** after payment, keep the original browser session and select **Check report status**. If the gateway reports multiple outputs, save the payment details for the operator and stop sending payments.
+
+After a verified full refund from an unavailable inference model, that check can try one backup model using the app's Overpay credits and your original Testnet payment.
+
 Preflight validates indexed ZIP-321 recipients and accepts up to 256 KiB of input. Order comparison, the payment builder and PNG release checks cover a single recipient. Unlabeled BIP-39 scanning uses the English word list. It checks supported address structures and checksums. Its conclusions are limited to supported rules and do not establish ownership, anonymity, spend eligibility, or absence of unknown secrets. The app neither signs transactions nor recovers private shielded payment data. Finding codes can disclose the type of issue.
 
 Recovery requires an active order cookie, up to 12 hours, and a reachable provider. The recorded local FT02 browser run used revision `fafb0cff70756274a44d4e3a5418ed4961a4a11b`. The run confirmed payment of 0.0005 TAZ, a billed inference cost of USD 0.000222, and reopening the existing report through a second local process. Public judge access, independent human review, wallet-native QR import, and operating profitability remain unverified. [FT02 browser evidence](evidence/2026-12-19-ft02-browser.md)
