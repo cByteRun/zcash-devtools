@@ -266,6 +266,21 @@ See the candidate test counts, release digests, and open forward checks in the [
 
 The [Category VI demo](evidence/2026-12-20-category-vi-demo.mp4) shows the stale checkout QR and repair, followed by offline redaction and payment link correction. See the [December 20 validation record](evidence/2026-12-20-audit-remediation.md) for the build digest and test outcomes.
 
+### Replay wallet, network and judge-preview checks
+
+Generate the synthetic Testnet wallet replay kit with `node scripts/wallet-qr-fixtures.mjs /tmp/guard-wallet-qr`. It writes PNGs, exact URI files and a manifest with expected recipient, zatoshis and memo bytes. For each wallet build, start with a cleared Testnet send form. Scan the PNG in the wallet where the installed platform supports its scanner. Use the URI file for a separate paste check. W5 has an invalid duplicate amount. W7 is valid in isolation and differs from the intended W1 amount. These are public test vectors for import only. Use a dedicated payable invoice for payment and confirmation.
+
+Measure both allowed Testnet gRPC targets from the machine being evaluated.
+
+```sh
+node --env-file-if-exists=.env.local scripts/measure-network.mjs \
+  --network test --rounds 6 --interval-ms 5000 --location 'operator-confirmed region'
+```
+
+Record the output, build SHA, actual source region and reference operator configuration. RPC percentiles describe successful target RPC samples. Network readiness still depends on both independent references and a common-height hash.
+
+When the Testnet preview is deployed, run `node scripts/verify-judge-preview.mjs https://YOUR-PREVIEW`. This checks anonymous page access, Testnet availability and rejection without consent. For paid acceptance, follow the payment walkthrough in section 5 with a funded Testnet wallet and record the confirmation threshold, inference cost and recovery of the same provider order. [December 20 replay](evidence/2026-12-20-wallet-network-payment-replay.md)
+
 ## 7. Project Limitations
 
 If a Testnet report shows **Review required** after payment, keep the original browser session and select **Check report status**. If the gateway reports multiple outputs, save the payment details for the operator and stop sending payments.

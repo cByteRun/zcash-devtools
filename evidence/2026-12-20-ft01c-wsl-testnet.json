@@ -1,0 +1,176 @@
+{
+  "startedUtc": "2026-12-20T00:29:06.892Z",
+  "node": "v24.21.0",
+  "network": "test",
+  "location": "local WSL2; egress location unverified",
+  "rounds": 6,
+  "intervalMs": 5000,
+  "configuredReferences": 2,
+  "timingScope": "local Node process to lightwalletd; rpcMs includes GetLightdInfo and GetLatestBlock",
+  "summary": [
+    {
+      "serverId": "zecrocks",
+      "statuses": {
+        "INSUFFICIENT_DATA": 6
+      },
+      "rpcSamples": 6,
+      "rpcP50Ms": 314,
+      "rpcP95Ms": 352
+    },
+    {
+      "serverId": "fastz",
+      "statuses": {
+        "INSUFFICIENT_DATA": 6
+      },
+      "rpcSamples": 6,
+      "rpcP50Ms": 574,
+      "rpcP95Ms": 739
+    }
+  ],
+  "rows": [
+    {
+      "round": 1,
+      "atUtc": "2026-12-20T00:29:06.892Z",
+      "serverId": "zecrocks",
+      "httpStatus": 200,
+      "source": "testnet.zec.rocks",
+      "latency": 734,
+      "rpcMs": 352,
+      "height": 4764110,
+      "branch": "42e13092",
+      "code": "INSUFFICIENT_DATA"
+    },
+    {
+      "round": 1,
+      "atUtc": "2026-12-20T00:29:07.643Z",
+      "serverId": "fastz",
+      "httpStatus": 200,
+      "source": "testnet.fastz.cash",
+      "latency": 786,
+      "rpcMs": 574,
+      "height": 4764110,
+      "branch": "42e13092",
+      "code": "INSUFFICIENT_DATA"
+    },
+    {
+      "round": 2,
+      "atUtc": "2026-12-20T00:29:13.431Z",
+      "serverId": "zecrocks",
+      "httpStatus": 200,
+      "source": "testnet.zec.rocks",
+      "latency": 530,
+      "rpcMs": 309,
+      "height": 4764110,
+      "branch": "42e13092",
+      "code": "INSUFFICIENT_DATA"
+    },
+    {
+      "round": 2,
+      "atUtc": "2026-12-20T00:29:13.962Z",
+      "serverId": "fastz",
+      "httpStatus": 200,
+      "source": "testnet.fastz.cash",
+      "latency": 529,
+      "rpcMs": 331,
+      "height": 4764110,
+      "branch": "42e13092",
+      "code": "INSUFFICIENT_DATA"
+    },
+    {
+      "round": 3,
+      "atUtc": "2026-12-20T00:29:19.493Z",
+      "serverId": "zecrocks",
+      "httpStatus": 200,
+      "source": "testnet.zec.rocks",
+      "latency": 547,
+      "rpcMs": 338,
+      "height": 4764110,
+      "branch": "42e13092",
+      "code": "INSUFFICIENT_DATA"
+    },
+    {
+      "round": 3,
+      "atUtc": "2026-12-20T00:29:20.042Z",
+      "serverId": "fastz",
+      "httpStatus": 200,
+      "source": "testnet.fastz.cash",
+      "latency": 745,
+      "rpcMs": 560,
+      "height": 4764110,
+      "branch": "42e13092",
+      "code": "INSUFFICIENT_DATA"
+    },
+    {
+      "round": 4,
+      "atUtc": "2026-12-20T00:29:25.789Z",
+      "serverId": "zecrocks",
+      "httpStatus": 200,
+      "source": "testnet.zec.rocks",
+      "latency": 514,
+      "rpcMs": 324,
+      "height": 4764110,
+      "branch": "42e13092",
+      "code": "INSUFFICIENT_DATA"
+    },
+    {
+      "round": 4,
+      "atUtc": "2026-12-20T00:29:26.304Z",
+      "serverId": "fastz",
+      "httpStatus": 200,
+      "source": "testnet.fastz.cash",
+      "latency": 882,
+      "rpcMs": 658,
+      "height": 4764110,
+      "branch": "42e13092",
+      "code": "INSUFFICIENT_DATA"
+    },
+    {
+      "round": 5,
+      "atUtc": "2026-12-20T00:29:32.187Z",
+      "serverId": "zecrocks",
+      "httpStatus": 200,
+      "source": "testnet.zec.rocks",
+      "latency": 513,
+      "rpcMs": 314,
+      "height": 4764110,
+      "branch": "42e13092",
+      "code": "INSUFFICIENT_DATA"
+    },
+    {
+      "round": 5,
+      "atUtc": "2026-12-20T00:29:32.704Z",
+      "serverId": "fastz",
+      "httpStatus": 200,
+      "source": "testnet.fastz.cash",
+      "latency": 942,
+      "rpcMs": 739,
+      "height": 4764110,
+      "branch": "42e13092",
+      "code": "INSUFFICIENT_DATA"
+    },
+    {
+      "round": 6,
+      "atUtc": "2026-12-20T00:29:38.648Z",
+      "serverId": "zecrocks",
+      "httpStatus": 200,
+      "source": "testnet.zec.rocks",
+      "latency": 521,
+      "rpcMs": 309,
+      "height": 4764110,
+      "branch": "42e13092",
+      "code": "INSUFFICIENT_DATA"
+    },
+    {
+      "round": 6,
+      "atUtc": "2026-12-20T00:29:39.170Z",
+      "serverId": "fastz",
+      "httpStatus": 200,
+      "source": "testnet.fastz.cash",
+      "latency": 800,
+      "rpcMs": 615,
+      "height": 4764111,
+      "branch": "42e13092",
+      "code": "INSUFFICIENT_DATA"
+    }
+  ]
+}

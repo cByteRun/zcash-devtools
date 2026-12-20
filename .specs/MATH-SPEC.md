@@ -178,8 +178,8 @@ Proxy-Authorization, including the underscore and optional HTTP prefix
 used in configuration and access-log fields. Empty, absent and masked
 values produce no new finding.
 
-For a HAR header object with string properties, pair the decoded `name` and
-`value` from the same object in either order. Match Authorization and
+For a HAR header object, pair the decoded `name` and
+`value` from the same object in either order. Nested properties belong to their own object. Numeric, boolean and nested extension fields leave the pair intact. Match Authorization and
 Proxy-Authorization case-insensitively. In a quoted Basic or Bearer header,
 replace the entire credential through the closing quote, keeping trailing
 literal whitespace. Escape sequences inside the credential occupy source

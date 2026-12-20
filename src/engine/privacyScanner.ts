@@ -23,9 +23,39 @@ const quotedAuthorization = new RegExp(quotedHeader, 'y')
 const authorizationScheme = /(?:bearer|basic)(?:[ \t]|\\t|\\u00(?:09|20))+/iy
 const bareCredential = /(?:[a-z0-9._~+/=-]|\\\/|\\u[\da-f]{4})+/iy
 const jsonString = /"(?:[^"\\\x00-\x1f]|\\(?:["\\/bfnrt]|u[\da-fA-F]{4}))*"/.source
-const harProperty = new RegExp('(' + jsonString + ')\\s*:\\s*(' + jsonString + ')', 'g')
-const harRecord = new RegExp('\\{\\s*' + harProperty.source + '(?:\\s*,\\s*' + harProperty.source + ')*\\s*\\}', 'g')
+const harToken = new RegExp('(' + jsonString + ')(?:\\s*:\\s*(' + jsonString + '))?|[{}]', 'g')
 const harAuthorization = /^(?:proxy-)?authorization$/i
+
+function harValues(text: string) {
+  const headers: { start: number; quoted: string }[] = []
+  const objects: { authorization: boolean; values: typeof headers }[] = []
+  for (const token of text.matchAll(harToken)) {
+    if (token[0] === '{') {
+      objects.push({ authorization: false, values: [] })
+      continue
+    }
+    if (token[0] === '}') {
+      const object = objects.pop()
+      if (object?.authorization) for (const value of object.values) headers.push(value)
+      continue
+    }
+    const object = objects.at(-1)
+    const [whole, key, quoted] = token
+    if (!object || !quoted) continue
+    switch (JSON.parse(key)) {
+      case 'name':
+        object.authorization ||= harAuthorization.test(JSON.parse(quoted))
+        break
+      case 'value':
+        object.values.push({ start: token.index + whole.length - quoted.length, quoted })
+        break
+    }
+  }
+  for (const object of objects) {
+    if (object.authorization) for (const value of object.values) headers.push(value)
+  }
+  return headers
+}
 
 function mnemonicRanges(text: string): Range[] {
   const ranges: Range[] = []
@@ -83,19 +113,7 @@ function authorizationRanges(text: string): Range[] {
     }
   }
   if (/"name"\s*:|\\u[\da-f]{4}/i.test(text)) {
-    for (const record of text.matchAll(harRecord)) {
-      let authorization = false
-      const values: { start: number; quoted: string }[] = []
-      for (const property of record[0].matchAll(harProperty)) {
-        const key = JSON.parse(property[1])
-        if (key === 'name' && harAuthorization.test(JSON.parse(property[2]))) authorization = true
-        if (key === 'value') values.push({
-          start: record.index + property.index + property[0].length - property[2].length,
-          quoted: property[2],
-        })
-      }
-      if (authorization) for (const { start, quoted } of values) addQuoted(start, quoted)
-    }
+    for (const { start, quoted } of harValues(text)) addQuoted(start, quoted)
   }
   for (const field of text.matchAll(authorizationField)) {
     const start = field.index + field[0].length

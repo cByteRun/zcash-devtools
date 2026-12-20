@@ -2,6 +2,8 @@ import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { createRequire } from 'node:module'
+import jsQR from 'jsqr'
 import { expect, it, vi, afterEach } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import { createElement } from 'react'
@@ -748,6 +750,36 @@ it('C08 · the automated release gate checks only successful generator output', 
   }
 })
 
+it('C08 · wallet QR replay preserves exact URI bytes and rejects ambiguous or stale orders', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'guard-wallet-qr-'))
+  const { PNG } = createRequire(import.meta.url)('pngjs')
+  try {
+    const generated = spawnSync(process.execPath, ['scripts/wallet-qr-fixtures.mjs', directory], { encoding: 'utf8' })
+    expect(generated.status, generated.stderr).toBe(0)
+    const expected = JSON.parse(readFileSync(join(directory, 'manifest.json'), 'utf8'))
+    expect(expected.cases.map((row: { id: string }) => row.id)).toEqual(['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7'])
+    for (const { id, uri } of expected.cases) {
+      const { data, width, height } = PNG.sync.read(readFileSync(join(directory, id + '.png')))
+      expect(jsQR(new Uint8ClampedArray(data), width, height)?.data).toBe(uri)
+    }
+    for (const [id, exit, reason] of [
+      ['W1', 0, 'ORDER_MATCHES'],
+      ['W2', 0, 'ORDER_MATCHES'],
+      ['W5', 1, 'INVALID_PAYMENT'],
+      ['W7', 1, 'ORDER_DIFFERS'],
+    ] as const) {
+      const run = spawnSync(process.execPath, ['scripts/checkout-qr.mjs', 'tests/fixtures/checkout-order.txt'], {
+        input: readFileSync(join(directory, id + '.png')), encoding: 'utf8',
+      })
+      expect(run.status, run.stderr).toBe(exit)
+      expect(JSON.parse(run.stdout).reason).toBe(reason)
+      expect(run.stdout).not.toContain(z.test)
+    }
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
+})
+
 it('C01/C03 · checkout support excerpts distinguish configuration, invoice and gateway context', () => {
   const checkout = readFileSync(new URL('./fixtures/checkout-support.txt', import.meta.url), 'utf8')
   const result = audit(checkout, 'test')
@@ -921,6 +953,12 @@ it('C01 · preserves surrounding fields when masking structured mnemonic and HTT
       '{"value":"Basic ' + redacted + '","comment":"keep","name":"pRoXy-Authorization"}'],
     ['{"name":"Authoriz\\u0061tion","value":"B\\u0065arer SYNTHETIC_ONLY"}',
       '{"name":"Authoriz\\u0061tion","value":"' + redacted + '"}'],
+    ['{"name":"Authorization","_meta":{"name":"X-Trace","value":"Bearer KEEP"},"_index":1,"value":"Bearer SYNTHETIC\\u002fTAIL"}',
+      '{"name":"Authorization","_meta":{"name":"X-Trace","value":"Bearer KEEP"},"_index":1,"value":"Bearer ' + redacted + '"}'],
+    ['{"headers":[{"name":"Authorization","value":"Bearer SYNTHETIC_TRUNCATED"',
+      '{"headers":[{"name":"Authorization","value":"Bearer ' + redacted + '"'],
+    ['{"headers":[{"value":"Basic SYNTHETIC\\/ONE","name":"Proxy-Authorization"},{"name":"authorization","value":"Bearer SYNTHETIC\\u002fTWO"}]}',
+      '{"headers":[{"value":"Basic ' + redacted + '","name":"Proxy-Authorization"},{"name":"authorization","value":"Bearer ' + redacted + '"}]}'],
     [JSON.stringify({ restoreWords: words, status: 'failed' }),
       JSON.stringify({ restoreWords: [redacted], status: 'failed' })],
     [JSON.stringify({ message: words.join('\n'), attempt: 2 }),
@@ -945,6 +983,8 @@ it('C01 · preserves surrounding fields when masking structured mnemonic and HTT
     'client-authorization: Bearer public-status',
     '{"headers":[{"name":"Authorization","value":"-"},{"name":"X-Example","value":"Bearer public-status"}]}',
     '{"headers":[{"name":"Authorization"},{"value":"Bearer public-status","name":"X-Example"}]}',
+    '{"name":"Authorization","_nested":{"value":"Bearer public-status"},"value":""}',
+    JSON.stringify({ message: '{"name":"Authorization","_index":3,"value":"Bearer ' + redacted + '"}' }),
   ]) {
     expect(scanSecrets(control).copy).toBe(control)
   }

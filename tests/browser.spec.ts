@@ -834,11 +834,27 @@ test('C01 · structured secrets are masked locally and the payment defect surviv
   }
   const har = '{"headers":[{"name":"Authorization","value":"Bearer SYNTHETIC_HAR_ONLY"}]}'
   const escaped = '{"Authorization":"Bearer SYNTHETIC\\/JSON_ONLY"}'
-  await editor.fill([JSON.stringify(record), har, escaped, uri].join('\n'))
-  await page.getByRole('button', { name: 'Check', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Stop. Keep this log private' })).toBeVisible()
-  await page.getByRole('button', { name: 'Create redacted copy' }).click()
   const redacted = '[REDACTED_ZEC_KEY]'
+  const check = page.getByRole('button', { name: /^Check(?: again| copy)?$/ })
+  const redact = page.getByRole('button', { name: 'Create redacted copy' })
+  const blocked = page.getByRole('heading', { name: 'Stop. Keep this log private' })
+  for (const [input, credential] of [
+    [har, 'SYNTHETIC_HAR_ONLY'],
+    [escaped, 'SYNTHETIC\\/JSON_ONLY'],
+  ]) {
+    await editor.fill(input)
+    await check.click()
+    await expect(blocked).toBeVisible()
+    await redact.click()
+    await expect(editor).toHaveValue(input.replace(credential, redacted))
+    await expect(page.getByRole('heading', { name: 'Checks passed' })).toBeVisible()
+    await check.click()
+    await expect(page.getByRole('heading', { name: 'Checks passed' })).toBeVisible()
+  }
+  await editor.fill([JSON.stringify(record), har, escaped, uri].join('\n'))
+  await check.click()
+  await expect(blocked).toBeVisible()
+  await redact.click()
   await expect(editor).toHaveValue(JSON.stringify({
     ...record,
     words: [redacted],

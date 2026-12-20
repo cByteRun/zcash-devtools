@@ -156,3 +156,8 @@ F1.1 / M01 / I01 extends C01 with HAR name/value records and escaped HTTP
 credentials. M00 receives the complete local input. The worker and SDK use
 the same raw spans as the CLI and CI. M03 still evaluates the payment URI in
 the working copy. See FT01a for the independent format replay.
+
+The replay pack links F1.3 / M03 / I03 / C08 to the FT01b W1–W7 QR vectors and
+separate wallet import routes. F1.5 / M05 / I05 / C13–C15 link the local
+measurement runner to FT01c. F2.1 / M06–M07 / I06–I08 / C16 link the anonymous
+preview check and the separate paid-session recovery to FT02.

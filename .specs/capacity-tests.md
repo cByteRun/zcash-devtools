@@ -547,3 +547,11 @@ of an unrelated HAR header as Authorization. Run CLI checks for the same
 structured inputs. In desktop and mobile Chrome, combine both reported
 formats with a separate duplicate-amount URI. After redaction, the payment
 defect must remain blocked and the browser must send zero diagnostic requests.
+
+C01 covers standalone browser verdicts for each reported input, plus HAR
+extensions, reordered fields, nested-property isolation, two sibling headers
+and a truncated object with a complete header pair. Expect exact masks and
+unchanged controls. C08 generates the W1–W7 replay PNGs, independently
+compares decoded URI bytes, and runs the PNG CLI on W1, W2, W5 and W7.
+W1/W2 must match the order, W5 must block for invalid payment syntax, and
+W7 must block as a valid payment with the wrong amount.

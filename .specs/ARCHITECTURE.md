@@ -147,3 +147,11 @@ For F1.1 HAR and quoted HTTP headers, `src/engine/privacyScanner.ts` locates
 source spans and `src/engine/localMasker.ts` applies them. HAR header matching
 does not require the surrounding input to be a single JSON document. The
 worker, SDK and CLI share M01, keeping the source and masked copy local.
+
+The replay utilities are outside the browser and deployment entry points.
+`scripts/wallet-qr-fixtures.mjs` exports public Testnet URI and PNG pairs.
+`scripts/measure-network.mjs` runs the existing GET handler from the
+operator's Node process. It records target RPC timing and readiness separately.
+`scripts/verify-judge-preview.mjs` checks anonymous HTTPS availability and the
+existing F2 consent guard. It submits a synthetic finding with consent false
+and receives no session or invoice.

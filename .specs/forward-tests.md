@@ -176,3 +176,21 @@ non-Authorization controls. Freeze exact source spans before checking.
 Compare copies byte-for-byte around the expected replacements, check the
 copies again, and count partial masks as misses. Keep this run separate from
 the C01 regression examples.
+
+For FT01b, generate the W1–W7 replay kit and freeze the manifest digest.
+Run a fresh form for each wallet and each route. Record camera route startup
+failure separately from URI interpretation. W6 adds two indexed recipients,
+separate amounts and a memo on the second recipient. W7 changes only W1's
+amount while leaving a valid URI. Compare the independently expected fields
+at import, and record fields the wallet does not expose as unobserved.
+
+For FT01c, the local measurement script records each UTC attempt and its
+readiness status. Keep source region and reference provenance with the run.
+Repeat from an operator-confirmed network in Kazakhstan. Target RPC timing
+can be observed even when reference validation is incomplete.
+
+Before FT02 public acceptance, run the preview smoke script from outside
+the deployment account. Preserve anonymous HTTPS access, Testnet availability,
+and consent-rejection evidence. Then record a consented fresh paid invoice
+and reopen it on another instance. Reopening a prior order establishes
+read-path recovery for that order.
