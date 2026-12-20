@@ -4,6 +4,7 @@ import type { Audit, Network } from '../../shared/contracts'
 import { decodeAddress } from '../engine/address'
 import observations from '../engine/walletObservations.json'
 import { test as recipient } from '../../tests/fixtures/zip321-vectors.json' with { type: 'json' }
+import regression from '../../tests/fixtures/w5-regression.sh?raw'
 import c from '../App.module.css'
 
 // Construct support output from fixed vocabulary. Never pass through arbitrary log values.
@@ -32,11 +33,11 @@ export function supportLog(audit: Audit) {
   }).join('\n')
 }
 
-function download(value: string) {
+function download(value: string, filename = 'guard-support.txt') {
   const url = URL.createObjectURL(new Blob([value], { type: 'text/plain' }))
   const anchor = document.createElement('a')
   anchor.href = url
-  anchor.download = 'guard-support.txt'
+  anchor.download = filename
   anchor.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
@@ -133,6 +134,21 @@ export function IncidentReview({ audit, net, openNetwork, openReport, offline, n
         </button>
       </div>
       {preview !== undefined && <pre>{preview}</pre>}
+      {duplicateAmount && <>
+        <h4>Reproduce the duplicate amount publicly</h4>
+        <p>Use a synthetic Testnet example in your ticket. The download uses built-in values only.</p>
+        <div className={c.actionButtons}>
+          <button type="button" className={c.secondary} onClick={() => download(
+            'WARN checkout rejected a duplicate amount\nzcash:' + recipient + '?amount=0.0005&amount=0.01\n',
+            'guard-checkout-reproducer.txt',
+          )}>Download synthetic reproducer</button>
+          <button type="button" className={c.secondary} onClick={() => download(regression, 'guard-w5-regression.sh')}>
+            Download regression script
+          </button>
+        </div>
+        <p>From the Guard repository root, run the downloaded script with Bash. It checks the duplicate, a valid link with the wrong order amount, and the corrected control.</p>
+        <pre>bash /path/to/guard-w5-regression.sh</pre>
+      </>}
     </details>}
     {uri && !audit.masked && <WalletMatrix key={net + uri} uri={uri} net={net} />}
     {(loggingFix || invalidMemo || duplicateAmount) && <details>

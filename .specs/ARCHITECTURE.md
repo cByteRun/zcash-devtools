@@ -95,6 +95,10 @@ recipient and amount review.
 | Payment already submitted? | Open an empty transaction field. With separate consent, POST to the zecrocks route only. `GetLightdInfo` and `GetLatestBlock` supply context for `GetTransaction`. Source and height appear when available. |
 | Optional AI report | [Invoice adapter](../scripts/testnet-gateway.mjs) runs separately over loopback HTTPS. The [launcher](../OPERATIONS.md#run-the-whole-testnet-demo-in-one-terminal) preserves the dedicated wallet and signing material across restarts. |
 
+### Public checkout reproducer
+
+The support export in [IncidentReview](../src/components/IncidentReview.tsx) offers two local downloads when a log has a duplicate amount. The reproducer uses a fixed public Testnet recipient, two built-in amounts and a fixed diagnostic line. The regression script is the bundled [W5/W1 fixture](../tests/fixtures/w5-regression.sh). It runs locally from the repository root. The ordinary sanitized export keeps its existing behavior.
+
 ## Verification
 
 [Playwright](../tests/browser.spec.ts) exercises local flows and controlled provider responses. The [paid browser run](../evidence/forward/2026-12-19-ft02-browser.md#paid-browser-run--local-result) used real Testnet and Overpay on local processes. Public HTTPS acceptance remains open.

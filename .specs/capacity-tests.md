@@ -41,6 +41,12 @@ Source `a31c5a33b3b6227af62dfc70031fecc59d038ff6` · Node 24.21.0 · pnpm 10.33.
 
 Mobile uses viewport emulation. This replay used installed dependencies and controlled API responses. It adds no live wallet, network, payment or participant observations.
 
+## C01/C08 · Public reproducer download
+
+With the browser offline, open Checkout bug, create a redacted copy and open the support export. Download the synthetic reproducer and assert the exact fixed diagnostic and W5 URI. Execute the downloaded regression script from the repository root. Require exit 1 with INVALID_URI for W5, exit 1 with an amount mismatch for the valid wrong-order control, and exit 0 for W1. Then isolate and repair the original synthetic payment link in the browser and require PASS.
+
+Observed December 20, 2026 UTC on working changes based on `6d7c67d`. Node 24.21.0, pnpm 10.33.1 and headless Chrome 155.0.8059.39. `pnpm test` passed 128 cases. The full browser suite passed 55 checks with one mobile-only check skipped on desktop. After adding the wrong-order control, `pnpm run build` passed with a chunk-size warning, `pnpm run test:bundle` matched 30 cases, and `bash tests/fixtures/w5-regression.sh` confirmed all three exits. The targeted browser replay passed both viewports against standalone build digest `305cc66f980cc531a622b38fcaf962391df8113671fa65016a2e616864be7eed` (web assets from the same build). This is automated evidence. The human comparison remains open.
+
 ## Additional Deployment Checks
 
 - Check GET and POST schemas on a fresh Vercel instance. Both protobuf files must be packaged. A missing file is a configuration failure. Include txid height 0, UINT64_MAX, normal height, absent response, and timeout. Inspect that txid is absent from F2, fallback requests, URLs, cache, and logs.

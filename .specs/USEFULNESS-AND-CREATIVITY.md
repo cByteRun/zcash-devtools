@@ -6,7 +6,7 @@
 |---|---|---|
 | What does this add to existing tools? | [Tool comparison](#developer-tool-comparison) · [QR case sources](#rendered-qr-case-research) | Secret scanning, wallet instrumentation and ZIP-321 validation overlap with existing work. The demonstrated workflow connects an existing incident to a rendered checkout test. |
 | Do wallets interpret the same request differently? | [W5 and W1](../evidence/forward/2026-12-19-category-vi-checkpoint.md#use-of-zcash--wallet-observations) | Different builds and import routes. Camera scanning and settlement need separate evidence. |
-| Did a developer finish faster and safely? | [One assisted pilot](#moderated-chrome-pilot--december-19-2026-utc) | Neither workflow passed end to end. The Guard submission retained a fake key and lost the reproducer. The facilitator supplied the CI command. |
+| Can the checkout incident be reproduced independently? | [Public reproducer and runnable regression](capacity-tests.md#c01c08--public-reproducer-download) | The browser test downloads a fixed public reproducer, runs W5/W1 and rechecks the repaired link. The [earlier assisted pilot](#moderated-chrome-pilot--december-19-2026-utc) remains the human usability record. |
 | What remains to measure? | [Paired tasks](#checkout-study-kit) · [Scoring](#facilitator-handoff-and-paired-analysis) | The five-developer comparison, independent setup and incremental value of paid advice remain open. |
 
 ## Benefit and measurement by action

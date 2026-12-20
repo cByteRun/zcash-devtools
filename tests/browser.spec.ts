@@ -3,7 +3,7 @@ import { examples } from './fixtures/examples'
 import { test, expect, type Page } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { checkoutPresets, orderB } from './fixtures/checkout-presets'
 import { spawnSync } from 'node:child_process'
 import zip321 from './fixtures/zip321-vectors.json' with { type: 'json' }
@@ -1002,4 +1002,39 @@ test('C08 · mobile checkout exposes the first action and focuses the completed 
     await expect(passed).toBeInViewport({ ratio: 1 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
+})
+
+test('C01/C08 · download a public reproducer and run its regression without a facilitator', async ({ page, context }) => {
+  await page.goto('/')
+  await context.setOffline(true)
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
+  await page.getByRole('button', { name: 'Checkout bug' }).click()
+  await page.getByRole('button', { name: 'Create redacted copy' }).click()
+  await expect(page.getByRole('heading', { name: 'Stop. Duplicate amount' })).toBeVisible()
+  await page.locator('summary').filter({ hasText: 'Export a support log' }).click()
+  const getDownload = async (name: string) => {
+    const pending = page.waitForEvent('download')
+    await page.getByRole('button', { name, exact: true }).click()
+    const path = await (await pending).path()
+    expect(path).toBeTruthy()
+    return readFileSync(path!, 'utf8')
+  }
+  const sample = await getDownload('Download synthetic reproducer')
+  const fixed = 'zcash:' + zip321.test + '?amount=0.0005'
+  const broken = fixed + '&amount=0.01'
+  expect(sample).toBe('WARN checkout rejected a duplicate amount\n' + broken + '\n')
+  const script = await getDownload('Download regression script')
+  const run = spawnSync('bash', ['-s'], { input: script, encoding: 'utf8' })
+  expect(run.status, run.stderr).toBe(0)
+  expect(run.stdout).toContain('Duplicate amount: BLOCK (exit 1) / INVALID_URI')
+  expect(run.stdout).toContain('Wrong order amount: BLOCK (exit 1)')
+  expect(run.stdout).toContain('Single amount: PASS (exit 0)')
+  await page.getByRole('button', { name: 'Check payment link separately' }).click()
+  const input = page.getByRole('textbox', { name: 'Log, address, or payment URI' })
+  await expect(input).toHaveValue(broken)
+  await input.press('Control+End')
+  for (const _ of '&amount=0.01') await input.press('Backspace')
+  await expect(input).toHaveValue(fixed)
+  await page.getByRole('button', { name: 'Check payment link', exact: true }).click()
+  await expect(page.getByRole('heading', { name: /Payment link passed/ })).toBeVisible()
 })
