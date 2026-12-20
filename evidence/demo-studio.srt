@@ -1,0 +1,222 @@
+1
+00:00:00,320 --> 00:00:01,406
+The cart changed.
+
+2
+00:00:01,407 --> 00:00:03,615
+The payment link changed with it.
+
+3
+00:00:03,616 --> 00:00:05,692
+But watch the QR code.
+
+4
+00:00:05,693 --> 00:00:08,710
+The order is now 0.22 TAZ.
+
+5
+00:00:08,711 --> 00:00:13,086
+The code still asks for 0.15.
+
+6
+00:00:13,087 --> 00:00:17,576
+That's a potential shortfall of 0.07 TAZ.
+
+7
+00:00:17,577 --> 00:00:21,862
+We built this Testnet example
+around ZGo's checkout flow,
+
+8
+00:00:21,863 --> 00:00:26,286
+where an order becomes a Zcash payment QR.
+
+9
+00:00:26,287 --> 00:00:30,039
+With ZecShield Guard, I can test
+what the buyer actually scans.
+
+10
+00:00:30,040 --> 00:00:35,485
+I open Verify checkout QR and
+choose the stale code example.
+
+11
+00:00:35,487 --> 00:00:40,408
+Guard decodes the image locally and
+checks it against an independent order.
+
+12
+00:00:40,409 --> 00:00:41,953
+The recipient matches.
+
+13
+00:00:41,954 --> 00:00:43,476
+The amount doesn't.
+
+14
+00:00:43,477 --> 00:00:45,906
+Open the comparison and look at the memo.
+
+15
+00:00:45,907 --> 00:00:49,219
+It still points to the previous order.
+
+16
+00:00:49,220 --> 00:00:53,659
+I review the recipient and amount,
+then generate a replacement.
+
+17
+00:00:53,660 --> 00:00:57,539
+Guard reads the new pixels back
+before offering the download.
+
+18
+00:00:57,540 --> 00:01:01,752
+Now I can fix the renderer
+and check a fresh screenshot.
+
+19
+00:01:01,753 --> 00:01:04,083
+What if this ends up in a support ticket?
+
+20
+00:01:04,084 --> 00:01:07,430
+I'll open a second Testnet
+example, Checkout bug.
+
+21
+00:01:07,431 --> 00:01:09,898
+Guard catches a synthetic viewing key.
+
+22
+00:01:09,899 --> 00:01:12,581
+I'll make a redacted copy in this tab.
+
+23
+00:01:12,582 --> 00:01:14,008
+The key is masked.
+
+24
+00:01:14,009 --> 00:01:17,300
+The duplicate amount
+is still reproducible.
+
+25
+00:01:17,301 --> 00:01:20,919
+Other identifiers still need review.
+
+26
+00:01:20,920 --> 00:01:22,554
+Here's why that matters.
+
+27
+00:01:22,555 --> 00:01:26,603
+We tried the same malformed
+request in two wallet builds.
+
+28
+00:01:26,604 --> 00:01:30,205
+Zingo on desktop opened the
+first amount through a link.
+
+29
+00:01:30,206 --> 00:01:35,019
+When we pasted it into Zkool,
+the amount stayed blank.
+
+30
+00:01:35,020 --> 00:01:36,226
+I'll isolate the link,
+
+31
+00:01:36,227 --> 00:01:40,272
+and keep the first amount because
+it matches the reference order.
+
+32
+00:01:40,273 --> 00:01:43,365
+I delete the extra amount
+and run the check again.
+
+33
+00:01:43,366 --> 00:01:48,363
+The link passes the ZIP-321 format checks.
+
+34
+00:01:48,387 --> 00:01:51,682
+We can run the same check
+in continuous integration.
+
+35
+00:01:51,683 --> 00:01:54,778
+Feed the stale PNG to the command line.
+
+36
+00:01:54,779 --> 00:01:57,239
+Exit one blocks the release.
+
+37
+00:01:57,240 --> 00:01:59,782
+The corrected image returns zero.
+
+38
+00:01:59,783 --> 00:02:03,086
+Unreadable input returns two.
+
+39
+00:02:03,087 --> 00:02:05,227
+Network readiness is separate.
+
+40
+00:02:05,228 --> 00:02:08,715
+Both Testnet endpoints
+returned incomplete evidence,
+
+41
+00:02:08,716 --> 00:02:12,236
+so Guard couldn't confirm readiness.
+
+42
+00:02:12,253 --> 00:02:17,886
+For deeper triage, review the price
+and outgoing codes before consenting.
+
+43
+00:02:17,887 --> 00:02:20,191
+The raw log stays in this tab.
+
+44
+00:02:20,192 --> 00:02:25,495
+In a separate recorded Testnet run,
+eight confirmations verified payment.
+
+45
+00:02:25,496 --> 00:02:28,213
+Overpay billed a fraction of a cent.
+
+46
+00:02:28,214 --> 00:02:31,535
+A second process reopened the same report.
+
+47
+00:02:31,536 --> 00:02:34,719
+The local block stayed in place.
+
+48
+00:02:34,720 --> 00:02:40,175
+Run Docker Compose and try both
+examples without credentials or funds.
+
+49
+00:02:40,176 --> 00:02:41,363
+Check the pixels.
+
+50
+00:02:41,364 --> 00:02:42,495
+Protect the log.
+
+51
+00:02:42,496 --> 00:02:44,965
+Ship with ZecShield Guard.
