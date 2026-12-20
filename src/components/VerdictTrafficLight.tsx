@@ -16,7 +16,7 @@ import {
 import { rules, type Finding, type Audit, type Status } from '../../shared/contracts'
 import { localQr } from '../engine/zip321Builder'
 import walletObservations from '../engine/walletObservations.json'
-import { test as testRecipient } from '../../tests/fixtures/zip321-vectors.json'
+import { test as testRecipient } from '../../tests/fixtures/zip321-vectors.json' with { type: 'json' }
 import type { NetResult, Network } from '../../shared/contracts'
 import { MAX, verdict } from '../engine/decide'
 import { decodeAddress } from '../engine/address'

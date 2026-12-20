@@ -8,7 +8,7 @@ import { localQr } from '../src/engine/zip321Builder'
 import golden from './fixtures/golden.json'
 import checkpoint from './fixtures/ft01-checkpoint.json'
 import { audit } from '../src/engine/decide'
-import zip321 from './fixtures/zip321-vectors.json'
+import zip321 from './fixtures/zip321-vectors.json' with { type: 'json' }
 import type { Network } from '../shared/contracts'
 for (const item of golden)
   it(item.id + ' · fixed expectation, SDK and CLI', () => {

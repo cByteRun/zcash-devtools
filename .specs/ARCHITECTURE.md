@@ -80,12 +80,22 @@ synthetic artifacts and stdin regression checks outside the application.
 
 ### Rendered checkout QR · F1.3
 
-`CheckoutQr.tsx` reads local screenshot pixels or the displayed synthetic
-checkout image. `src/engine/checkoutQr.ts` decodes the pixels and delegates to
-the SDK payment and order checks. `scripts/checkout-qr.mjs` accepts a local
-reference file and PNG on stdin and uses the same check. The Playwright suite
-captures the QR element in CI. PNG bytes and reference terms stay in the
-browser or the local runner. No API, wallet state, or payment account is involved.
+`CheckoutQr.tsx` reads raster pixels with Canvas and calls
+`inspectCheckoutQr` in `src/engine/checkoutQr.ts`. jsQR supplies the decoded
+payload, version and finder locations. `compatEngine.ts` supplies normalized
+terms and the shared comparison used by the SDK. `scripts/checkout-qr.mjs`
+accepts a local reference file and PNG on stdin and projects the result to
+status, reason, finding codes, field names and raster measurements. Playwright
+captures the rendered QR element and exercises the same CLI.
+
+After browser preflight, `App.tsx` reads a single explicit `expected_uri` and
+an optional `rendered_qr_uri` or `payment_uri` from top-level objects in structured JSON or
+JSON Lines in the working copy. It uses `compareCheckoutPayload` for a
+log-only diagnosis. The user moves the validated expected URI into the QR
+form, then supplies the raster independently. A renderer-only log opens an
+empty reference field. The two API handlers remain
+separate from this flow. A replacement QR goes through `localQr` only after
+recipient and amount review.
 
 The browser payment builder in `src/components/PreflightInput.tsx` sends a
 local URI to `App.tsx` and the existing worker. `decodeAddress` returns

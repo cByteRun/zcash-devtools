@@ -244,11 +244,15 @@ redacted checkout fixture reached line 118.
 
 ### C08 · Rendered checkout QR acceptance
 
-Check Order A, switch the displayed checkout link and reference to Order B,
-and keep the image from A. The current link matches B. The QR blocks with the
-amount field in both the browser and the screenshot CLI. Regenerate the QR and
-expect PASS. An unreadable image yields UNKNOWN and exits 2. The browser
-replays the stale screenshot with no HTTP requests after assets load.
+Current acceptance plan. Check Order A, switch the checkout link to B while
+keeping A's image, and expect the amount and memo fields to block. The browser
+reports a 0.07 TAZ underpayment risk. Generate a replacement from the reviewed
+reference and expect PASS after decoding it. An unreadable image yields UNKNOWN
+and exits 2. Check transparent memo, 512/513-byte cases, illegal Base64URL
+characters, Testnet/Mainnet drift, query reordering, and dense image advisory.
+After masking the synthetic UFVK, move only the expected URI from the log and
+repeat the verification with a screenshot. The log remains local and the CLI
+emits field names and raster metrics without values.
 
 Observed December 19, 2026 UTC on working changes based on
 `69707df45c08fbdb099ee4d8be29f43583fb9974`. Node 24.21.0, pnpm 10.33.1,
@@ -555,3 +559,34 @@ unchanged controls. C08 generates the W1–W7 replay PNGs, independently
 compares decoded URI bytes, and runs the PNG CLI on W1, W2, W5 and W7.
 W1/W2 must match the order, W5 must block for invalid payment syntax, and
 W7 must block as a valid payment with the wrong amount.
+
+### C01/C08 · Observed checkout handoff and QR regression
+
+Runner UTC date 2026-12-20. Working tree based on
+`badf494de83ee6c5d3590e527cff18830ad07de3`. Standalone HTML SHA-256
+`c2be3fe5346dfd6a2003bc908a22d1cfb4337531bcdb33f75f42902a7502a3a3`.
+Node 24.21.0, pnpm 10.33.1, Google Chrome 155.0.8059.39 headless.
+The SDK result contract reports version 1. The working tree has no submission
+SHA.
+
+| Command | Observed outcome |
+|---|---|
+| `pnpm test` | 127 passed, including exact decimals, canonical query values, strict memo, ambiguous log references, CLI output and low contrast. |
+| `pnpm run build` | Production and offline builds succeeded. Vite reported a 520.00 kB minified main chunk. |
+| `pnpm run test:bundle` | 30 golden vectors matched the embedded worker. Corpus SHA-256 `e0ebc8b7dccd6f8a46da2a5e927b357b22f8d120ed88606be3615373cadfd450`. |
+| `CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser` | 52 passed. Desktop and mobile viewports replayed stale, fixed, unreadable and malformed checkout images and the masked-log handoff. No HTTP requests occurred after load in the offline scenarios. |
+
+The dense synthetic QR check p95 was 25 ms on desktop and 23 ms at the mobile
+viewport (20 samples each, measured in the browser's check action). The 256 KiB
+log check p95 was 122.1 ms desktop and 128.3 ms at the mobile viewport
+(100 samples each, measured through visible result). These results describe
+local Chrome runs. Independent merchant replays, physical cameras, manual
+triage time, wallet handling and live invoice settlement were outside this run.
+
+Follow-up on the same base revision, runner UTC date 2026-12-20.
+Standalone SHA-256 `d545e3a57c50fd26ef2c1ba3c19af23df73fe12dabc7f4388d18903fe6aa5720`.
+The build succeeded and the bundle matched 30 vectors. A focused browser
+run passed all six checks across desktop and mobile viewports. Presets and
+order transitions produced an automatic verdict. Switching between different
+QR sizes preserved the manual check button's position relative to the input
+panel. Dense QR check p95 was 25 ms desktop and 24 ms mobile (20 checks each).

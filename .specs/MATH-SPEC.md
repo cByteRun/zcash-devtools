@@ -28,13 +28,42 @@ Recognize a walletd `Scan tx id:` value of exactly 64 hexadecimal digits as tran
 
 ## M03
 
-The rendered checkout check decodes one QR from local pixels and applies the
-strict Testnet URI check. It compares the decoded payment with an independently
-supplied order by equality of the recipient, integer zatoshis, and memo bytes.
-PASS requires all three comparisons. Invalid payment payloads and unequal
-fields block. Unreadable pixels or unavailable reference terms are UNKNOWN.
-The screenshot input is limited to 8 MiB and 16,777,216 pixels. Browser input
-accepts PNG and JPEG. The checkout QR CLI accepts PNG on stdin.
+The rendered checkout gate decodes a QR from local pixels and checks a strict
+single-recipient Testnet URI with a positive amount against an independent
+order. Its tuple contains the validated Zcash scheme, decoded network,
+recipient (case-normalized for Bech32 formats, exact for Base58), integer
+zatoshis, decoded memo bytes, and percent-decoded label and message. Parameter
+ordering is immaterial. Absence is distinct from an empty field. A supplied
+checkout memo must contain 1–512 bytes. An empty ZIP-321 memo is valid in
+generic preflight and yields EMPTY_CHECKOUT_MEMO in the checkout gate. A literal
+plus in a label or message stays a plus. Unknown optional parameters are
+outside the comparison. Any differing field or invalid observed checkout
+blocks. Unreadable images and unavailable references yield UNKNOWN when the
+observed checkout is otherwise valid. The raster check accepts up to 8 MiB and
+16,777,216 pixels. The browser accepts PNG/JPEG and the CLI accepts PNG.
+
+Parse decimal digits as integer zatoshis without floating-point rounding.
+The displayed delta is observed minus expected in zatoshis. Its magnitude
+is potential underpayment or overpayment per order. Both amounts must be
+available. No payment or estimated loss enters this calculation. In diagnostic
+mode M03 can retain validated non-memo fields alongside a rejected memo to
+show amount and recipient drift. Those partial fields cannot establish PASS.
+
+For decoded QR version V, the module count is 4V + 17. Divide the shortest
+decoded symbol edge in image pixels by that count. Sample each of the three
+finder centers and the adjacent light ring two modules toward the next
+finder. Compute luminance as 0.2126R + 0.7152G + 0.0722B. For each pair use
+Weber contrast (L_high − L_low) / L_high (0 if both luminances are 0), and
+report the median. Warn when module size is below 3 px or available contrast
+is below 0.6. These are project heuristics for one raster. Physical-size,
+camera, lighting, error-correction and checkout rendering tests require
+separate observations. An unreadable image has no quality estimate.
+[DENSO WAVE module guidance](https://www.qrcode.com/en/howto/cell.html)
+
+Browser timing covers file decode, pixel extraction and local comparison
+after the check action. Paired triage time savings require a measured manual
+baseline using the same tasks. Preserve separate raw durations and compare
+median paired differences.
 
 The automated Testnet invocation allows 30 seconds for the generator and bounds captured stdout to the existing 256 KiB limit, with one extra byte to detect overflow. A producer error or nonzero exit yields UNKNOWN and exit 2. A successful producer is subject to the same strict single-URI and reference checks below.
 
@@ -52,7 +81,7 @@ With `--require-uri`, the stdin CLI first trims the UTF-8 document and requires 
 
 For the public W5 duplicate, W1 is the single-amount control. It preserves the public recipient and the intended 50,000 zatoshis. In the browser, display the two observed import outcomes for each pinned wallet and entry path. The static evidence contributes no finding to M00 and provides no verdict on the checked input.
 
-For optional `--expect-uri=order.uri`, freeze the reference URI independently of the generator. Derive the expected tuple E from the reference, which must also pass supported rules on the selected network. For a supported single URI with a passing strict verdict, extract A = (recipient text, amount in integer zatoshis, decoded memo bytes) with M03 and M04. Distinguish absent amount from 0 and absent memo from an empty decoded memo. Require exact equality in each field. Compare the address text without automatic normalization or receiver substitution. A mismatch yields BLOCK, exit 1 and the mismatched field names. A passing producer with an unreadable, malformed or unsupported reference yields UNKNOWN / EXPECTED_ORDER and exit 2. A match yields PASS and exit 0. Both inputs are limited to 256 KiB of UTF-8 and both tuples stay local. The order option requires strict single-URI mode.
+For optional `--expect-uri=order.uri`, freeze the reference URI independently of the generator. Derive the expected tuple E from the reference, which must also pass supported rules on the selected network. For a supported single URI with a passing strict verdict, extract A = (recipient text, amount in integer zatoshis, decoded memo bytes) with M03 and M04. Distinguish absent amount from 0 and absent memo from an empty decoded memo. Require exact equality in each field. Normalize Bech32 case and preserve Base58 case. Include the network and percent-decoded label and message. Preserve recipient identity and distinguish absent from empty text. A mismatch yields BLOCK, exit 1 and the mismatched field names. A passing producer with an unreadable, malformed or unsupported reference yields UNKNOWN / EXPECTED_ORDER and exit 2. A match yields PASS and exit 0. Both inputs are limited to 256 KiB of UTF-8 and both tuples stay local. The order option requires strict single-URI mode.
 
 The browser runs the same tuple comparison after a passing local payment request. It displays only the differing field names in the comparison verdict. If the developer supplies a reference, only a successful comparison enables the QR and copy actions. Editing either input invalidates the comparison. M05 transaction inclusion does not change the M03 result.
 

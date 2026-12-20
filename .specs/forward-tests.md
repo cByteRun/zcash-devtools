@@ -96,7 +96,12 @@ of the checkout renderer. Change between two orders and capture the QR element.
 Compare the URI-only release result with the rendered QR gate for a stale image,
 a corrected image, and an unreadable image. Record the checkout revision,
 build digest, expected and actual action, and field names without retaining
-customer data. This is a successor plan and leaves the frozen FT01b plan intact.
+customer data. Before running, freeze the new payload cases for memo validity,
+recipient and network drift, one dense QR, plus a readable control. Test the
+dense image on named devices under recorded conditions. Time independent
+participants diagnosing the same cases manually and with Guard. Keep these
+results distinct from the bundled preset timings. The frozen FT01b plan remains
+the historical test record.
 
 ### Checkout incident follow-up
 

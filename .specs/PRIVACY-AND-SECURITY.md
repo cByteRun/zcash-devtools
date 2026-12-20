@@ -87,3 +87,15 @@ The API host sees the browser network connection. Targets see the API host.
 Operator and provider access-log retention and deletion remain outside the
 app's control. Transaction lookup requires its own manual entry and consent.
 The paid report receives the existing approved codes and priorities only.
+
+### Checkout image and log handoff
+
+Checkout images, decoded terms and expected URI are processed in browser
+memory. The explicit handoff changes the local form and carries only the
+expected URI. The CLI writes finding codes, field names and image measurements
+to its process output. No consent for a remote request applies to this flow.
+Use **Clear checkout check** and clear the log editor to remove the active
+local inputs, or reload to discard the session. Confirm that both inputs and
+results are empty. Downloads are deliberate actions. Delete any exported PNG
+or redacted working log from the download destination and any copies attached
+to tickets. A working log may still include order metadata.

@@ -40,13 +40,20 @@ The local verdict precedence is BLOCK, UNKNOWN, WARN, then PASS. A secret takes 
 ### Checkout QR release workflow
 
 Open **Verify checkout QR** and select **Stale QR after order change**.
-Order A passes. Switch to Order B and observe that the shown link changes
-while the old QR remains. The amount mismatch blocks release. Update the QR
-and recheck for PASS. The passing example starts with the corrected image.
-For a separate checkout, use a cropped screenshot and the expected Testnet
-URI from an independent order record. The screenshot CLI can enforce the
-same decision after Playwright captures the rendered QR. A missing or
-unreadable QR cannot establish readiness.
+The initial result blocks for Order B. Select **Replay from Order A** to
+see PASS, then **Switch to Order B**. The order changes to 0.22 TAZ while the
+QR keeps 0.15 TAZ and the previous memo. Each selection rechecks automatically. Inspect the
+field diff and 0.07 TAZ potential underpayment. Review the expected recipient
+and amount, generate a replacement, and recheck before downloading its PNG.
+For a separate checkout, provide a cropped screenshot and an independent
+Testnet order URI. A matching payload can carry an advisory pixel-density or
+contrast warning. Missing raster evidence yields UNKNOWN.
+
+Select **Checkout QR incident** in **Payment and log** for a structured
+synthetic checkout log. The redacted working copy preserves malformed memo
+and amount drift. Transfer the expected URI to the QR form and verify it
+against the original order before adding a screenshot. Download the working
+copy only after reviewing its residual metadata.
 
 ## Sourced checkout incident walkthrough
 

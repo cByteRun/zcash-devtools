@@ -32,7 +32,9 @@ try {
   if (image.length < 24 || image.toString('ascii', 12, 16) !== 'IHDR' ||
       image.readUInt32BE(16) * image.readUInt32BE(20) > maxQrPixels) throw Error('png')
   const { width, height, data } = PNG.sync.read(image)
-  result = inspectCheckoutQr(new Uint8ClampedArray(data), width, height, expected)
+  const check = inspectCheckoutQr(new Uint8ClampedArray(data), width, height, expected)
+  const { status, reason } = check
+  result = { status, reason, ...("scan" in check ? { scan: check.scan, findings: check.findings, mismatches: check.mismatches } : {}) }
 } catch {
   // Keep image bytes, payment terms, and file paths out of the release output.
 }

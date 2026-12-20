@@ -3,7 +3,7 @@ import { ChevronRight, FileText, Wallet, Code2, Server, Download } from 'lucide-
 import type { Audit, Network } from '../../shared/contracts'
 import { decodeAddress } from '../engine/address'
 import observations from '../engine/walletObservations.json'
-import { test as recipient } from '../../tests/fixtures/zip321-vectors.json'
+import { test as recipient } from '../../tests/fixtures/zip321-vectors.json' with { type: 'json' }
 import c from '../App.module.css'
 
 // Construct support output from fixed vocabulary. Never pass through arbitrary log values.

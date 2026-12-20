@@ -1,5 +1,5 @@
 import { audit, MAX, verdict } from './decide.ts'
-import { paymentFields } from './compatEngine.ts'
+import { paymentDifferences, paymentFields } from './compatEngine.ts'
 import { priority, type Network } from '../../shared/contracts.ts'
 
 // Public CI results have no source, masked text, line contents or user-supplied labels.
@@ -32,8 +32,7 @@ export function comparePaymentOrder(actual: string, reference: string, network: 
   const expected = paymentFields(expectedURI)
   const observed = paymentFields(uri)
   if (!expected || !observed) return null
-  const fields = ['recipient', 'amount', 'memo'] as const
-  return fields.filter((field) => expected[field] !== observed[field])
+  return paymentDifferences(expected, observed)
 }
 
 import { decodeAddress } from './address.ts'

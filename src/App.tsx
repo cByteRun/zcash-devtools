@@ -6,7 +6,9 @@ import { MAX, order } from './engine/decide'
 import { comparePaymentOrder } from './engine/sdk'
 import LocalWorker from './preflight.worker?worker&inline'
 
-import { CheckoutQr } from './components/CheckoutQr'
+import { CheckoutDiff, CheckoutQr } from './components/CheckoutQr'
+import { checkoutFromLog } from './engine/checkoutQr'
+import { checkoutIncident } from '../tests/fixtures/checkout-presets'
 import { PreflightInput } from './components/PreflightInput'
 import { Empty, VerdictTrafficLight } from './components/VerdictTrafficLight'
 import { NetworkStatusPill } from './components/NetworkStatusPill'
@@ -21,12 +23,18 @@ import mixedCheckoutExample from '../tests/fixtures/mixed-checkout-support.txt?r
 import mixedWalletdExample from '../tests/fixtures/mixed-walletd-support.txt?raw'
 import seedExample from '../tests/fixtures/seed-checkout-support.txt?raw'
 import heightExample from '../tests/fixtures/lightwalletd-height-support.txt?raw'
-import { test as testRecipient, sapling as testSapling } from '../tests/fixtures/zip321-vectors.json'
+import { test as testRecipient, sapling as testSapling } from '../tests/fixtures/zip321-vectors.json' with { type: 'json' }
 import c from './App.module.css'
 
 const exampleOrder = orderExample.trim()
 const examples = [
   ...incidents,
+  {
+    label: 'Checkout QR incident', text: checkoutIncident, reference: '',
+    note: 'Synthetic JSON log with a fake viewing key, padded memo and stale checkout amount.',
+    source: 'https://forum.zcashcommunity.com/t/zgo-the-zcash-register/41885',
+    sourceLabel: 'ZGo checkout flow',
+  },
   {
     label: 'Seed and checkout error', text: seedExample.trimEnd(), reference: exampleOrder,
     note: 'Invented support log with the public BIP-39 test mnemonic, a fake viewing key, and a duplicate payment amount.',
@@ -129,6 +137,7 @@ function Layers() {
 type Panel = 'result' | 'network' | 'compare' | 'transaction' | 'report' | 'rules'
 export default function App() {
   const [checkoutQr, setCheckoutQr] = useState(false)
+  const [handoff, setHandoff] = useState({ id: 0, reference: '' })
   const offline = typeof location !== 'undefined' && location.protocol === 'file:'
   const [text, setText] = useState(''),
     [original, setOriginal] = useState(''),
@@ -276,6 +285,7 @@ export default function App() {
   }
   const issues: Finding[] = [...(audit?.issues ?? [])]
   issues.sort(order)
+  const logCheckout = audit?.kind === 'Log' && net === 'test' ? checkoutFromLog(audit.copy) : null
   return (
     <>
       <header className={c.header}>
@@ -313,7 +323,10 @@ export default function App() {
             Verify checkout QR
           </button>
         </nav>
-        {checkoutQr && <CheckoutQr />}
+        <div hidden={!checkoutQr}>
+          <CheckoutQr key={handoff.id} initialReference={handoff.reference}
+            clearHandoff={() => setHandoff({ ...handoff, reference: '' })} />
+        </div>
         <div className={c.grid} hidden={checkoutQr}>
           <PreflightInput
             {...{ text, busy, net, error }}
@@ -412,6 +425,25 @@ export default function App() {
               ) : (
                 <Empty />
               ))}
+            {panel === 'result' && !busy && logCheckout && (
+              <section className={c.risk} aria-label="Checkout terms from log">
+                <h3>Checkout terms from log</h3>
+                {logCheckout.comparison && <CheckoutDiff comparison={logCheckout.comparison} observedLabel="Logged by renderer" />}
+                <p>{logCheckout.reference
+                  ? 'Check a screenshot to verify what the buyer actually sees.'
+                  : 'Get an independent expected order URI and a screenshot of the checkout.'}</p>
+                <button type="button" className={c.secondary} onClick={() => {
+                  setHandoff({ id: handoff.id + 1, reference: logCheckout.reference })
+                  setCheckoutQr(true)
+                  requestAnimationFrame(() => document.querySelector<HTMLElement>('[aria-label="Synthetic Testnet checkout examples"]')?.focus())
+                }}>{logCheckout.reference ? 'Send expected URI to Verify checkout QR' : 'Open Verify checkout QR'}</button>
+                {original && !audit?.masked && (
+                  <a className={c.secondary} href={'data:text/plain;charset=utf-8,' + encodeURIComponent(audit?.copy ?? '')}
+                    download="checkout-redacted-log.txt">Download redacted log</a>
+                )}
+                {original && !audit?.masked && <p>Review remaining order details and metadata before sharing this copy.</p>}
+              </section>
+            )}
             {(panel === 'network' || panel === 'compare' || panel === 'transaction') && (
               <NetworkStatusPill key={net + panel} net={net} result={remote} checked={setRemote}
                 startWithTransaction={panel === 'transaction'} preferComparison={panel === 'compare'} />

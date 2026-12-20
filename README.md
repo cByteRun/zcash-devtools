@@ -178,12 +178,22 @@ zero can coexist with an invalid payment or an unrecognized leak.
 
 Follow the [two-minute checkout incident walkthrough](.specs/USE-CASES.md#two-minute-checkout-incident-walkthrough) for a source-linked support log, ZIP-321 builder, TEX receiver inspection, independent server check, and Overpay consent.
 
-Select **Verify checkout QR → Stale QR after order change**. Check Order A,
-switch to Order B, and check again. The link and order move to B while the
-QR still encodes A. The result shows the amount mismatch. Select **Update QR
-for Order B**, then recheck for PASS. **Correct checkout QR** loads the passing
-control. **Use a screenshot** accepts a PNG or JPEG crop containing one QR and
-a separate Testnet order URI. Both stay local.
+Select **Checkout QR incident** under **Payment and log**. The synthetic
+JSON log contains a fake viewing key, a padded memo, and a stale amount of
+0.15 TAZ against an expected 0.22 TAZ. Create a redacted copy, review its
+remaining metadata, and select **Send expected URI to Verify checkout QR**.
+Add a PNG or JPEG crop of the checkout and check it against the order.
+The logged renderer URI gives an initial diagnosis. The screenshot establishes
+what the checkout rendered.
+
+For a self-contained replay, select **Stale QR after order change** in the QR
+tab. It immediately shows the mismatch for Order B. Select **Replay from
+Order A** to see the passing state, then **Switch to Order B** to reproduce
+the mismatch. The QR still holds the old amount and memo. Expand **Compare payment fields**, review the order's
+recipient and amount, generate the corrected QR, and recheck before downloading.
+The palette also includes a correct control, transparent memo, 513-byte memo,
+padded Base64, a recipient/network mismatch, and a dense Unified Address QR.
+[Research and case design](.specs/USEFULNESS-AND-CREATIVITY.md#rendered-qr-case-research)
 
 For a merchant release check, capture the QR element with Playwright after
 changing the order. Send its PNG screenshot to the CLI with a separate
@@ -195,6 +205,7 @@ pnpm --silent run audit:checkout-qr order.uri < checkout-qr.png
 
 Exit 0 means the QR matches the order, 1 blocks invalid or mismatched payment
 payloads, and 2 means the image or reference could not establish a result.
+The order requires a positive Testnet amount. Scan quality is advisory.
 CI should stop on either nonzero exit. The JSON includes verdict, reason, and
 mismatched field names when available. The browser suite runs this gate on
 PNG screenshots of the rendered example. Wallet import and settlement require

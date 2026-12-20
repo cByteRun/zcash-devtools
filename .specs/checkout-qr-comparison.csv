@@ -1,0 +1,5 @@
+Tool,Documented scope,Guard workflow or overlap,Source
+jsQR,Decodes QR payloads from image data,Guard uses jsQR and compares the resulting checkout fields with an independent order,https://github.com/cozmo/jsQR
+ZXing browser,Decodes QR payloads from images and cameras,Guard adds a local ZIP-321 release decision based on the independent order,https://github.com/zxing-js/browser
+ZEC Invoice Preflight proposal,Compose-time ZIP-321 checks and merchant QR generation,Validation and generation overlap. Guard also checks an already-rendered raster after an order update.,https://github.com/ZcashCommunityGrants/zcashcommunitygrants/issues/410
+Zcash Wallet Devtools proposal,Wallet instrumentation and privacy-aware ZIP-321 event diagnostics,Guard starts from an existing support log and transfers its expected order URI to a screenshot check.,https://forum.zcashcommunity.com/t/zcash-wallet-devtools-privacy-aware-debugging-toolkit-for-web-developers/59218

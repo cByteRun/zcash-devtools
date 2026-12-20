@@ -23,7 +23,7 @@ import { requestFor } from '../lib/overpay'
 import { receipt, sign, type Receipt } from '../lib/receipt'
 import network from '../api/network'
 import endpoint from '../api/ai-report'
-import z from './fixtures/zip321-vectors.json'
+import z from './fixtures/zip321-vectors.json' with { type: 'json' }
 import v from './fixtures/zip320-vectors.json'
 import leaks from './fixtures/leak-samples.json'
 const codes = (s: string, n: Network = 'main') => audit(s, n).issues.map((x) => x.code)
@@ -998,4 +998,47 @@ it('C01 · preserves surrounding fields when masking structured mnemonic and HTT
     expect(cli.stdout).toContain('SECRET_PATTERN')
     expect(cli.stdout).not.toMatch(/SYNTHETIC|TEST_[ABC]|abandon|ZHVtbX/)
   }
+})
+
+it('C08 · compares canonical checkout terms and diagnoses invalid memo without admitting it', async () => {
+  const { checkoutFromLog, compareCheckoutPayload } = await import('../src/engine/checkoutQr')
+  const { checkoutIncident, checkoutPresets, orderB } = await import('./fixtures/checkout-presets')
+  const [destination, query] = orderB.split('?')
+  const [value, memo] = query.split('&')
+  const canonical = destination.toUpperCase() + '?' + memo + '&' + value + '000000&label=Order%20B&message=a+b'
+  const reference = orderB + '&message=a%2Bb&label=Order%20%42'
+  expect(compareCheckoutPayload(canonical, reference)).toMatchObject({ status: 'PASS', mismatches: [] })
+  expect(compareCheckoutPayload(canonical, reference + '2')).toMatchObject({ status: 'BLOCK', mismatches: ['label'] })
+  expect(compareCheckoutPayload(checkoutPresets.dense.payload, checkoutPresets.dense.reference).observed?.memo).toHaveLength(512)
+  expect(compareCheckoutPayload(checkoutPresets.oversized.payload, orderB)).toMatchObject({
+    status: 'BLOCK', findings: ['INVALID_MEMO'],
+  })
+  for (const suffix of ['=', '+', '/', '%3D']) {
+    expect(compareCheckoutPayload(orderB + suffix, orderB)).toMatchObject({ status: 'BLOCK', findings: ['INVALID_MEMO'] })
+  }
+  const checkoutLog = checkoutFromLog(audit(checkoutIncident, 'test').copy)
+  expect(checkoutLog?.comparison).toMatchObject({
+    status: 'BLOCK', mismatches: ['amount', 'memo'], findings: ['INVALID_MEMO'],
+    expected: { amount: 22000000n }, observed: { amount: 15000000n },
+  })
+  expect(checkoutFromLog(JSON.stringify([{ expected_uri: orderB }, { expected_uri: orderB }]))).toBeNull()
+  expect(checkoutFromLog(JSON.stringify({ payment_uri: orderB }))).toMatchObject({
+    reference: '', comparison: { status: 'UNKNOWN', reason: 'INVALID_ORDER' },
+  })
+  expect(compareCheckoutPayload(orderB, '').status).toBe('UNKNOWN')
+  expect(compareCheckoutPayload(orderB, destination).status).toBe('UNKNOWN')
+  expect(compareCheckoutPayload(orderB.replace(/memo=.*/, 'memo='), orderB))
+    .toMatchObject({ status: 'BLOCK', findings: ['EMPTY_CHECKOUT_MEMO'] })
+})
+
+it('C08 · low contrast is advisory when the payload matches', async () => {
+  const { inspectCheckoutQr } = await import('../src/engine/checkoutQr')
+  const { default: QRCode } = await import('qrcode')
+  const { PNG } = createRequire(import.meta.url)('pngjs')
+  const uri = 'zcash:' + z.test + '?amount=0.22'
+  const png = await QRCode.toBuffer(uri, { scale: 5, color: { dark: '#606060', light: '#c0c0c0' } })
+  const { width, height, data } = PNG.sync.read(png)
+  const result = inspectCheckoutQr(new Uint8ClampedArray(data), width, height, uri)
+  expect(result).toMatchObject({ status: 'PASS', scan: { contrast: 0.5, risk: true } })
+  if ('scan' in result) expect(result.scan.modulePixels).toBeCloseTo(5)
 })

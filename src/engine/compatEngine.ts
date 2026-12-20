@@ -27,7 +27,7 @@ export function validMemo(memo: string) {
     return false
   }
 }
-function parseURI(input: string): Map<string, string> | Finding[] {
+function parseURI(input: string, inspectInvalidMemo = false): Map<string, string> | Finding[] {
   const bad = (detail: string): Finding[] => [{ code: 'INVALID_URI', detail }]
   if (!/^zcash:/i.test(input) || /[\s#]/.test(input)) return bad('Check the URI scheme and separators')
   const p = input.indexOf('?'),
@@ -64,7 +64,7 @@ function parseURI(input: string): Map<string, string> | Finding[] {
       return bad('Invalid parameter encoding')
     }
     if (key === 'amount' && amount(value) === null) return bad('Check the amount and use up to eight decimal places')
-    if (key === 'memo' && !validMemo(value)) return [{ code: 'INVALID_MEMO' }]
+    if (key === 'memo' && !inspectInvalidMemo && !validMemo(value)) return [{ code: 'INVALID_MEMO' }]
     fields.set(key + index, value)
   }
   for (const key of fields.keys()) {
@@ -72,7 +72,7 @@ function parseURI(input: string): Map<string, string> | Finding[] {
     if (!fields.has('address' + index)) return bad('Recipient address missing')
     if (fields.has('amount' + index) && fields.has('req-asset' + index))
       return bad('Conflicting amount and asset')
-    if (key === 'address' + index && fields.has('memo' + index)) {
+    if (!inspectInvalidMemo && key === 'address' + index && fields.has('memo' + index)) {
       const recipient = decodeAddress(fields.get(key)!)
       if (typeof recipient === 'object' && ['Transparent', 'TEX'].includes(recipient.kind))
         return [{ code: 'INVALID_MEMO' }]
@@ -97,15 +97,36 @@ export function checkURI(input: string, net: Network): Finding[] {
   return fields
 }
 
-// Used by the local release gate after the full preflight passes.
-export function paymentFields(input: string) {
-  const fields = parseURI(input)
+// Diagnostic parsing can retain an invalid memo for comparison without admitting it to preflight.
+export function paymentFields(input: string, inspectInvalidMemo = false) {
+  const fields = parseURI(input, inspectInvalidMemo)
   if (Array.isArray(fields) || !fields.has('address') || [...fields.keys()].some(key => key.startsWith('address.'))) return null
+  const recipient = fields.get('address')!
+  const address = decodeAddress(recipient)
+  if (typeof address === 'string') return null
   const value = fields.get('amount')
-  const memo = fields.get('memo')
+  const encodedMemo = fields.get('memo')
+  const validEncoding = encodedMemo !== undefined && validMemo(encodedMemo)
+  const memo = validEncoding ? atob(encodedMemo.replaceAll('-', '+').replaceAll('_', '/')) : null
+  const memoProblem = encodedMemo === undefined ? null
+    : !/^[A-Za-z0-9_-]*$/.test(encodedMemo) ? 'Memo must use unpadded Base64URL'
+    : encodedMemo.length > 683 ? 'Memo exceeds 512 bytes'
+    : !validEncoding ? 'Memo has invalid Base64URL encoding'
+    : address.kind === 'Transparent' || address.kind === 'TEX' ? 'Transparent recipients cannot receive a memo'
+    : null
+  const text = (key: string) => fields.has(key) ? decodeURIComponent(fields.get(key)!) : null
   return {
-    recipient: fields.get('address')!,
+    recipient: address.kind === 'Transparent' ? recipient : recipient.toLowerCase(),
+    network: address.net,
     amount: value === undefined ? null : amount(value),
-    memo: memo === undefined ? null : atob(memo.replaceAll('-', '+').replaceAll('_', '/')),
+    memo,
+    memoProblem,
+    label: text('label'),
+    message: text('message'),
   }
+}
+
+export function paymentDifferences(expected: NonNullable<ReturnType<typeof paymentFields>>, observed: typeof expected) {
+  const fields = ['recipient', 'network', 'amount', 'memo', 'label', 'message'] as const
+  return fields.filter(field => expected[field] !== observed[field] || (field === 'memo' && observed.memoProblem))
 }

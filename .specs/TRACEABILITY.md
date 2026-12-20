@@ -89,7 +89,7 @@ The decision rows below refine existing IDs. C cases are capacity acceptance, FT
 | Correct a request before release | F1.3/F1.4 · M03/M04 · I03/I04. Reject ambiguity and wrong network. Preserve the user's intended fields and encode only the reviewed URI in the QR. | C05–C12, FT01b, UC01. |
 | Interpret wallet behavior | F1.3 · M03 · I03. Match evidence to fixture, build, platform, network, entry path and stage. W5 and W1 are public import observations. | C01 and UC13 validate display. FT01b plans an independent replay. [Original observation](../evidence/2026-12-19-category-vi-checkpoint.md) |
 | Check generator output | F1.3 · M03 · I03. Strict single-URI mode returns 0 only for a passing supported link, 1 for BLOCK or WARN, 2 for UNKNOWN or unsuitable input. | C08 and UC14. FT01b plans independent setup and replay. |
-| Verify the rendered checkout QR | F1.3 · M03 · I03. Browser canvas or CLI PNG pixels feed `checkoutQr.ts` and the SDK order comparator. An old valid QR blocks when the new order's amount differs. | C08 runs the rendered transition, repair, upload and CLI results. FT01b independent merchant replay remains open. |
+| Verify the rendered checkout QR | F1.3 · M03 · I03. Browser canvas or CLI PNG pixels feed `checkoutQr.ts` and the shared M03 order fields. Amount and memo drift block. Raster metrics are advisory. | C08 runs the rendered transition, memo and network defects, dense QR, repair, upload and CLI results. FT01b independent merchant replay remains open. |
 | Check order intent | F1.3 · M03 · I03. The browser and CLI call the same SDK comparator for recipient, integer zatoshis and decoded memo. | C08 field mutations and browser recovery from a mismatch. FT01b independent replay is open. |
 | Run the checkout release job | F1.3 · M03 · I03. The wrapper passes successful Testnet generator stdout to the strict reference check. | C08 producer exit, empty output, duplicate amount, amount mismatch and passing control. FT01b independent replay is open. |
 | Check required wallet routes | Planned F1.3 · M03 · I03. Require matching observations for every required import route. | Planned FT01b extension. |
@@ -161,3 +161,12 @@ The replay pack links F1.3 / M03 / I03 / C08 to the FT01b W1–W7 QR vectors and
 separate wallet import routes. F1.5 / M05 / I05 / C13–C15 link the local
 measurement runner to FT01c. F2.1 / M06–M07 / I06–I08 / C16 link the anonymous
 preview check and the separate paid-session recovery to FT02.
+
+### Checkout log to screenshot
+
+F1.1/F1.3/F1.4 · M00–M04 · I01–I04 · C01/C08. Browser worker preflight
+masks the known key. `checkoutFromLog` compares the logged renderer and order
+locally. An explicit handoff carries the expected URI into `CheckoutQr`,
+which compares an independently supplied image. M05–M07, I05–I08 and C13–C16
+retain their existing consent and transport paths. FT01a/b cover independent
+redaction and checkout evidence. FT01c and FT02 retain their separate scope.

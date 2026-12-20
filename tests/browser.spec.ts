@@ -3,6 +3,8 @@ import { examples } from './fixtures/examples'
 import { test, expect, type Page } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
+import { writeFileSync } from 'node:fs'
+import { checkoutPresets, orderB } from './fixtures/checkout-presets'
 import { spawnSync } from 'node:child_process'
 import zip321 from './fixtures/zip321-vectors.json' with { type: 'json' }
 async function check(page: Page, i: number) {
@@ -674,7 +676,9 @@ test('C08 · standalone amount correction skips leading blank rows', async ({ pa
   await expectVisibleEditorLine(page, 31)
 })
 
-test('C08 · a valid checkout link can hide a stale rendered QR', async ({ page, context }) => {
+test('C08 · a valid checkout link can hide a stale rendered QR', async ({ page, context }, info) => {
+  const referenceFile = info.outputPath('order.uri')
+  writeFileSync(referenceFile, orderB)
   await page.goto('/')
   const icon = new URL('/guard.svg', page.url()).href
   const requests: string[] = []
@@ -687,7 +691,8 @@ test('C08 · a valid checkout link can hide a stale rendered QR', async ({ page,
   const qr = page.getByRole('img', { name: 'QR shown by checkout' })
   const check = page.getByRole('button', { name: 'Check displayed QR' })
   const result = page.getByRole('region', { name: 'Checkout QR result' })
-  await check.click()
+  await expect(result.getByText('Different fields: amount, memo')).toBeVisible()
+  await page.getByRole('button', { name: 'Replay from Order A' }).click()
   await expect(result.getByRole('heading', { name: 'Pass. QR matches the order' })).toBeVisible()
   await page.getByRole('button', { name: 'Switch to Order B' }).click()
   const expected = await page.getByRole('textbox', { name: 'Expected order payment URI' }).inputValue()
@@ -695,7 +700,7 @@ test('C08 · a valid checkout link can hide a stale rendered QR', async ({ page,
   await expect(page.locator('code').filter({ hasText: expected })).toBeVisible()
 
   function gate(image: Buffer, exit: number, reason: string) {
-    const run = spawnSync(process.execPath, ['scripts/checkout-qr.mjs', 'tests/fixtures/checkout-order.txt'], {
+    const run = spawnSync(process.execPath, ['scripts/checkout-qr.mjs', referenceFile], {
       input: image,
       encoding: 'utf8',
       env: { ...process.env, FORCE_COLOR: undefined },
@@ -709,12 +714,13 @@ test('C08 · a valid checkout link can hide a stale rendered QR', async ({ page,
 
   const staleImage = await qr.screenshot()
   gate(staleImage, 1, 'ORDER_DIFFERS')
-  await check.click()
   await expect(result.getByRole('heading', { name: 'Stop. QR belongs to different payment terms' })).toBeVisible()
-  await expect(result.getByText('Different fields: amount')).toBeVisible()
+  await expect(result.getByText('Different fields: amount, memo')).toBeVisible()
 
-  await page.getByRole('button', { name: 'Update QR for Order B' }).click()
-  await expect(result.getByText('Different fields: amount')).toHaveCount(0)
+  await expect(result.getByText(/Potential underpayment of 0.07 TAZ/)).toBeVisible()
+  await result.getByText('Review recipient and amount for replacement').click()
+  await page.getByRole('button', { name: 'Generate corrected QR' }).click()
+  await expect(result.getByText('Different fields: amount, memo')).toHaveCount(0)
   const correctImage = await qr.screenshot()
   gate(correctImage, 0, 'ORDER_MATCHES')
   await check.click()
@@ -725,7 +731,7 @@ test('C08 · a valid checkout link can hide a stale rendered QR', async ({ page,
   const upload = page.getByLabel('Checkout QR screenshot (PNG or JPEG)')
   await upload.setInputFiles({ name: 'stale.png', mimeType: 'image/png', buffer: staleImage })
   await check.click()
-  await expect(result.getByText('Different fields: amount')).toBeVisible()
+  await expect(result.getByText('Different fields: amount, memo')).toBeVisible()
 
   const unreadable = await page.getByRole('heading', { name: 'Checkout QR', exact: true }).screenshot()
   gate(unreadable, 2, 'UNREADABLE_QR')
@@ -733,6 +739,74 @@ test('C08 · a valid checkout link can hide a stale rendered QR', async ({ page,
   await check.click()
   await expect(result.getByRole('heading', { name: 'Unknown. QR could not be read' })).toBeVisible()
   expect(requests).toEqual([])
+})
+
+test('C01/C08 · QR presets and structured log handoff work offline', async ({ page, context }) => {
+  await page.goto('/')
+  await context.setOffline(true)
+  const outgoing: string[] = []
+  page.on('request', request => {
+    if (request.url().startsWith('http') && !request.url().endsWith('/guard.svg')) outgoing.push(request.url())
+  })
+  await page.getByRole('button', { name: 'Verify checkout QR', exact: true }).click()
+  const result = page.getByRole('region', { name: 'Checkout QR result' })
+  const check = page.getByRole('button', { name: 'Check displayed QR' })
+  const cases = [
+    ['transparent', 'Transparent recipients cannot receive a memo'],
+    ['oversized', 'Memo exceeds 512 bytes'],
+    ['recipient', 'Different fields: recipient, network'],
+    ['dense', 'Scan risk.'],
+    ['padded', 'Memo must use unpadded Base64URL'],
+  ] as const
+  const buttonOffset = () => check.evaluate(button =>
+    button.getBoundingClientRect().top - button.closest('section')!.getBoundingClientRect().top)
+  let initialOffset: number | undefined
+  for (const [preset, expected] of cases) {
+    await page.getByRole('button', { name: checkoutPresets[preset].label }).click()
+    await expect(result.locator('p').filter({ hasText: expected })).toBeVisible()
+    await expect(page.getByRole('button', { name: checkoutPresets[preset].label })).toHaveAttribute('aria-pressed', 'true')
+    const offset = await buttonOffset()
+    initialOffset ??= offset
+    expect(offset).toBeCloseTo(initialOffset)
+  }
+  const png = await page.getByRole('img', { name: 'QR shown by checkout' }).screenshot()
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
+  await page.getByRole('button', { name: 'Checkout QR incident', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Stop. Keep this log private' })).toBeVisible()
+  const logged = page.getByRole('region', { name: 'Checkout terms from log' })
+  await expect(logged.getByText(/Potential underpayment of 0.07 TAZ/)).toBeVisible()
+  await page.getByRole('button', { name: 'Create redacted copy' }).click()
+  await expect(page.getByRole('textbox', { name: 'Log, address, or payment URI' })).toHaveValue(/\[REDACTED_ZEC_KEY\]/)
+  await expect(logged.getByRole('link', { name: 'Download redacted log' })).toBeVisible()
+  await logged.getByRole('button', { name: 'Send expected URI to Verify checkout QR' }).click()
+  await expect(page.getByRole('textbox', { name: 'Expected order payment URI' })).toHaveValue(orderB)
+  const presets = page.getByRole('group', { name: 'Synthetic Testnet checkout examples' })
+  await expect(presets).toBeFocused()
+  await expect(presets.getByRole('button')).toHaveCount(Object.keys(checkoutPresets).length)
+  await expect(presets.getByRole('button', { name: 'Stale QR after order change' })).toBeVisible()
+  await page.getByLabel('Checkout QR screenshot (PNG or JPEG)').setInputFiles({ name: 'logged.png', mimeType: 'image/png', buffer: png })
+  await check.click()
+  await expect(result.locator('p').filter({ hasText: /Memo must use unpadded Base64URL/ })).toBeVisible()
+  await expect(result.getByText(/Potential underpayment of 0.07 TAZ/)).toBeVisible()
+  expect(outgoing).toEqual([])
+})
+
+test('C08 · dense checkout QR browser p95', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Verify checkout QR', exact: true }).click()
+  await page.getByRole('button', { name: 'Dense Unified Address QR' }).click()
+  const check = page.getByRole('button', { name: 'Check displayed QR' })
+  const durations: number[] = []
+  for (let i = 0; i < 20; i++) {
+    await check.click()
+    const metric = await page.getByText(/Local check took \d+ ms/).textContent()
+    const duration = Number(metric?.match(/took (\d+) ms/)?.[1])
+    expect(Number.isFinite(duration)).toBe(true)
+    durations.push(duration)
+  }
+  const p95 = durations.sort((a, b) => a - b)[18]
+  console.log(`Checkout QR p95 ${test.info().project.name}: ${p95} ms (20 dense synthetic QR checks)`)
+  expect(p95).toBeLessThanOrEqual(3000)
 })
 
 test('C01/C03/C07/C15 · download, inspect risks and compare independently verified servers', async ({ page }) => {

@@ -787,25 +787,9 @@
 .grid[hidden] {
   display: none;
 }
-.qrExamples,
 .qrForm {
   display: flex;
   gap: 10px;
-}
-.qrExamples {
-  flex-wrap: wrap;
-  margin-block: 12px;
-}
-.qrExamples button {
-  width: auto;
-  min-height: 40px;
-  padding: 8px 14px;
-}
-.qrExamples button[aria-pressed='true'] {
-  border-color: var(--blue);
-  color: var(--blue);
-}
-.qrForm {
   flex-direction: column;
 }
 .qrForm label {
@@ -894,3 +878,24 @@ main.wrap {
   font-size: .78rem;
   font-weight: 400;
 }
+
+.qrPreview code,
+.qrResult code,
+.qrDiff {
+  overflow-wrap: anywhere;
+}
+.qrDiff {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin-block: 12px;
+}
+.qrDiff th,
+.qrDiff td {
+  padding: 8px;
+  text-align: start;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+.qrDiff th:first-child { width: 24%; }
+.qrDiff tr[data-different='true'] { background: #fff1ed; color: #842117; }
