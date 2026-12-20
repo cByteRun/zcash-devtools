@@ -46,7 +46,7 @@ Use **EN** for the labels below. **RU** and **KZ** are also available. Do not pa
 | 1 | In **Verify checkout QR**, select **Stale QR after order change**. Compare the two amounts, then open **Compare payment fields** for the memo. | **Stop. QR belongs to different payment terms**. The recipient matches, but Order B expects 0.22 TAZ and ORDER-1042. The QR still contains 0.15 TAZ and ORDER-1041. |
 | 2 | Review the recipient and 0.22 TAZ, then select **Generate corrected QR**. | Guard decodes the replacement automatically. **Pass. QR matches the order** unlocks **Download corrected QR**. |
 | 3 | Switch to **Payment and log → Checkout bug**. Select **Create redacted copy**. | **Stop. Keep this log private** changes to **Stop. Duplicate amount**. The copy masks the fake key and preserves the broken link. |
-| 4 | Select **Check payment link separately**. Delete only `&amount=0.01`, keeping `?amount=0.0005` from the [reference order](tests/fixtures/checkout-order.txt). Select **Check payment link**. | **Payment link passed**. Review remaining log identifiers before sharing the copy. |
+| 4 | Select **Check payment link separately**. Delete only `&amount=0.01`, keeping `?amount=0.0005` from the [reference order](tests/fixtures/checkout-order.txt). Select **Check payment link**. | **Payment link passed format checks**. Review remaining log identifiers before sharing the copy. |
 
 **Share a test case** · After step 3, open **Export a support log → Download synthetic reproducer**. Select **Download regression script** for the [three public test cases](tests/fixtures/w5-regression.sh). Run the bundled copy from the repository root with Bash after host installation. Expect two blocks and one pass.
 
@@ -55,6 +55,8 @@ bash tests/fixtures/w5-regression.sh
 ```
 
 ## For judges
+
+Open the [public Vercel demo](https://zcash-devtools.vercel.app) and follow the [two synthetic incidents](#try-two-synthetic-incidents). Use the recorded Overpay example to review a paid report without a wallet or payment.
 
 | [Official criterion](.specs/BRIEF.md#how-are-the-projects-scored) | What the reviewer can verify | Evidence |
 |---|---|---|
