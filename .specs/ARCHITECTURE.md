@@ -13,9 +13,12 @@ One React application, one screen, and two Node.js 24 Vercel Functions. Vite bui
 | RPC | `api/network.ts`, `lib/networkReadiness.ts`, `lib/grpc.ts`, `lib/proto/`, `config/` | Target allowlist, gRPC via Node HTTP/2 and TLS, protobuf messages, and reference comparison |
 | Paid report | `api/ai-report.ts`, `lib/http.ts`, `lib/payment.ts`, `lib/receipt.ts`, `lib/reportGuard.ts`, `lib/overpay.ts`, `lib/economics.ts` | Request checks, invoice validation, signed session, safe retries, output schema, and actual cost |
 | External Testnet invoice adapter | `lib/zecdInvoices.ts` | Optional external HTTPS invoice service backed by dedicated zecd wallet RPC |
+
 | Build and deployment | `package.json`, `pnpm-lock.yaml`, `vite.config.ts`, `vercel.json`, `.env.example`, `scripts/offline.mjs` | Pinned pnpm dependencies, local API integration, headers, server configuration, and standalone offline HTML |
 | SDK and stdin CLI | `src/engine/sdk.ts`, `scripts/privacy-ci.mjs`, `.github/workflows/privacy-ci.yml` | Local checks with the same engine |
 | Tests and evidence | `tests/`, `playwright.config.ts`, [`evidence/`](../evidence/README.md) | Vitest, Playwright, Node Worker checks, independent corpora, and live observations |
+
+For local judging, [Compose](../compose.yaml) runs the built UI with Vite preview, both API handlers, the HTTPS adapter and zecd in one container. Only the UI and API port is published on host loopback. Wallet RPC and gateway HTTPS use container loopback. The named volume at `/state` persists the receiver, keys and private logs outside the web root. The container is a single trust boundary. [Launcher](../scripts/run-testnet-demo.sh) · [Readiness probe](../scripts/demo-health.mjs)
 
 React and TypeScript strict mode use CSS Modules. Zod validates structured requests. `qrcode` renders supported URIs in the browser. `@noble/hashes` supplies maintained address-decoding primitives. The address check establishes structural compatibility within supported formats. [Vercel Node runtime](https://vercel.com/docs/functions/runtimes/node-js)
 

@@ -449,6 +449,33 @@ Browser p95 was 119.2 ms desktop and 127.2 ms mobile for the 256 KiB scan case.
 
 ### C16 · one-command Testnet demo launch
 
+Docker acceptance plan. From a checkout without host dependencies or
+credentials, start the app, private HTTPS gateway and Testnet receiver
+with Compose. Verify localhost access, wallet sync, gateway authentication,
+disabled invoices without Overpay and reuse of receiver state after
+recreation. With a runtime key, check Testnet availability without buying.
+
+Observed on 2026-12-20 UTC with working tree base `4a0e380`, Linux
+amd64, Docker Compose 5.5.1, container Node 24.24.0 and zecd 0.11.0-rc1.
+After correcting Vite temporary directory permissions, `docker compose
+up --build -d --wait` reached healthy on a fresh volume. The probe
+verified gateway HTTP 401 over trusted TLS and a synchronized Testnet
+receiver at height 4,765,587. The report API returned a null network.
+Recreating the container with a synthetic Overpay setting returned
+`test` and preserved the inode and modification time of the wallet and
+receipt key files. Chrome completed the README QR repair and log
+redaction walkthroughs on localhost port 5174. A separate source copy
+without host dependencies or environment files reached healthy via
+`pnpm run demo -d --wait --wait-timeout 120` using cached Docker layers
+and an existing receiver volume. No invoice, payment or inference request
+was made.
+
+Host Node 24.21.0 and pnpm 10.33.1. `pnpm test` passed 128 cases,
+`pnpm run build` passed with a chunk size warning, and `pnpm run test:bundle`
+matched 30 cases. `CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser`
+passed 55 cases with one desktop skip for a mobile-only case. The 256 KiB
+scan p95 was 117.6 ms desktop and 127.1 ms mobile.
+
 Observed on 2026-12-19 UTC on the same working-tree base as the C16 gateway
 smoke check. `bash -n scripts/run-testnet-demo.sh` passed. The launcher
 started zecd v0.11.0-rc1 on 28442, the loopback HTTPS gateway on 28443, and

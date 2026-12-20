@@ -14,16 +14,24 @@
 
 ## Check in five minutes
 
-Use **Node.js 24** and **pnpm 10.33.1** from the repository root. The free examples need no wallet, credentials or payment.
+Choose one command path from the repository root. The examples below use synthetic Testnet data. **Do not pay the sample QRs.**
+
+**Full local stack with Docker Compose.** With Docker running and internet access, run
+
+```sh
+docker compose up --build
+```
+
+Open <http://localhost:5174> when Vite prints the local URL. Docker installs the dependencies, starts the app and both API handlers, and runs the private HTTPS gateway and Testnet receiver. The first image download and wallet sync can take extra time. The examples work without credentials. [Enable paid reports and check readiness](OPERATIONS.md#docker-testnet-walkthrough)
+
+**Free browser checks with Node.js 24 and pnpm 10.33.1.** This path works without Docker or a wallet.
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts
 pnpm run dev
 ```
 
-Open <http://localhost:5173>. Use the synthetic Testnet examples only. **Do not pay the sample QRs.**
-
-`pnpm run dev` is the only process needed for this free walkthrough. For the optional paid report, use the [single-terminal Testnet launcher](#run-the-whole-testnet-demo-in-one-terminal). Wallet synchronization and payment confirmation can take longer than five minutes.
+Open <http://localhost:5173>. Follow the same checks in either setup.
 
 | Try | What to look for |
 |---|---|
@@ -85,7 +93,9 @@ Exit **0** means match, **1** blocks an invalid or mismatched payment, **2** mea
 
 ### Run the whole Testnet demo in one terminal
 
-Invoicing defaults to disabled. Install the dependencies and follow the [Testnet setup](OPERATIONS.md#run-the-whole-testnet-demo-in-one-terminal) for OpenSSL, zecd and server-only [.env.local settings](.env.example). From the repository root, run the launcher.
+Use `docker compose up --build` or its shortcut `pnpm run demo`. The container includes zecd and OpenSSL. Invoicing defaults to disabled. [Docker setup and optional paid walkthrough](OPERATIONS.md#docker-testnet-walkthrough)
+
+For a native installation, follow the [Testnet setup](OPERATIONS.md#run-the-whole-testnet-demo-in-one-terminal) for OpenSSL, zecd and server-only [.env.local settings](.env.example). From the repository root, run the launcher.
 
 ```sh
 pnpm run dev:testnet

@@ -171,6 +171,43 @@
   width: min(22.4%, 160px);
   margin-right: 4px;
 }
+.checkSwitcher {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px;
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #edf1f5;
+}
+.checkSwitcher button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+.checkSwitcher button:hover {
+  background: #f6f8fa;
+}
+.checkSwitcher button[aria-pressed='true'] {
+  color: #18283a;
+  background: white;
+  border-color: var(--line);
+  box-shadow: 0 1px 2px #18283a16;
+}
+.checkSwitcher svg {
+  flex-shrink: 0;
+}
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

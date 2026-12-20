@@ -87,7 +87,21 @@ for command_name in node pnpm openssl; do
     exit 1
   fi
 done
-if [[ ! -f .env.local ]]; then
+stack="$PWD/.env.testnet-stack"
+vite_args=(--host localhost)
+gateway_args=(--env-file=.env.local)
+if [[ "${1:-}" == --container ]]; then
+  stack=/state
+  vite_args=(preview --host 0.0.0.0)
+  gateway_args=()
+  for key in payment-key receipt-key; do
+    [[ -s "$stack/$key" ]] || openssl rand -hex 32 > "$stack/$key"
+  done
+  PAYMENT_API_KEY=$(<"$stack/payment-key")
+  RECEIPT_SIGNING_KEY=$(<"$stack/receipt-key")
+  export PAYMENT_API_KEY RECEIPT_SIGNING_KEY PAYMENT_CONFIRMATIONS=2
+  export OVERPAY_MODEL='~anthropic/claude-haiku-latest' OVERPAY_BUDGET_USD=0.25
+elif [[ ! -f .env.local ]]; then
   printf 'Create .env.local using .env.example and the Testnet settings in OPERATIONS.md, then rerun pnpm run dev:testnet.\n' >&2
   exit 1
 fi
@@ -97,9 +111,13 @@ export APP_ORIGIN="http://localhost:$port"
 export PAYMENT_API_URL=https://127.0.0.1:28443
 export ENABLE_TESTNET_REPORTS=true
 export ENABLE_MAINNET_REPORTS=false
-pnpm run check:env
+if [[ "${1:-}" == --container && -z "${OVERPAY_API_KEY:-}" ]]; then
+  export ENABLE_TESTNET_REPORTS=false
+  printf 'Paid reports disabled. Set OVERPAY_API_KEY and restart Compose to enable Testnet invoices.\n'
+else
+  pnpm run check:env
+fi
 
-stack="$PWD/.env.testnet-stack"
 mkdir -p "$stack"
 
 [[ -s "$stack/rpc-password" ]] || openssl rand -hex 32 > "$stack/rpc-password"
@@ -143,7 +161,8 @@ if [[ ! -s "$stack/wallet/default/keys.toml" ]]; then
     exit 1
   fi
   printf 'Initializing a dedicated Testnet receiver wallet…\n'
-  if ! "$zecd_bin" --conf "$stack/zecd.toml" init >"$stack/wallet-init.log" 2>&1; then
+  if ! env -u OVERPAY_API_KEY -u PAYMENT_API_KEY -u RECEIPT_SIGNING_KEY \
+    "$zecd_bin" --conf "$stack/zecd.toml" init >"$stack/wallet-init.log" 2>&1; then
     printf 'Wallet initialization failed. Inspect %s locally.\n' "$stack/wallet-init.log" >&2
     exit 1
   fi
@@ -160,12 +179,14 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-"$zecd_bin" --conf "$stack/zecd.toml" >"$stack/zecd.log" 2>&1 &
+env -u OVERPAY_API_KEY -u PAYMENT_API_KEY -u RECEIPT_SIGNING_KEY \
+  "$zecd_bin" --conf "$stack/zecd.toml" >"$stack/zecd.log" 2>&1 &
 children+=("$!")
-node --env-file=.env.local --env-file="$stack/gateway.env" scripts/testnet-gateway.mjs &
+env -u OVERPAY_API_KEY -u RECEIPT_SIGNING_KEY \
+  node "${gateway_args[@]}" --env-file="$stack/gateway.env" scripts/testnet-gateway.mjs &
 children+=("$!")
 NODE_EXTRA_CA_CERTS="$stack/gateway.crt" \
-  node node_modules/vite/bin/vite.js --host localhost --port "$port" --strictPort &
+  node node_modules/vite/bin/vite.js "${vite_args[@]}" --port "$port" --strictPort &
 children+=("$!")
 
 printf 'Open %s in a private browser window for the demo.\n' "$APP_ORIGIN"

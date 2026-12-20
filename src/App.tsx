@@ -1,6 +1,6 @@
 import incidents from '../tests/fixtures/incidents.json'
 import { useRef, useState, useEffect } from 'react'
-import { ArrowLeft, ChevronRight, FileText, LockKeyhole, X } from 'lucide-react'
+import { ArrowLeft, ChevronRight, FileText, LockKeyhole, QrCode, X } from 'lucide-react'
 import { priority, type Audit, type NetResult, type Network, type Finding } from '../shared/contracts'
 import { MAX, order } from './engine/decide'
 import { comparePaymentOrder } from './engine/sdk'
@@ -315,12 +315,14 @@ export default function App() {
           </div>
           <Layers />
         </div>
-        <nav className={c.qrExamples} aria-label="Preflight checks">
-          <button type="button" className={c.secondary} aria-pressed={checkoutQr} onClick={() => setCheckoutQr(true)}>
-            Verify checkout QR
+        <nav className={c.checkSwitcher} aria-label="Preflight checks">
+          <button type="button" aria-pressed={checkoutQr} onClick={() => setCheckoutQr(true)}>
+            <QrCode size={18} aria-hidden="true" />
+            <span>Verify checkout QR</span>
           </button>
-          <button type="button" className={c.secondary} aria-pressed={!checkoutQr} onClick={() => setCheckoutQr(false)}>
-            Payment and log
+          <button type="button" aria-pressed={!checkoutQr} onClick={() => setCheckoutQr(false)}>
+            <FileText size={18} aria-hidden="true" />
+            <span>Payment and log</span>
           </button>
         </nav>
         <div hidden={!checkoutQr}>

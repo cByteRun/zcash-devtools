@@ -837,6 +837,45 @@ test('C08 · dense checkout QR browser p95', async ({ page }) => {
   expect(p95).toBeLessThanOrEqual(3000)
 })
 
+test('C08/C09/C12 · record a Testnet wallet import for one request', async ({ page }) => {
+  const requests: string[] = []
+  page.on('request', request => {
+    if (new URL(request.url()).pathname.startsWith('/api/')) requests.push(request.url())
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
+  const input = page.getByRole('textbox', { name: 'Log, address, or payment URI' })
+  const request = 'zcash:textest1s2rt77ggv6q989lr49rkgzmh5slsksa90ej7wz?amount=0.0005&memo=SGk'
+  await page.getByRole('combobox', { name: 'Address network' }).selectOption({ label: 'Testnet' })
+  await input.fill(request)
+  await page.getByRole('button', { name: 'Check', exact: true }).click()
+  await page.getByText('Wallet import coverage').click()
+  await expect(page.getByText('Requirements · ZIP-321 · TEX · transparent inputs (ZIP-320) · memo')).toBeVisible()
+  const empty = page.getByText('No recorded wallet imports for this request.')
+  await expect(empty).toBeVisible()
+  const record = page.getByRole('button', { name: 'Record a wallet import' })
+  const name = page.getByLabel('Wallet name')
+  await record.click()
+  await expect(page.getByText(/Open this request on Testnet.*Stop before signing/)).toBeVisible()
+  await name.fill('Discarded wallet')
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await expect(empty).toBeVisible()
+  await record.click()
+  await expect(name).toHaveValue('')
+  await name.fill('Synthetic wallet')
+  await page.getByLabel('Wallet version').fill('1.2.3')
+  await page.getByLabel('Platform', { exact: true }).fill('Linux')
+  await page.getByLabel('Import method').selectOption('QR scan')
+  await page.getByLabel('Observed result').selectOption('Fields differ')
+  await page.getByRole('button', { name: 'Save for this check' }).click()
+  await expect(page.getByRole('row', { name: /Synthetic wallet/ })).toContainText(
+    'Your test · 1.2.3 · Linux · QR scan · Fields differ',
+  )
+  await expect(name).toBeHidden()
+  await expect(input).toHaveValue(request)
+  expect(requests).toEqual([])
+})
+
 test('C01/C03/C07/C15 · download, inspect risks and compare independently verified servers', async ({ page }) => {
   const requests: string[] = []
   await page.route('**/api/**', async route => {

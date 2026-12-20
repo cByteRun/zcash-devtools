@@ -2,6 +2,14 @@
 
 [Five-minute check](README.md#check-in-five-minutes) · [Browser](#browser) · [CI and TypeScript](#ci-and-typescript) · [Deployment](#payments-and-deployment) · [Replay](#replay-wallet-network-and-judge-preview-checks)
 
+## Docker Testnet walkthrough
+
+Run `docker compose up --build` from the repository root with Docker Compose and internet access. The equivalent pnpm command is `pnpm run demo`. Open <http://localhost:5174> when Vite starts. To wait for readiness and return to the shell, use `docker compose up --build -d --wait`. The health check verifies the app, report configuration, HTTPS authentication challenge and synchronized Testnet chain height. Check status with `docker compose ps` and startup messages with `docker compose logs guard`.
+
+For a paid report, set `OVERPAY_API_KEY` in the shell or in a private, ignored `.env` file in the repository root, then rerun `docker compose up --build`. Compose reads this key at runtime. The native launcher's `.env.local` is separate. The container generates local signing and gateway keys, uses two confirmations and sets a USD 0.25 inference budget. Availability checks configuration only. A funded Testnet sender and Overpay credits are required to complete the [paid walkthrough](#paid-testnet-walkthrough).
+
+Only the app port is published on host loopback. The receiver contacts `testnet.fastz.cash:443` to synchronize. The named `testnet` volume holds the receiver, private keys, initialization log and gateway credentials. Keep it private and reuse the same Compose project for recovery. Ctrl+C stops the attached run. `docker compose down` removes the container and keeps the volume. Removing the volume permanently deletes this receiver and its local recovery data.
+
 ## Paid Testnet walkthrough
 
 The free checks are ready in five minutes. The paid steps require a synchronized zecd wallet, funded Testnet sender and Overpay credits. Synchronization and block confirmations take additional time.

@@ -54,6 +54,8 @@ C16c checks the reason for multiple outputs and verifies zero inference requests
 
 ### zecd Testnet Adapter
 
+F2.1 local packaging uses [Docker Compose](../compose.yaml) and the [Testnet launcher](../scripts/run-testnet-demo.sh). The [C16 launch checks](capacity-tests.md#c16--one-command-testnet-demo-launch) cover service readiness and persisted receiver state. FT02 covers actual payment and inference separately.
+
 The external handler `lib/zecdInvoices.ts` allocates a fresh transparent Testnet address for 30 minutes and signs an ID containing the address and expiration. It checks chain state, synchronization, and incoming outputs. Unstable snapshots return 503. Deploy it behind private authenticated zecd RPC and an external HTTPS invoice adapter. All instances share one persistent wallet, signing secret, and Bearer token. Use `ZECD_RPC_URL`, `ZECD_RPC_USER`, `ZECD_RPC_PASSWORD`, `ZECD_INVOICE_SIGNING_KEY`, and `PAYMENT_API_KEY`. Each secret must be scoped to its role. A restored wallet or rolled-back wallet state requires stopping issuance, replacing the wallet and signing secret, and reconciling old orders.
 
 `scripts/testnet-gateway.mjs` starts the external handler as a dedicated

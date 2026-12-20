@@ -1,0 +1,18 @@
+services:
+  guard:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:5174:5174"
+    volumes:
+      - testnet:/state
+    environment:
+      OVERPAY_API_KEY: ${OVERPAY_API_KEY:-}
+    healthcheck:
+      test: ["CMD", "node", "scripts/demo-health.mjs"]
+      interval: 10s
+      timeout: 8s
+      start_period: 2m
+      retries: 3
+volumes:
+  testnet:
