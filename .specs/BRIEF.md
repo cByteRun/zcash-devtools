@@ -2,6 +2,8 @@
 
 This reference reflects the event information captured on December 19, 2026. Check the original sources for changes. [Home and FAQ](https://buildz.cash/) · [Category VI](https://buildz.cash/category/developer-tools-infrastructure) · [Open for Business](https://buildz.cash/challenge/overpay) · [Submission form](https://buildz.cash/submit)
 
+On December 20, 2026 UTC, the [FAQ](https://buildz.cash/), [Category VI](https://buildz.cash/category/developer-tools-infrastructure) and [submission form](https://buildz.cash/submit) were checked again for the review. The five weights, tie-break order and deadline below still applied. The FAQ and form still differ on how to enter both a category and a challenge.
+
 ## Schedule and registration
 
 | Event | UTC+5 |

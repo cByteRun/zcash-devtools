@@ -14,63 +14,32 @@
 
 ## Check in five minutes
 
-Choose one command path from the repository root. The examples below use synthetic Testnet data. **Do not pay the sample QRs.**
-
-**Full local stack with Docker Compose.** With Docker running and internet access, run
+**One terminal, Docker Compose and a browser.** From the repository root with internet access and port 5174 free, run
 
 ```sh
-docker compose up --build
+docker compose up --build -d
 ```
 
-Open <http://localhost:5174> when Vite prints the local URL. Docker installs the dependencies, starts the app and both API handlers, and runs the private HTTPS gateway and Testnet receiver. The first image download and wallet sync can take extra time. The examples work without credentials. [Enable paid reports and check readiness](OPERATIONS.md#docker-testnet-walkthrough)
+Open **<http://localhost:5174>** once the page responds. Allow extra time for the first image build. The five-minute walkthrough starts when the page loads. The receiver syncs in the background. You can complete both checks with the default settings, without credentials or funds. All examples are synthetic Testnet data. **Do not pay the sample QRs.**
 
-**Free browser checks with Node.js 24 and pnpm 10.33.1.** This path works without Docker or a wallet.
+Use **EN** for the labels below. **RU** and **KZ** are also available.
 
-```sh
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm run dev
-```
+| Step | Action | Expected result |
+|---|---|---|
+| 1 | In **Verify checkout QR**, select **Stale QR after order change**. Open **Compare payment fields**. | **Stop. QR belongs to different payment terms**. The recipient matches, but Order B expects 0.22 TAZ and ORDER-1042. The QR still contains 0.15 TAZ and ORDER-1041. |
+| 2 | Review the recipient and 0.22 TAZ, then select **Generate corrected QR**. | Guard decodes the replacement automatically. **Pass. QR matches the order** unlocks **Download corrected QR**. For a real release, fix the merchant renderer and check a fresh screenshot. |
+| 3 | Switch to **Payment and log → Checkout bug**. Select **Create redacted copy**. | **Stop. Keep this log private** changes to **Stop. Duplicate amount**. The copy masks the fake key and preserves the broken link. |
+| 4 | Select **Check payment link separately**. Delete only `&amount=0.01`, keeping `?amount=0.0005` from the [reference order](tests/fixtures/checkout-order.txt). Select **Check payment link**. | **Payment link passed**. Review remaining log identifiers before sharing the copy. |
 
-Open <http://localhost:5173>. Follow the same checks in either setup. Use **EN / RU / KZ** in the header to switch between English, Russian, and Kazakh.
-
-| Try | What to look for |
-|---|---|
-| **Verify checkout QR → Stale QR after order change** | Open **Compare payment fields**. The recipient matches. The amount and memo still belong to Order A. |
-| **Review the visible recipient and amount → Generate corrected QR** | Guard decodes the replacement automatically. **Pass. QR matches the order** unlocks **Download corrected QR**. |
-| **Payment and log → Checkout bug → Create redacted copy** | **Keep this log private** changes to **Duplicate amount**. Select **Check payment link separately**, retain only `amount=0.0005` from the [order](tests/fixtures/checkout-order.txt) and check again. The link passes. |
-
-### Replay the checkout release gate
-
-After building, run the browser regression that captures fresh PNGs from a
-separate synthetic checkout page and feeds both to the same CLI used in CI.
-
-```sh
-pnpm run build
-pnpm run test:browser --project=desktop --grep 'a valid checkout link can hide a stale rendered QR'
-```
-
-The test updates the payment link to Order B while the renderer still displays
-Order A. Against an independent Order B fixture, the link-only check exits
-`0` and the stale PNG exits `1` with `ORDER_DIFFERS`. The test reconnects the
-renderer to the current payment link, takes a fresh screenshot, and checks
-that the PNG exits `0` with `ORDER_MATCHES`. Uploading the same fresh image
-in Guard passes. An unreadable PNG exits `2` with `UNREADABLE_QR`. See the
-[recorded C08 run](.specs/capacity-tests.md#c08--replacement-qr-and-checkout-renderer-replay--2026-12-20-utc).
-
-Wallet Devtools overlaps with Guard in payment request diagnostics and
-privacy-aware logging. Guard adds a regression check for the pixels shown
-to the buyer and an offline path to redact the related support log.
-The release replay uses synthetic Testnet orders. Independent checkout and
-manual-baseline measurements are tracked in the
-[study plan](.specs/USEFULNESS-AND-CREATIVITY.md#rendered-qr-case-research).
+Run `docker compose down` in the same terminal when finished. It preserves the private Testnet volume. [Startup checks and optional paid report](OPERATIONS.md#docker-testnet-walkthrough) · [Headless Chrome results](evidence/verification/2026-12-20-compose.md)
 
 ## Screens
 
 | 1 · Stale QR blocks release | 2 · Corrected QR passes |
 |---|---|
-| ![Order B expects 0.22 TAZ and ORDER-1042. The QR encodes 0.15 TAZ and ORDER-1041.](evidence/screens/stale.png) | ![The regenerated QR matches the expected order after rechecking.](evidence/screens/fixed.png) |
+| ![Order B expects 0.22 TAZ and ORDER-1042. The QR encodes 0.15 TAZ and ORDER-1041.](evidence/screens/compose-stale.png) | ![The regenerated QR matches the expected order after rechecking.](evidence/screens/compose-fixed.png) |
 | **3 · A fake viewing key blocks sharing** | **4 · Masking reveals the payment defect** |
-| ![Checkout bug flags the secret and offers a redacted copy.](evidence/screens/private.png) | ![The working copy retains the two amounts on line one.](evidence/screens/redacted.png) |
+| ![Checkout bug flags the secret and offers a redacted copy.](evidence/screens/compose-private.png) | ![The working copy retains the two amounts on line one.](evidence/screens/compose-redacted.png) |
 
 ## For judges
 
@@ -104,31 +73,27 @@ manual-baseline measurements are tracked in the
 
 ## 4. Installation
 
-The [quickstart](#check-in-five-minutes) installs the pinned React, TypeScript and Vite project. For offline use, run `pnpm run build` and open the generated **DevGuard.html**. It blocks network requests.
+The [Docker quickstart](#check-in-five-minutes) installs the app, Node.js, pnpm, OpenSSL and zecd in the image. For local development or automated tests on the host, use Node.js 24 and pnpm 10.33.1 and run `pnpm install --frozen-lockfile --ignore-scripts`.
 
 ## 5. Running the Project
 
-Run `pnpm run dev` for the browser. For CI, capture the QR element after changing the order. Supply a separate, trusted Testnet order fixture.
+### Run the whole Testnet demo in one terminal
+
+Follow the [four steps above](#check-in-five-minutes). Docker starts the built UI, both API handlers, HTTPS gateway and Testnet receiver together. Paid reports default to disabled. [Optional Overpay setup](OPERATIONS.md#paid-testnet-walkthrough)
+
+For UI development, run `pnpm run dev` on the prepared host and open <http://localhost:5173>. For offline checks, run `pnpm run build` and open **DevGuard.html**.
+
+For CI, capture the QR element after changing the order. Supply a separate, trusted Testnet order fixture.
 
 ```sh
 pnpm --silent run audit:checkout-qr order.uri < checkout-qr.png
 ```
 
-Exit **0** means match, **1** blocks an invalid or mismatched payment, **2** means inconclusive. Stop release on either nonzero result. [CLI, SDK and deployment guide](OPERATIONS.md#ci-and-typescript)
-
-### Run the whole Testnet demo in one terminal
-
-Use `docker compose up --build` or its shortcut `pnpm run demo`. The container includes zecd and OpenSSL. Invoicing defaults to disabled. [Docker setup and optional paid walkthrough](OPERATIONS.md#docker-testnet-walkthrough)
-
-For a native installation, follow the [Testnet setup](OPERATIONS.md#run-the-whole-testnet-demo-in-one-terminal) for OpenSSL, zecd and server-only [.env.local settings](.env.example). From the repository root, run the launcher.
-
-```sh
-pnpm run dev:testnet
-```
-
-The launcher finds zecd automatically and offers a choice if it finds several copies. It starts the Testnet receiver, the local HTTPS invoice gateway and the Vite app in one terminal. Open <http://localhost:5174>. Press Ctrl+C to stop all three services. Completing the paid flow also requires a funded Testnet sender and Overpay credits. [Paid walkthrough](OPERATIONS.md#paid-testnet-walkthrough)
+Exit **0** means match, **1** blocks an invalid or mismatched payment, **2** means inconclusive. Stop release on either nonzero result. [CLI and SDK](OPERATIONS.md#ci-and-typescript)
 
 ## 6. Testing
+
+For manual acceptance, use the [Docker walkthrough](#check-in-five-minutes). For automated tests, use the [host installation](#4-installation) and leave port 4173 free. Playwright starts its own preview. With Chrome installed, you can set `CHROME_PATH` to its executable and skip the Chromium download.
 
 ```sh
 pnpm test
@@ -139,7 +104,35 @@ pnpm exec playwright install chromium
 pnpm run test:browser
 ```
 
-Expect the generator to match its order, all 30 bundled Worker cases to match the [fixed corpus](tests/fixtures/golden.json), and the browser to reject the stale QR before accepting the repair. [128 tests passed · 53 browser checks passed, 1 skipped · build digest](evidence/verification/2026-12-20-readme.md) · [Capacity tests](.specs/capacity-tests.md) · [Use cases](.specs/USE-CASES.md)
+Expect the generator to match its order, all 30 bundled Worker cases to match the [fixed corpus](tests/fixtures/golden.json), and the browser to reject the stale QR before accepting the repair. [128 tests passed · 63 browser checks passed, 1 skipped · build digest](evidence/verification/2026-12-20-compose.md) · [Capacity tests](.specs/capacity-tests.md) · [Use cases](.specs/USE-CASES.md)
+
+### Replay the checkout release gate
+
+After the host setup in [Testing](#6-testing), run the browser regression that captures fresh PNGs from a
+separate synthetic checkout page and feeds both to the same CLI used in CI.
+
+```sh
+pnpm run test:browser --project=desktop --grep 'a valid checkout link can hide a stale rendered QR'
+```
+
+The test updates the payment link to Order B while the renderer still displays
+Order A. Against an independent Order B fixture, the link-only check exits
+`0` and the stale PNG exits `1` with `ORDER_DIFFERS`. The test reconnects the
+renderer to the current payment link, takes a fresh screenshot, and checks
+that the PNG exits `0` with `ORDER_MATCHES`. Uploading the same fresh image
+in Guard passes. An unreadable PNG exits `2` with `UNREADABLE_QR`. See the
+[recorded C08 run](.specs/capacity-tests.md#c08--replacement-qr-and-checkout-renderer-replay--2026-12-20-utc).
+
+Wallet Devtools overlaps with Guard in payment request diagnostics and
+privacy-aware logging. Guard adds a regression check for the pixels shown
+to the buyer and an offline path to redact the related support log.
+The release replay uses synthetic Testnet orders. Independent checkout and
+manual-baseline measurements are tracked in the
+[study plan](.specs/USEFULNESS-AND-CREATIVITY.md#rendered-qr-case-research).
+
+### Checkout acceptance beyond the demo
+
+The clean Docker rebuild passed the four browser steps. A separate synthetic merchant page also passed the before-and-after C08 replay on both viewports. A live Testnet invoice reached PENDING on the tested SHA. The independent merchant run, physical wallet scan, repeat paid run and second-machine launch have their own acceptance steps. [Results and reproduction](evidence/verification/2026-12-20-external-acceptance.md)
 
 ### Forward tests
 
@@ -155,4 +148,4 @@ The [full forward plan](.specs/forward-tests.md) remains open. These checkpoints
 
 - A match depends on a trusted reference. QR comparison covers one Testnet recipient with a positive amount. Wallet import, funding eligibility and settlement require separate checks.
 - Local input is limited to 256 KiB. Unknown secrets and identifying metadata can survive masking. Review every export.
-- Paid recovery requires a reachable provider and the original session cookie for up to 12 hours. Mainnet readiness, commercial viability and time savings remain unverified.
+- Paid recovery requires a reachable provider and the original session cookie and persisted signing key. An unpaid invoice session lasts 12 hours from issue. Once Overpay creates an order, the session can reopen it for 30 days from invoice issue. Mainnet readiness, commercial viability and time savings remain unverified.

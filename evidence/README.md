@@ -6,9 +6,11 @@
 
 | Question | Captures | Verification |
 |---|---|---|
-| Does the displayed QR match the active order? | [Stale](screens/stale.png) → [Corrected](screens/fixed.png) | [Desktop replay and test counts](verification/2026-12-20-readme.md) |
-| Does the payment defect survive redaction? | [Secret warning](screens/private.png) → [Duplicate amount](screens/redacted.png) | [Synthetic log](../tests/fixtures/checkout-support.txt) |
+| Does the displayed QR match the active order? | [Stale](screens/compose-stale.png) → [Corrected](screens/compose-fixed.png) | [Docker and Chrome replay](verification/2026-12-20-compose.md) |
+| Does the payment defect survive redaction? | [Secret warning](screens/compose-private.png) → [Duplicate amount](screens/compose-redacted.png) | [Synthetic log](../tests/fixtures/checkout-support.txt) |
 | Is the next action visible on mobile? | [Entry](verification/2026-12-20-mobile-entry.png) → [Verdict](verification/2026-12-20-mobile-verdict.png) | [Browser acceptance](../.specs/capacity-tests.md) |
+
+[Clean Docker rebuild, checkout replay, wallet camera inputs and invoice readiness](verification/2026-12-20-external-acceptance.md)
 
 ## Forward tests
 

@@ -4,25 +4,48 @@
 
 ## Docker Testnet walkthrough
 
-Run `docker compose up --build` from the repository root with Docker Compose and internet access. The equivalent pnpm command is `pnpm run demo`. Open <http://localhost:5174> when Vite starts. To wait for readiness and return to the shell, use `docker compose up --build -d --wait`. The health check verifies the app, report configuration, HTTPS authentication challenge and synchronized Testnet chain height. Check status with `docker compose ps` and startup messages with `docker compose logs guard`.
+From the repository root, start Docker and run the following in one terminal. The first build needs internet access. Leave port 5174 free.
 
-For a paid report, set `OVERPAY_API_KEY` in the shell or in a private, ignored `.env` file in the repository root, then rerun `docker compose up --build`. Compose reads this key at runtime. The native launcher's `.env.local` is separate. The container generates local signing and gateway keys, uses two confirmations and sets a USD 0.25 inference budget. Availability checks configuration only. A funded Testnet sender and Overpay credits are required to complete the [paid walkthrough](#paid-testnet-walkthrough).
+```sh
+docker compose up --build -d
+docker compose ps
+```
 
-Only the app port is published on host loopback. The receiver contacts `testnet.fastz.cash:443` to synchronize. The named `testnet` volume holds the receiver, private keys, initialization log and gateway credentials. Keep it private and reuse the same Compose project for recovery. Ctrl+C stops the attached run. `docker compose down` removes the container and keeps the volume. Removing the volume permanently deletes this receiver and its local recovery data.
+Open **<http://localhost:5174>** and follow the [four browser steps](README.md#check-in-five-minutes). The container runs the built UI, both API handlers, zecd and the HTTPS gateway. Compose returns control to the same shell while services start.
+
+| What you see | What to do |
+|---|---|
+| Page loads, health is still `starting` | Run the free QR and log checks immediately. Wallet synchronization can take longer. |
+| Page stays unavailable or the container exits | Check `docker compose logs --tail=40 guard` locally. Check port 5174 and outbound access to the image registries and Testnet backend. Keep logs private. |
+| `{"network":null}` at [report availability](http://localhost:5174/api/ai-report) | Expected with default settings. The free walkthrough is complete once the corrected link passes. |
+| `healthy` | Run `docker compose exec -T guard node scripts/demo-health.mjs` to see the synchronized height. The probe also checks the page, report configuration and anonymous HTTPS rejection. |
+
+Stop with `docker compose down`. The named `testnet` volume keeps the receiver, private keys, initialization log and gateway credentials. Reuse the same project and volume for recovery. Deleting the volume destroys that local state. Only the app port is published on host loopback. The receiver contacts `testnet.fastz.cash:443` to synchronize.
 
 ## Paid Testnet walkthrough
 
-The free checks are ready in five minutes. The paid steps require a synchronized zecd wallet, funded Testnet sender and Overpay credits. Synchronization and block confirmations take additional time.
+For a review without spending credits, see the [recorded payment, inference cost and recovery](evidence/forward/2026-12-19-ft02-browser.md#paid-browser-run--local-result). A new paid run requires a funded Testnet sender and Overpay credits.
 
-Start the stack below and open **Payment and log → Critical Leak**. Select **Get an optional AI report**, review the codes and Testnet price, consent, then select **Get an optional AI report · 0.0005 TAZ**. Pay the **Pay for the AI report** QR once with 0.0005 TAZ using a funded Testnet wallet. Use **Check report payment** while waiting for confirmation and **Check report status** while Overpay prepares the report. The completed report includes its Overpay cost. Reopen it in the same browser with **Check existing report**.
+Set `OVERPAY_API_KEY` in the shell or a private ignored root `.env` file. Run `docker compose up --build -d --wait` in the same project. Check for `healthy` and [report availability](http://localhost:5174/api/ai-report) of `{"network":"test"}`. Availability describes configuration. The invoice request checks live access. The container generates local gateway and signing keys, requires two confirmations and sets a USD 0.25 inference budget.
+
+At <http://localhost:5174>, open **Payment and log → Critical Leak**. Select **Get an optional AI report**, review the codes and Testnet price, consent, then select **Get an optional AI report · 0.0005 TAZ**. Pay the **Pay for the AI report** QR once with 0.0005 TAZ using a funded Testnet wallet. Use **Check report payment** while waiting for confirmation and **Check report status** while Overpay prepares the report. The completed report includes its Overpay cost. Reopen it in the same browser with **Check existing report**.
+
+To reopen yesterday's report after a restart, reuse the same browser, Compose project and volume, and Overpay account. Open **Check existing report**. Once Overpay creates an order, the signed browser session lasts 30 days from invoice issue. An earlier 12-hour browser cookie must still be present when the updated server first reads the order to refresh its expiry. Save delivered advice locally for access after the browser session expires.
+
+If **This server cannot reopen the report session** appears after switching Compose projects or payment networks, reopen the original deployment with its original volume and network if you already paid. If you never paid, open <http://localhost:5174> in a private window, select **Critical Leak** and create an invoice after consent. If **Another report order is active** appears, select **Check existing report** to resume the active invoice or report.
 
 If a Testnet report shows **Review required** after payment, keep the original browser session and select **Check report status**. If the gateway reports multiple outputs, save the payment details for the operator and stop sending payments.
 
-After a verified full refund from an unavailable inference model, that check can try one backup model using the app's Overpay credits and your original Testnet payment.
+After a verified full refund from an unavailable inference model, that check can try GPT-5 mini, then Gemini Flash if GPT-5 mini also fails and its authorization is fully refunded using the app's Overpay credits and your original Testnet payment.
+
+## Native development
+
+<details>
+<summary>Optional host launcher for developers working outside Docker</summary>
 
 ### Run the whole Testnet demo in one terminal
 
-Install Node.js 24, pnpm and OpenSSL. Install the project dependencies and prepare `.env.local` with the app settings below. The launcher selects Testnet and uses the local invoice gateway. Run it from the repository root.
+Follow the [host installation](README.md#4-installation) and install OpenSSL. Prepare a private `.env.local` from [.env.example](.env.example) with distinct random `PAYMENT_API_KEY` and `RECEIPT_SIGNING_KEY` values of at least 32 characters each, `OVERPAY_API_KEY`, `PAYMENT_CONFIRMATIONS=2`, `OVERPAY_MODEL=~anthropic/claude-haiku-latest` and `OVERPAY_BUDGET_USD=0.25`. The launcher selects Testnet and uses the local invoice gateway. Run it from the repository root.
 
 ```sh
 pnpm run dev:testnet
@@ -36,90 +59,9 @@ Open <http://localhost:5174> in a private browser window so an existing payment 
 
 The first launch creates a dedicated Testnet receiver and private TLS and gateway credentials under the ignored `.env.testnet-stack/` directory. Keep that directory to preserve invoice allocation and recovery. The receiver stores its private keys locally. The gateway receives only the wallet RPC credentials and verifies payments there. When the wallet has synchronized, select **Payment and log → Critical Leak → Get an optional AI report** and follow the paid walkthrough above. The launcher opens no invoice and makes no payment.
 
-### Start the local Testnet invoice gateway manually
+The [launcher](scripts/run-testnet-demo.sh) configures all three processes together. See the [gateway implementation](scripts/testnet-gateway.mjs) for the private RPC and TLS settings.
 
-Use the persistent zecd receiver wallet associated with your gateway. Its private RPC must listen on loopback with authentication and transparent receiving enabled. Keep the same wallet and signing keys when reopening an existing order. For a new dedicated receiver, use this `zecd.toml` with an absolute path to a private persistent directory.
-
-```toml
-network = "test"
-datadir = "/absolute/path/to/testnet-wallet"
-
-[backend]
-server = "testnet.fastz.cash:443"
-
-[rpc]
-bind = "127.0.0.1"
-port = 18232
-user = "zec"
-
-[pools]
-transparent = true
-```
-
-Set `ZECD_RPC_PASSWORD` in the daemon environment using your local secret store. Run `zecd --conf /path/to/zecd.toml init` once for a new wallet only. [zecd configuration](https://zecd.org/configuration.html) · [Recorded Testnet setup](evidence/forward/2026-12-19-testnet-zecd.md)
-
-**Terminal 1 · receiver wallet**
-
-```sh
-zecd --conf /path/to/zecd.toml
-```
-
-**Terminal 2 · loopback HTTPS gateway**
-
-For a fresh setup, create a local certificate once and note the printed directory. Reuse that directory on restarts.
-
-```sh
-guard_tls_dir="$(mktemp -d)"
-openssl req -x509 -newkey rsa:2048 -noenc -days 7 \
-  -subj '/CN=127.0.0.1' -addext 'subjectAltName=IP:127.0.0.1' \
-  -keyout "$guard_tls_dir/gateway.key" -out "$guard_tls_dir/gateway.crt"
-printf '%s\n' "$guard_tls_dir"
-```
-
-Create `.env.testnet-gateway.local` with user-only permissions and fill in the values. Use two distinct random secrets of at least 32 characters. The gateway API key must match `PAYMENT_API_KEY` in the app's `.env.local`.
-
-```dotenv
-GATEWAY_TLS_CERT=/absolute/path/to/gateway.crt
-GATEWAY_TLS_KEY=/absolute/path/to/gateway.key
-PAYMENT_API_KEY=
-ZECD_INVOICE_SIGNING_KEY=
-ZECD_RPC_URL=http://127.0.0.1:18232
-ZECD_RPC_USER=zec
-ZECD_RPC_PASSWORD=
-```
-
-```sh
-node --env-file=.env.testnet-gateway.local scripts/testnet-gateway.mjs
-```
-
-**Terminal 3 · Guard**
-
-Copy `.env.example` to `.env.local` if it is missing. Configure these local values and fill in `PAYMENT_API_KEY`, `RECEIPT_SIGNING_KEY`, and `OVERPAY_API_KEY`. Keep the receipt signing key separate from the gateway keys.
-
-```dotenv
-APP_ORIGIN=http://localhost:5173
-ENABLE_TESTNET_REPORTS=true
-ENABLE_MAINNET_REPORTS=false
-PAYMENT_API_URL=https://127.0.0.1:28443
-PAYMENT_CONFIRMATIONS=2
-OVERPAY_MODEL=~anthropic/claude-haiku-latest
-OVERPAY_BUDGET_USD=0.25
-```
-
-```sh
-pnpm run check:env
-NODE_EXTRA_CA_CERTS=/absolute/path/to/gateway.crt pnpm run dev
-```
-
-Restart Vite if it was already running. From another terminal, run the following without credentials.
-
-```sh
-curl -sS -o /dev/null -w '%{http_code}\n' \
-  --cacert /absolute/path/to/gateway.crt https://127.0.0.1:28443/invoices
-curl -fsS http://localhost:5173/api/ai-report
-```
-
-Expect **401** from the gateway and `{"network":"test"}` from the app. These checks establish TLS, anonymous request rejection, and app configuration. The invoice UI checks live gateway and wallet access. If it says **Purchases are disabled**, check the gateway listener, trusted certificate, matching API keys, and wallet synchronization. If the report request itself fails, confirm that the browser URL matches `APP_ORIGIN` exactly.
+</details>
 
 ## Browser
 
@@ -162,7 +104,8 @@ For a self-contained replay, select **Stale QR after order change** in the QR
 tab. It immediately shows the mismatch for Order B. Select **Replay from
 Order A** to see the passing state, then **Switch to Order B** to reproduce
 the mismatch. The QR still holds the old amount and memo. Expand **Compare payment fields**, review the order's
-recipient and amount, generate the corrected QR, and recheck before downloading.
+recipient and amount, then select **Generate corrected QR**. The automatic
+recheck unlocks **Download corrected QR** on a match.
 The palette also includes a correct control, transparent memo, 513-byte memo,
 padded Base64, a recipient/network mismatch, and a dense Unified Address QR.
 [Research and case design](.specs/USEFULNESS-AND-CREATIVITY.md#rendered-qr-case-research)

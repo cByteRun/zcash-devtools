@@ -42,10 +42,7 @@ React and TypeScript strict mode use CSS Modules. Zod validates structured reque
 For REVIEW, the handler can return `multiple_outputs` or `payment_review` from invoice verification, and `report_review` after payment verification. The report status button sends `check` from REVIEW. With a stored provider order, the handler reads that order. With only an invoice, it revalidates payment before submitting the same idempotent Overpay request.
 
 On Testnet, `report_recovery` identifies an eligible fully refunded model
-failure. An explicit `check` can submit one backup inference using the existing
-invoice and a distinct deterministic key with a fixed model and the same budget
-and approved findings. The signed receipt records the new provider order and
-the recovery flag. `read` only observes the stored order.
+failure. An explicit `check` can submit GPT-5 mini and, after another verified full refund, Gemini Flash. Each attempt uses the existing invoice, a distinct deterministic key, the same budget and the approved findings. The signed receipt records the provider order and recovery step. `read` only observes the stored order.
 
 A retryable report response can include `payment_retry` for a temporary
 invoice verification failure or `report_retry` for a temporary Overpay

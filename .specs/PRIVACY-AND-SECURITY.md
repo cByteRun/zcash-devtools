@@ -5,7 +5,7 @@
 | Browser and Worker | Input, redacted copy, network selection, local findings | Kept within the tab. Reloading clears the working input. A copied or displayed QR includes the full payment URI. |
 | Vercel network handler | IP and public network context. A manual txid only with separate consent. | Only the selected node receives a transaction lookup. HTTPS fallback receives public network context. |
 | Invoice provider | Network, amount, invoice and payment observations | Provider handles allocation and may retain order and payment records. |
-| Vercel report handler | Approved code/priority pairs and signed order-session cookie | Strict JSON, Origin, size, and session checks. Cookie is HttpOnly, Secure, SameSite=Strict, and limited to 12 hours. |
+| Vercel report handler | Approved code/priority pairs and signed order-session cookie | Strict JSON, Origin, size, and session checks. Cookie is HttpOnly, Secure, SameSite=Strict, and limited to 12 hours before attaching a verified provider order and 30 days after attachment, both measured from invoice issue. |
 | Overpay | Fixed instruction, approved code/priority pairs, model, budget, and opaque idempotency key | Order and inference records are subject to provider terms. No original input, txid, or wallet secrets are sent. |
 
 ## Browser and network

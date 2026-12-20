@@ -22,6 +22,8 @@ Read each row from input to evidence. **M** defines the calculation, **I** the i
 
 ## Invariants
 
+C16 receipt failures surface an explicit session message via the API and report card. Reading an active invoice with different finding codes resumes that invoice without creating a replacement.
+
 - **I01** · F1.1–F1.4 input and redacted copies stay in the browser. Keep the original separate and matching secrets out of results.
 - **I02** · Co-disclosure indicates possible privacy exposure. Ownership remains unknown.
 - **I03** · Checking does not alter payment fields. A known invalid URI cannot pass. A producer exit 0 in strict single-URI mode establishes supported URI rules for the selected network. Order intent and wallet import evidence have separate acceptance criteria.

@@ -20,11 +20,11 @@ export default {
     if (!network || !configured()) return json({ state: 'UNAVAILABLE' })
     try {
       ticket = receipt(req.headers.get('cookie'))
-      if (ticket && ticket.network !== network) return json({ state: 'REVIEW' })
+      if (ticket && ticket.network !== network) return json({ state: 'REVIEW', reason: 'session_network' })
       if (data.action === 'create' && data.network !== network)
         return json({ state: 'UNAVAILABLE' }, 409)
     } catch {
-      return json({ state: 'REVIEW' }, 403)
+      return json({ state: 'REVIEW', reason: 'session_invalid' }, 403)
     }
     const send = (t: Receipt, result: Order) =>
       json({ ...result, network, flags: t.flags, address: t.address, expires: t.expires }, 200, {
@@ -64,9 +64,10 @@ export default {
         const result = await readReport(ticket)
         if (result.reason === 'report_recovery') {
           if (data.action !== 'check') return send(ticket, result)
-          const order = await place(ticket, true)
+          const recovery = ticket.recovery || ticket.model === 'openai/gpt-5-mini' ? 2 : true
+          const order = await place(ticket, recovery)
           return order
-            ? send({ ...ticket, order, recovery: true }, { state: 'GENERATING' })
+            ? send({ ...ticket, order, recovery }, { state: 'GENERATING' })
             : send(ticket, result)
         }
         if (result.reason === 'report_unavailable') return send(ticket, result)

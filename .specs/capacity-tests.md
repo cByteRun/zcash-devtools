@@ -599,6 +599,10 @@ charge and cause zero additional inference orders.
 
 ## C16c–f · review and same-invoice recovery
 
+At 24 hours from invoice issue, read the same provider order and cost without a new purchase. An unsigned or expired session cannot recover an order. At 30 days the report session also expires.
+
+An invalid receipt submitted with create must return HTTP 403 with REVIEW and `session_invalid`, preserve the cookie and make zero provider calls. With no prior payment, a separate private browser session can request a new invoice after consent. An existing order with different findings offers a read of the active order.
+
 Expect multiple confirmed outputs on a matched invoice to return REVIEW with
 `multiple_outputs` and zero inference calls. For a verified invoice whose
 initial Overpay request is rejected, expect `report_review` and an active receipt.
@@ -609,8 +613,7 @@ must use only provider reads and keep any observed inference cost.
 
 For an upstream rejection on Testnet, a read must detect recovery eligibility
 without purchasing inference. A check after a verified full refund may attempt
-the fixed backup model with one stable recovery key across concurrent requests.
-A partial refund or a failed replacement must leave the order under review.
+GPT-5 mini with one stable recovery key across concurrent requests, then Gemini Flash with a distinct key after the same full-refund checks. A partial refund or a failed final replacement leaves the order under review.
 
 Observed on 2026-12-20 UTC in the working tree based on
 `3ee570326508a115613f343c01b1b866838e2884`. Standalone build SHA-256

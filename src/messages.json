@@ -1243,6 +1243,18 @@
     "ru": "Активен другой заказ отчёта",
     "kk": "Басқа есеп тапсырысы белсенді"
   },
+  "This server cannot reopen the report session": {
+    "ru": "Этот сервер не может открыть сессию отчёта",
+    "kk": "Бұл сервер есеп сессиясын аша алмайды"
+  },
+  "If you paid, keep this browser session and reopen the original deployment and payment network. If you never paid, open this page in a private window to get a fresh invoice.": {
+    "ru": "Если вы оплатили счёт, сохраните сессию браузера и вернитесь к исходному серверу и платёжной сети. Если оплаты не было, откройте страницу в приватном окне, чтобы получить новый счёт.",
+    "kk": "Төлеген болсаңыз, браузер сессиясын сақтап, бастапқы сервер мен төлем желісіне оралыңыз. Төлемеген болсаңыз, жаңа шот алу үшін бетті жеке терезеде ашыңыз."
+  },
+  "Reopen the existing invoice or report in this browser.": {
+    "ru": "Откройте существующий счёт или отчёт в этом браузере.",
+    "kk": "Осы браузерде бар шотты немесе есепті ашыңыз."
+  },
   "Review required": {
     "ru": "Требуется проверка",
     "kk": "Қарап шығу қажет"
@@ -1290,6 +1302,10 @@
   "Payment was verified. The report needs review. Keep this browser session and check the same order again without paying.": {
     "ru": "Платёж проверен. Отчёт требует проверки. Сохраните сеанс браузера и снова проверьте тот же заказ без оплаты.",
     "kk": "Төлем тексерілді. Есепті қарап шығу қажет. Браузер сеансын сақтап, сол тапсырысты төлемей қайта тексеріңіз."
+  },
+  "Payment was verified. The last model was unavailable and Overpay refunded the inference charge. You can try another model without paying again.": {
+    "ru": "Оплата подтверждена. Последняя модель была недоступна, и Overpay вернул стоимость запроса. Можно попробовать другую модель без повторной оплаты.",
+    "kk": "Төлем расталды. Соңғы модель қолжетімсіз болып, Overpay сұрау құнын қайтарды. Басқа модельді қайта төлемей сынауға болады."
   },
   "Payment was verified. The original model was unavailable and Overpay refunded the inference charge. You can try the backup model without paying again.": {
     "ru": "Платёж проверен. Исходная модель была недоступна, и Overpay вернул плату за обработку. Можно попробовать резервную модель без новой оплаты.",

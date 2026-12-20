@@ -439,7 +439,7 @@ test('C16e · check resumes the reviewed invoice without offering another paymen
   await check(page, 0)
   await page.getByRole('button', { name: 'Get an optional AI report', exact: true }).click()
   await page.getByRole('button', { name: 'Check existing report' }).click()
-  await expect(page.getByText(/try the backup model without paying again/)).toBeVisible()
+  await expect(page.getByText(/try another model without paying again/)).toBeVisible()
   await expect(page.getByRole('img', { name: 'Payment QR code for the AI report' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Try backup model' }).click()
   await expect(page.getByRole('heading', { name: 'Generating report' })).toBeVisible()

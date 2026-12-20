@@ -6,12 +6,13 @@ import type { Order } from '../shared/contracts.ts'
 import { scanSecrets } from '../src/engine/privacyScanner.ts'
 const base = 'https://overpay.com/api/v1/orders'
 const recoveryModel = 'openai/gpt-5-mini'
+const finalRecoveryModel = '~google/gemini-flash-latest'
 export class OverpayOrderRejected extends Error {
   constructor(readonly status: number) {
     super('Overpay rejected the order')
   }
 }
-export function requestFor(t: Receipt, recovery = false) {
+export function requestFor(t: Receipt, recovery: false | true | 2 = false) {
   const flags = flagsSchema.parse(t.flags).map(({ code, priority }) => ({ code, priority }))
   // Keep the original request body for receipts issued before localization.
   const language = t.v === 1 ? 'Russian' : 'English'
@@ -19,13 +20,13 @@ export function requestFor(t: Receipt, recovery = false) {
     'Zcash developer preflight. Return only a JSON array of objects {code,priority,impact,fix,test}, one per finding in the same order. Keep codes and priority unchanged. In ' + language + ', explain possible impact, one safe fix and one regression test, one short plain sentence each. No links, commands, secrets, generated addresses, payment instructions or guarantees. Findings: ' +
     JSON.stringify(flags)
   const key = createHash('sha256')
-    .update('devguard-v1/' + t.network + '/' + t.invoice + (recovery ? '/recovery-1' : ''))
+    .update('devguard-v1/' + t.network + '/' + t.invoice + (recovery === 2 ? '/recovery-2' : recovery ? '/recovery-1' : ''))
     .digest('hex')
   return {
     key,
     body: JSON.stringify({
       listing_id: '7d695e95-6c9c-5a26-a685-57fec7f8bfad',
-      buyer_note: JSON.stringify({ model: recovery ? recoveryModel : t.model, prompt }),
+      buyer_note: JSON.stringify({ model: recovery === 2 ? finalRecoveryModel : recovery ? recoveryModel : t.model, prompt }),
       pay: 'merchant_credits',
       authorization_cents: t.budget,
     }),
@@ -45,7 +46,7 @@ async function call(path: string, post?: ReturnType<typeof requestFor>) {
     signal: AbortSignal.timeout(9000),
   })
 }
-export async function place(t: Receipt, recovery = false) {
+export async function place(t: Receipt, recovery: false | true | 2 = false) {
   const res = await call('', requestFor(t, recovery))
   if (res.status === 409 || res.status >= 500) {
     if (recovery) console.warn('Overpay backup order temporarily unavailable with HTTP status', res.status)
@@ -83,7 +84,7 @@ export async function readReport(t: Receipt): Promise<Order> {
     order.refund_status === 'refunded' && order.captured_cents === 0 && order.settled_amount_cents === 0 &&
     order.authorized_cents === t.budget && order.refunded_cents === t.budget
   ) {
-    const reason = t.recovery || t.model === recoveryModel ? 'report_unavailable' : 'report_recovery'
+    const reason = t.recovery === 2 || t.model === finalRecoveryModel ? 'report_unavailable' : 'report_recovery'
     return { state: 'REVIEW', reason, ...economics(['0']) }
   }
   if (['cancelled', 'failed', 'refunded', 'expired', 'rejected'].some((status) =>

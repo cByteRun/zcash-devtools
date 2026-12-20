@@ -124,6 +124,8 @@ POST accepts an independently consented, manually entered 64-hex-character trans
 
 ## M06
 
+An invalid, expired or unverifiable receipt returns REVIEW with `session_invalid`. A verified receipt for a different configured network returns REVIEW with `session_network`. Both stop invoice creation and preserve the existing browser receipt.
+
 **F2.1 · I06–I07.** The server selects the payment network independently of the diagnostic network. Price is 0.0005 TAZ or ZEC, equal to 50,000 zatoshis. Each invoice has a unique recipient. Display the QR only when its URI agrees with the approved network, recipient, and amount.
 
 The provider must establish one exclusive, active output for the exact amount, attributed to the invoice network and recipient, first included before expiry, with at least k confirmations. With inclusion height b and active tip h ≥ b, confirmations = h − b + 1. k is a positive provider setting. Handle overpayment, multiple partial outputs, and conflicting or reorg observations through REVIEW. Underpayment never authorizes inference.
@@ -132,7 +134,7 @@ Send unique allowed code/priority pairs with a fixed instruction. BLOCK maps to 
 
 An observation with more than one output for the matched invoice returns `multiple_outputs`, including when each output equals 50,000 zatoshis. An explicit status check after report review can resume an eligible invoice using the original invoice and idempotency key.
 
-The signed invoice session binds network, invoice, codes, prompt version, model, and budget. Its lifetime is 12 hours from issue. For every retry use the same Overpay account, request body, and stable opaque idempotency key. An English receipt is version 2. Legacy version 1 retains its original prompt for safe recovery. HTTP 409 waits. HTTP 422, expiry, or unresolved outcomes require REVIEW. Reading an existing order does not create a new inference purchase. [Overpay Orders](https://overpay.com/docs/reference/orders)
+The signed invoice session binds network, invoice, codes, prompt version, model, and budget. Its lifetime is 12 hours from issue before a provider order is attached and 30 days from issue once a verified payment has an attached provider order. Reading does not extend either deadline. For every retry use the same Overpay account, request body, and stable opaque idempotency key. An English receipt is version 2. Legacy version 1 retains its original prompt for safe recovery. HTTP 409 waits. HTTP 422, expiry, or unresolved outcomes require REVIEW. Reading an existing order does not create a new inference purchase. Testnet backup attempts use separate stable keys for GPT-5 mini and Gemini Flash. Each step requires a fully refunded upstream rejection with zero settled and captured amount, so prior charges add zero to the final cost. [Overpay Orders](https://overpay.com/docs/reference/orders)
 
 ## M07
 

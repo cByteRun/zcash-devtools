@@ -357,7 +357,7 @@ it('C16f · receipt and priorities', async () => {
   }
 })
 
-it('C16e · a fully refunded upstream failure allows one idempotent fallback on the paid invoice', async () => {
+it('C16e · a fully refunded upstream failure allows bounded idempotent fallbacks on the paid invoice', async () => {
   config()
   const refunded = {
     fulfillment_status: 'rejected', rejection: { reason_code: 'upstream_unavailable' },
@@ -370,8 +370,9 @@ it('C16e · a fully refunded upstream failure allows one idempotent fallback on 
     if (url === 'https://overpay.com/api/v1/orders') {
       attempts.push(new Headers(init.headers).get('Idempotency-Key')!)
       const { buyer_note } = JSON.parse(String(init.body))
-      expect(JSON.parse(buyer_note).model).toBe('openai/gpt-5-mini')
-      return Response.json({ data: { id: 'fallback-order' } })
+      const last = attempts.length > 2
+      expect(JSON.parse(buyer_note).model).toBe(last ? '~google/gemini-flash-latest' : 'openai/gpt-5-mini')
+      return Response.json({ data: { id: last ? 'final-order' : 'fallback-order' } })
     }
     const order = url.split('/').at(-1)
     return Response.json({ data: { id: order, ...source } })
@@ -396,10 +397,18 @@ it('C16e · a fully refunded upstream failure allows one idempotent fallback on 
     expect(await response.json()).toMatchObject({ state: 'GENERATING' })
     const cookie = response.headers.get('set-cookie')
     expect(receipt(cookie)).toMatchObject({ invoice: t.invoice, order: 'fallback-order', recovery: true })
-    const failedFallback = await endpoint.fetch(post({ action: 'check' }, cookie!))
-    expect(await failedFallback.json()).toMatchObject({ state: 'REVIEW', reason: 'report_unavailable', cost: '0.00' })
+    const failedFallback = await endpoint.fetch(post({ action: 'read' }, cookie!))
+    expect(await failedFallback.json()).toMatchObject({ state: 'REVIEW', reason: 'report_recovery', cost: '0.00' })
   }
-  expect(attempts).toHaveLength(2)
+  const fallback = responses[0].headers.get('set-cookie')!
+  const final = await endpoint.fetch(post({ action: 'check' }, fallback))
+  expect(await final.json()).toMatchObject({ state: 'GENERATING' })
+  const finalCookie = final.headers.get('set-cookie')!
+  expect(receipt(finalCookie)).toMatchObject({ invoice: t.invoice, order: 'final-order', recovery: 2 })
+  const exhausted = await endpoint.fetch(post({ action: 'check' }, finalCookie))
+  expect(await exhausted.json()).toMatchObject({ state: 'REVIEW', reason: 'report_unavailable', cost: '0.00' })
+  expect(attempts).toHaveLength(3)
+  expect(new Set(attempts).size).toBe(2)
 })
 import { economics } from '../lib/economics'
 it('C16f · exact inference cost and no Testnet revenue', () => {
@@ -493,6 +502,11 @@ it('C16 · invoice, confirmation, provider order, and repeat read', async () => 
     })
   })
   vi.stubGlobal('fetch', responses)
+  const invalid = await endpoint.fetch(post(creation, 'dg=invalid'))
+  expect(invalid.status).toBe(403)
+  expect(await invalid.json()).toEqual({ state: 'REVIEW', reason: 'session_invalid' })
+  expect(invalid.headers.get('set-cookie')).toBeNull()
+  expect(responses).not.toHaveBeenCalled()
   const inv = await endpoint.fetch(post(creation))
   expect((await inv.json()).state).toBe('PENDING')
   expect(charges).toBe(0)
@@ -515,6 +529,17 @@ it('C16 · invoice, confirmation, provider order, and repeat read', async () => 
   expect(unfinished.headers.get('set-cookie')).toBeNull()
   const closed = await endpoint.fetch(post({ action: 'close' }, paidRes.headers.get('set-cookie')!))
   expect(closed.headers.get('set-cookie')).toContain('Max-Age=0')
+  expect(charges).toBe(1)
+  const issued = receipt(invoiceCookie)!.issued
+  vi.spyOn(Date, 'now').mockReturnValue(issued + 86400000)
+  const reopened = await endpoint.fetch(post({ action: 'read' }, paidRes.headers.get('set-cookie')!))
+  expect(await reopened.json()).toMatchObject({ state: 'COMPLETE', cost: '0.013' })
+  expect(reopened.headers.get('set-cookie')).toContain('Max-Age=2505600')
+  const expiredInvoice = await endpoint.fetch(post({ action: 'read' }, invoiceCookie))
+  expect(expiredInvoice.status).toBe(403)
+  vi.mocked(Date.now).mockReturnValue(issued + 30 * 86400000)
+  const expiredReport = await endpoint.fetch(post({ action: 'read' }, paidRes.headers.get('set-cookie')!))
+  expect(expiredReport.status).toBe(403)
   expect(charges).toBe(1)
 })
 it('C01 compound and escaped seed fields never expose the tail in the preview', () => {

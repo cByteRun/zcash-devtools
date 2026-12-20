@@ -2,11 +2,27 @@
 
 | Review path | What to verify | Evidence |
 |---|---|---|
-| Checkout · UC14 | A valid link can accompany a stale QR. Repair and recheck the displayed image. | [Mismatch](../evidence/screens/stale.png) → [Match](../evidence/screens/fixed.png) |
-| Privacy · UC01 | Mask the secret while retaining the payment defect. | [Original](../evidence/screens/private.png) → [Copy](../evidence/screens/redacted.png) |
+| Checkout · UC14 | A valid link can accompany a stale QR. Repair and recheck the displayed image. | [Mismatch](../evidence/screens/compose-stale.png) → [Match](../evidence/screens/compose-fixed.png) |
+| Privacy · UC01 | Mask the secret while retaining the payment defect. | [Original](../evidence/screens/compose-private.png) → [Copy](../evidence/screens/compose-redacted.png) |
 | Payment · UC11 | Reopen a verified Testnet report on a second process. | [Local paid run](../evidence/forward/2026-12-19-ft02-browser.md#paid-browser-run--local-result) |
 
-[Scenario matrix](#scenario-matrix) · [Rule map](TRACEABILITY.md) · [Test results](../evidence/verification/2026-12-20-readme.md) · [Official rubric](BRIEF.md#how-are-the-projects-scored)
+[Scenario matrix](#scenario-matrix) · [Rule map](TRACEABILITY.md) · [Docker results](../evidence/verification/2026-12-20-compose.md) · [Official rubric](BRIEF.md#how-are-the-projects-scored)
+
+## Category VI review · December 20, 2026 UTC
+
+Internal estimate for the [Docker walkthrough](../evidence/verification/2026-12-20-compose.md) on `7c77bff`. The [rubric](BRIEF.md#how-are-the-projects-scored) gives **80/100** if each area earns 4/5.
+
+| Area | Points | Evidence and remaining uncertainty |
+|---|---:|---|
+| Functionality | 24/30 | The browser and CLI distinguish a valid link, stale pixels, repaired pixels and unreadable input. The paid recovery evidence comes from an earlier local build. |
+| Use of Zcash | 20/25 | ZIP-321 field checks, TEX funding rules and [different W5 imports](../evidence/forward/2026-12-19-category-vi-checkpoint.md) support the workflow. Physical camera coverage is open. |
+| Usefulness and creativity | 16/20 | The stale amount exposes a concrete 0.07 TAZ shortfall. The [study](USEFULNESS-AND-CREATIVITY.md#rendered-qr-case-research) still needs independent merchants and baseline times. |
+| Privacy and security | 12/15 | Offline checking, residual metadata and consent boundaries have regression coverage. Provider retention and deployment access remain trust assumptions. |
+| Code and documentation | 8/10 | The one-command setup and four visible decisions were reproduced with a fresh volume. Cold downloads and an independent operator run remain open. |
+
+[Wallet Devtools](https://forum.zcashcommunity.com/t/zcash-community-grants-zcg-meeting-minutes-11-23-2026/59650/1) proposes in-app payment diagnostics. [Zec App](https://forum.zcashcommunity.com/t/zec-app-is-coming-soon/56605/4) describes ZIP-321 generation and scanning. Guard demonstrates a separate trusted order checked against a merchant screenshot in CI, followed by local log repair. These are ecosystem comparisons. The public sources checked on December 20 did not establish the competition field.
+
+A 3/5 for usefulness brings the estimate to 76. A 5/5 for functionality brings it to 86 with the other scores held at four. At equal totals, Use of Zcash takes precedence, followed by Functionality. The strongest additional evidence would pair a merchant capture before and after a real renderer fix with versioned wallet-camera observations and a timed manual comparison.
 
 ## Two-minute checkout incident walkthrough
 

@@ -87,7 +87,8 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
   const state = order?.state
   const reportDelayed = order?.reason === 'report_retry' ||
     (order?.reason !== 'payment_retry' && paymentConfirmed)
-  const checkLabel = order?.reason === 'report_recovery'
+  const checkLabel = order?.reason === 'active' ? 'Check existing report'
+    : order?.reason === 'report_recovery'
     ? 'Try backup model'
     : paymentConfirmed || state === 'REVIEW' || state === 'EXPIRED'
     ? 'Check report status'
@@ -115,6 +116,18 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
         </Banner>
         <button className={c.primary} disabled={busy} onClick={() => run(retryAction)}>
           {t(checkLabel)}
+        </button>
+      </div>
+    )
+  if (order?.reason === 'session_invalid' || order?.reason === 'session_network')
+    return (
+      <div className={c.stack}>
+        <h2>{t("Optional AI report")}</h2>
+        <Banner status="WARN" title={t("This server cannot reopen the report session")}>
+          {t("If you paid, keep this browser session and reopen the original deployment and payment network. If you never paid, open this page in a private window to get a fresh invoice.")}
+        </Banner>
+        <button className={c.primary} disabled={busy} onClick={() => run('read')}>
+          {t("Check existing report")}
         </button>
       </div>
     )
@@ -281,14 +294,16 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
               RETRYABLE: reportDelayed
                 ? 'Your report payment is verified. Guard will retry this report automatically.'
                 : 'The payment gateway is temporarily unavailable. Guard will check the same invoice again automatically.',
-              REVIEW: order?.reason === 'multiple_outputs'
+              REVIEW: order?.reason === 'active'
+                ? 'Reopen the existing invoice or report in this browser.'
+                : order?.reason === 'multiple_outputs'
                 ? 'The gateway found multiple confirmed outputs for this invoice. Do not pay again. Keep this browser session and save the payment details for the operator.'
                 : order?.reason === 'payment_review'
                   ? 'The gateway could not verify this invoice automatically. Do not pay again. Keep this browser session and save the payment details for the operator.'
                   : order?.reason === 'report_review'
                     ? 'Payment was verified. The report needs review. Keep this browser session and check the same order again without paying.'
                     : order?.reason === 'report_recovery'
-                      ? 'Payment was verified. The original model was unavailable and Overpay refunded the inference charge. You can try the backup model without paying again.'
+                      ? 'Payment was verified. The last model was unavailable and Overpay refunded the inference charge. You can try another model without paying again.'
                       : order?.reason === 'report_unavailable'
                         ? 'Payment was verified. Overpay could not generate the report and refunded the inference charge. Keep this browser session for operator review. Do not pay again.'
                     : 'Keep this browser session and save the payment details for the operator.',
@@ -300,7 +315,7 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
             className={c.primary}
             disabled={busy}
             onClick={() =>
-              run(retryAction ?? (state === 'GENERATING' || state === 'EXPIRED' ? 'read' : 'check'))
+              run(retryAction ?? (state === 'GENERATING' || state === 'EXPIRED' || order?.reason === 'active' ? 'read' : 'check'))
             }
           >
             {t(checkLabel)}
