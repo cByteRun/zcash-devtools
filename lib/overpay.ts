@@ -8,8 +8,11 @@ const base = 'https://overpay.com/api/v1/orders'
 const recoveryModel = 'openai/gpt-5-mini'
 const finalRecoveryModel = '~google/gemini-flash-latest'
 export class OverpayOrderRejected extends Error {
-  constructor(readonly status: number) {
+  readonly status: number
+
+  constructor(status: number) {
     super('Overpay rejected the order')
+    this.status = status
   }
 }
 export function requestFor(t: Receipt, recovery: false | true | 2 = false) {
