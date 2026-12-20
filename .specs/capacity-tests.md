@@ -537,3 +537,13 @@ Input p95 was 123.8 ms desktop and 130.5 ms mobile. The standalone SHA-256
 was `1aa36274a6c515c26082ca633583c024c89baa41cf22bfdee4a5965190501677`.
 See the [separate live incident observation](forward-tests.md#ft02-follow-up-observation--2026-12-20-utc)
 for provider results.
+
+### C01 · HAR and escaped Authorization
+
+Expect BLOCK / SECRET_PATTERN for a synthetic HAR Basic or Bearer credential
+and a quoted JSON credential containing an escaped slash. Assert exact
+masked copies, idempotence, preserved neighboring fields, and no treatment
+of an unrelated HAR header as Authorization. Run CLI checks for the same
+structured inputs. In desktop and mobile Chrome, combine both reported
+formats with a separate duplicate-amount URI. After redaction, the payment
+defect must remain blocked and the browser must send zero diagnostic requests.

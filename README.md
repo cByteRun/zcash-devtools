@@ -203,6 +203,8 @@ separate evidence.
 
 Choose a network, paste a log, address, or URI, and select **Check**. Use synthetic keys and seed phrases in test inputs. If the checker finds a secret, create a redacted copy and review it for remaining metadata. For a duplicate amount, open the affected line and confirm the intended amount against your order or request source. The expanded finding shows the observed behavior of two versioned wallets. You can check the link separately and return to the redacted log. A passing standalone URI can be turned into a QR code locally. Review the recipient and amount before creating the QR code, then verify both in your wallet before paying.
 
+The local checker recognizes Basic and Bearer credentials in HAR header records, Node.js header arrays and quoted Authorization fields. Review the redacted copy for remaining metadata before sharing.
+
 For support tickets, expand the metadata findings and use **Review line** to select the matching transaction ID, network fields, or named payment timing and amount fields. Review those lines before sharing the copy. Key masking leaves those metadata values in the local copy for review. [Support-ticket evidence](.specs/USEFULNESS-AND-CREATIVITY.md#support-ticket-evidence-and-product-scope)
 
 The example picker above the editor always offers eight synthetic Testnet examples and highlights the selected source. **Checkout bug** runs the mixed log with an expected order ready for rechecking. After masking the config value, the URI still blocks on the duplicate amount. **Wrong order amount** immediately compares a valid payment link with a different expected amount. **Walletd timeout** shows the gateway request ID warning from the pasted log. **ZGo login QR** masks a session memo and retains the missing-recipient error. **Invoice database error** highlights an address in an invoice failure, and **Walletd transaction scan** flags the transaction ID in a scan line. **Mixed checkout log** buries an invalid URI after line 100 and a fake viewing key near startup. **Mixed walletd log** interleaves successful health checks with scan and gateway failures. The picker links to source reports and describes which fields were invented. Selecting a case replaces the current editor contents and checks it locally. **Clear** resets the selection. [Checkout excerpt](tests/fixtures/checkout-support.txt) · [Expected order](tests/fixtures/checkout-order.txt) · [Walletd sync excerpt](tests/fixtures/walletd-sync-support.txt) · [Public artifacts and fixture provenance](.specs/USEFULNESS-AND-CREATIVITY.md#public-checkout-and-support-artifacts--december-19-2026-utc)
@@ -261,6 +263,8 @@ Set `CHROME_PATH` to use an existing Chrome executable. The 30 fixed cases cover
 In the browser walkthrough, the mixed log blocks before and after redaction for different reasons. Fixing the duplicate amount yields a passing payment link and enables a QR after recipient and amount review. [Judge walkthrough and responsive browser audit](evidence/2026-12-19-judge-browser-audit.md)
 
 See the candidate test counts, release digests, and open forward checks in the [release verification record](evidence/2026-12-19-release-verification.md).
+
+The [Category VI demo](evidence/2026-12-20-category-vi-demo.mp4) shows the stale checkout QR and repair, followed by offline redaction and payment link correction. See the [December 20 validation record](evidence/2026-12-20-audit-remediation.md) for the build digest and test outcomes.
 
 ## 7. Project Limitations
 

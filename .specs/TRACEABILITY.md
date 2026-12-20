@@ -151,3 +151,8 @@ authorization formats. The capacity case compares exact masked copies
 and CLI-safe output. The browser case pairs both format variants with an
 independent ZIP-321 defect and checks for zero outgoing requests. The
 FT01a independent labelling requirement remains applicable.
+
+F1.1 / M01 / I01 extends C01 with HAR name/value records and escaped HTTP
+credentials. M00 receives the complete local input. The worker and SDK use
+the same raw spans as the CLI and CI. M03 still evaluates the payment URI in
+the working copy. See FT01a for the independent format replay.

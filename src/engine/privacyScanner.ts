@@ -19,7 +19,13 @@ const mnemonicSeparator = /^(?:(?:\s|\\[nrt]|\\u00(?:09|0a|0d|20))+|["']\s*,\s*[
 const authorizationField = /(?:^|[^\w-])(?:http_)?(?:proxy[-_])?authorization(?:(?:"|')?[ \t]*[:=][ \t]*|["'][ \t]*,[ \t]*(?=["']))/gi
 const quotedHeader = String.raw`(?:"(?:[^"\\\r\n]|\\[^\r\n])*"|'(?:[^'\\\r\n]|\\[^\r\n])*')`
 const authorizationValues = new RegExp(String.raw`\[\s*${quotedHeader}(?:\s*,\s*${quotedHeader})*\s*\]`, 'y')
-const authorizationCredential = /(?:bearer|basic)(?:[ \t]|\\t|\\u00(?:09|20))+([a-z0-9._~+/=-]+)/iy
+const quotedAuthorization = new RegExp(quotedHeader, 'y')
+const authorizationScheme = /(?:bearer|basic)(?:[ \t]|\\t|\\u00(?:09|20))+/iy
+const bareCredential = /(?:[a-z0-9._~+/=-]|\\\/|\\u[\da-f]{4})+/iy
+const jsonString = /"(?:[^"\\\x00-\x1f]|\\(?:["\\/bfnrt]|u[\da-fA-F]{4}))*"/.source
+const harProperty = new RegExp('(' + jsonString + ')\\s*:\\s*(' + jsonString + ')', 'g')
+const harRecord = new RegExp('\\{\\s*' + harProperty.source + '(?:\\s*,\\s*' + harProperty.source + ')*\\s*\\}', 'g')
+const harAuthorization = /^(?:proxy-)?authorization$/i
 
 function mnemonicRanges(text: string): Range[] {
   const ranges: Range[] = []
@@ -59,12 +65,36 @@ function mnemonicRanges(text: string): Range[] {
 
 function authorizationRanges(text: string): Range[] {
   const ranges: Range[] = []
-  function addCredential(start: number) {
-    authorizationCredential.lastIndex = start
-    const match = authorizationCredential.exec(text)
-    if (match) {
-      const end = authorizationCredential.lastIndex
-      ranges.push([end - match[1].length, end])
+  function addQuoted(start: number, quoted: string) {
+    const end = start + quoted.length - 1
+    authorizationScheme.lastIndex = start + 1
+    if (authorizationScheme.test(text)) {
+      const credential = authorizationScheme.lastIndex
+      const value = text.slice(credential, end).trimEnd()
+      if (value && value !== mask) ranges.push([credential, credential + value.length])
+    } else if (quoted[0] === '"' && quoted.includes('\\')) {
+      // Preserve the JSON quotes when the scheme itself occupies escaped source characters.
+      try {
+        const decoded = /^(?:bearer|basic)[ \t]+(.+)$/is.exec(JSON.parse(quoted))
+        if (decoded && decoded[1].trim() && decoded[1].trim() !== mask) ranges.push([start + 1, end])
+      } catch {
+        // The regular header matching also handles non-JSON log records.
+      }
+    }
+  }
+  if (/"name"\s*:|\\u[\da-f]{4}/i.test(text)) {
+    for (const record of text.matchAll(harRecord)) {
+      let authorization = false
+      const values: { start: number; quoted: string }[] = []
+      for (const property of record[0].matchAll(harProperty)) {
+        const key = JSON.parse(property[1])
+        if (key === 'name' && harAuthorization.test(JSON.parse(property[2]))) authorization = true
+        if (key === 'value') values.push({
+          start: record.index + property.index + property[0].length - property[2].length,
+          quoted: property[2],
+        })
+      }
+      if (authorization) for (const { start, quoted } of values) addQuoted(start, quoted)
     }
   }
   for (const field of text.matchAll(authorizationField)) {
@@ -74,11 +104,26 @@ function authorizationRanges(text: string): Range[] {
       const values = authorizationValues.exec(text)
       if (values) {
         for (const value of values[0].matchAll(new RegExp(quotedHeader, 'g'))) {
-          addCredential(start + value.index + 1)
+          addQuoted(start + value.index, value[0])
+        }
+      }
+    } else if (text[start] === '"' || text[start] === "'") {
+      quotedAuthorization.lastIndex = start
+      const quoted = quotedAuthorization.exec(text)
+      if (quoted) addQuoted(start, quoted[0])
+      else {
+        authorizationScheme.lastIndex = start + 1
+        if (authorizationScheme.test(text)) {
+          const end = text.indexOf('\n', start)
+          ranges.push([start, end === -1 ? text.length : end])
         }
       }
     } else {
-      addCredential(start + (/["']/.test(text[start] ?? '') ? 1 : 0))
+      authorizationScheme.lastIndex = start
+      if (!authorizationScheme.test(text)) continue
+      bareCredential.lastIndex = authorizationScheme.lastIndex
+      const credential = bareCredential.exec(text)
+      if (credential) ranges.push([credential.index, bareCredential.lastIndex])
     }
   }
   return ranges

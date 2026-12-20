@@ -177,3 +177,13 @@ scalar, raw pair or quoted value array. Recognize Authorization and
 Proxy-Authorization, including the underscore and optional HTTP prefix
 used in configuration and access-log fields. Empty, absent and masked
 values produce no new finding.
+
+For a HAR header object with string properties, pair the decoded `name` and
+`value` from the same object in either order. Match Authorization and
+Proxy-Authorization case-insensitively. In a quoted Basic or Bearer header,
+replace the entire credential through the closing quote, keeping trailing
+literal whitespace. Escape sequences inside the credential occupy source
+characters within that span. If the scheme itself requires decoding, replace
+the string contents and keep the quotes. An exact redaction marker is
+idempotent. Unquoted credentials keep the token boundary and may include
+escaped slashes and Unicode escapes.

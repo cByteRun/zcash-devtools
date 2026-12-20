@@ -832,7 +832,9 @@ test('C01 · structured secrets are masked locally and the payment defect surviv
     headersDistinct: { authorization: ['Bearer TEST_ONLY_TOKEN'] },
     status: 401,
   }
-  await editor.fill(JSON.stringify(record) + '\n' + uri)
+  const har = '{"headers":[{"name":"Authorization","value":"Bearer SYNTHETIC_HAR_ONLY"}]}'
+  const escaped = '{"Authorization":"Bearer SYNTHETIC\\/JSON_ONLY"}'
+  await editor.fill([JSON.stringify(record), har, escaped, uri].join('\n'))
   await page.getByRole('button', { name: 'Check', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Stop. Keep this log private' })).toBeVisible()
   await page.getByRole('button', { name: 'Create redacted copy' }).click()
@@ -841,7 +843,8 @@ test('C01 · structured secrets are masked locally and the payment defect surviv
     ...record,
     words: [redacted],
     headersDistinct: { authorization: ['Bearer ' + redacted] },
-  }) + '\n' + uri)
+  }) + '\n' + har.replace('SYNTHETIC_HAR_ONLY', redacted) + '\n' +
+    escaped.replace('SYNTHETIC\\/JSON_ONLY', redacted) + '\n' + uri)
   await expect(page.getByRole('heading', { name: 'Stop. Duplicate amount' })).toBeVisible()
   expect(requests).toEqual([])
 })

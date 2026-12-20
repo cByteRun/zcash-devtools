@@ -142,3 +142,8 @@ Node.js raw header pairs and arrays of distinct header values. The scanner
 uses ranges in the original text to preserve neighboring fields. A matched
 word list collapses to one redaction marker. These formats use the existing
 Worker, SDK and stdin CLI path described under M00.
+
+For F1.1 HAR and quoted HTTP headers, `src/engine/privacyScanner.ts` locates
+source spans and `src/engine/localMasker.ts` applies them. HAR header matching
+does not require the surrounding input to be a single JSON document. The
+worker, SDK and CLI share M01, keeping the source and masked copy local.

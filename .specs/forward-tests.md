@@ -169,3 +169,10 @@ No new Testnet payment was sent for these checks. This is an incident
 observation on the working tree based on `3ee570326508a115613f343c01b1b866838e2884`,
 with the buyer's browser and authenticated read-only provider reconciliation.
 It does not establish successful FT02 fulfillment or a general service outage.
+
+For FT01a follow-up, independently label HAR request and response header
+records, reordered properties, escaped quoted Authorization values, and
+non-Authorization controls. Freeze exact source spans before checking.
+Compare copies byte-for-byte around the expected replacements, check the
+copies again, and count partial masks as misses. Keep this run separate from
+the C01 regression examples.

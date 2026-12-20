@@ -913,6 +913,14 @@ it('C01 · preserves surrounding fields when masking structured mnemonic and HTT
   const words = ('abandon '.repeat(11) + 'about').split(' ')
   const redacted = '[REDACTED_ZEC_KEY]'
   const cases = [
+    ['{"headers":[{"name":"Authorization","value":"Bearer SYNTHETIC_ONLY_1234"}]}',
+      '{"headers":[{"name":"Authorization","value":"Bearer ' + redacted + '"}]}'],
+    ['{"Authorization":"Bearer SYNTHETIC\\/ONLY_1234","status":401}',
+      '{"Authorization":"Bearer ' + redacted + '","status":401}'],
+    ['{"value":"Basic SYNTHETIC\\u002fONLY","comment":"keep","name":"pRoXy-Authorization"}',
+      '{"value":"Basic ' + redacted + '","comment":"keep","name":"pRoXy-Authorization"}'],
+    ['{"name":"Authoriz\\u0061tion","value":"B\\u0065arer SYNTHETIC_ONLY"}',
+      '{"name":"Authoriz\\u0061tion","value":"' + redacted + '"}'],
     [JSON.stringify({ restoreWords: words, status: 'failed' }),
       JSON.stringify({ restoreWords: [redacted], status: 'failed' })],
     [JSON.stringify({ message: words.join('\n'), attempt: 2 }),
@@ -935,15 +943,19 @@ it('C01 · preserves surrounding fields when masking structured mnemonic and HTT
     JSON.stringify({ notes: ['Authorization', 'required'], status: 401 }),
     'GET /orders 401 http_authorization="-"',
     'client-authorization: Bearer public-status',
+    '{"headers":[{"name":"Authorization","value":"-"},{"name":"X-Example","value":"Bearer public-status"}]}',
+    '{"headers":[{"name":"Authorization"},{"value":"Bearer public-status","name":"X-Example"}]}',
   ]) {
     expect(scanSecrets(control).copy).toBe(control)
   }
 
-  const cli = spawnSync(process.execPath, ['scripts/privacy-ci.mjs', '--testnet'], {
-    input: cases[3][0],
-    encoding: 'utf8',
-  })
-  expect(cli.status).toBe(1)
-  expect(cli.stdout).toContain('SECRET_PATTERN')
-  expect(cli.stdout).not.toMatch(/ZHVtbXk6ZHVtbXk|TEST_B/)
+  for (const [input] of cases) {
+    const cli = spawnSync(process.execPath, ['scripts/privacy-ci.mjs', '--testnet'], {
+      input,
+      encoding: 'utf8',
+    })
+    expect(cli.status).toBe(1)
+    expect(cli.stdout).toContain('SECRET_PATTERN')
+    expect(cli.stdout).not.toMatch(/SYNTHETIC|TEST_[ABC]|abandon|ZHVtbX/)
+  }
 })
