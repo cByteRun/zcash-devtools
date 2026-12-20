@@ -1,3 +1,4 @@
+import { LanguagePicker, useTranslation } from './i18n'
 import incidents from '../tests/fixtures/incidents.json'
 import { useRef, useState, useEffect } from 'react'
 import { ArrowLeft, ChevronRight, FileText, LockKeyhole, QrCode, X } from 'lucide-react'
@@ -136,6 +137,7 @@ function Layers() {
 }
 type Panel = 'result' | 'network' | 'compare' | 'transaction' | 'report' | 'rules'
 export default function App() {
+  const t = useTranslation()
   const [checkoutQr, setCheckoutQr] = useState(true)
   const [handoff, setHandoff] = useState({ id: 0, reference: '' })
   const offline = typeof location !== 'undefined' && location.protocol === 'file:'
@@ -169,6 +171,7 @@ export default function App() {
     return () => clearTimeout(timer)
   }, [remote])
   function open(view: Panel) {
+    if (view === 'rules' || view === 'report') setCheckoutQr(false)
     setPanel(view)
     requestAnimationFrame(() => {
       if (window.innerWidth <= 900) right.current?.scrollIntoView({ block: 'start' })
@@ -294,13 +297,14 @@ export default function App() {
             <img src="/guard.svg" alt="" />
             ZecShield Guard
           </div>
-          <span className={c.subtitle}>Privacy CI for Zcash Payments</span>
+          <span className={c.subtitle}>{t("Privacy CI for Zcash Payments")}</span>
           <span className={c.private}>
-            <LockKeyhole size={19} />In your browser
+            <LockKeyhole size={19} />{t("In your browser")}
           </span>
-          <button onClick={() => open('rules')} aria-label="Validation rules">
+          <LanguagePicker className={c.languagePicker} />
+          <button className={c.rulesButton} onClick={() => open('rules')} aria-label={t("Validation rules")}>
             <FileText size={21} />
-            <span>Validation rules</span>
+            <span>{t("Validation rules")}</span>
             <ChevronRight size={18} />
           </button>
         </div>
@@ -308,21 +312,21 @@ export default function App() {
       <main className={c.wrap}>
         <div className={c.hero}>
           <div>
-            <h1>{checkoutQr ? 'Verify the checkout QR' : 'Check Zcash logs and payments'}</h1>
+            <h1>{checkoutQr ? t("Verify the checkout QR") : t("Check Zcash logs and payments")}</h1>
             <p>
-              {checkoutQr ? 'Check that the QR presented to the buyer still matches the current order.' : 'Paste a log, address, or payment link. See what to fix before sharing or paying.'}
+              {checkoutQr ? t("Check that the QR presented to the buyer still matches the current order.") : t("Paste a log, address, or payment link. See what to fix before sharing or paying.")}
             </p>
           </div>
           <Layers />
         </div>
-        <nav className={c.checkSwitcher} aria-label="Preflight checks">
+        <nav className={c.checkSwitcher} aria-label={t("Preflight checks")}>
           <button type="button" aria-pressed={checkoutQr} onClick={() => setCheckoutQr(true)}>
             <QrCode size={18} aria-hidden="true" />
-            <span>Verify checkout QR</span>
+            <span>{t("Verify checkout QR")}</span>
           </button>
           <button type="button" aria-pressed={!checkoutQr} onClick={() => setCheckoutQr(false)}>
             <FileText size={18} aria-hidden="true" />
-            <span>Payment and log</span>
+            <span>{t("Payment and log")}</span>
           </button>
         </nav>
         <div hidden={!checkoutQr}>
@@ -371,14 +375,14 @@ export default function App() {
             className={c.card}
             tabIndex={-1}
             ref={right}
-            aria-label="Results and optional checks"
+            aria-label={t("Results and optional checks")}
           >
             {panel !== 'result' && (
               <div className={c.nav}>
                 <button onClick={() => open('result')}>
-                  <ArrowLeft size={20} />Back to results
+                  <ArrowLeft size={20} />{t("Back to results")}
                 </button>
-                <button aria-label="Close" onClick={() => open('result')}>
+                <button aria-label={t("Close")} onClick={() => open('result')}>
                   <X />
                 </button>
               </div>
@@ -386,7 +390,7 @@ export default function App() {
             {panel === 'result' &&
               (busy ? (
                 <div role="status" className={c.empty}>
-                  Running local checks…
+                  {t("Running local checks…")}
                 </div>
               ) : audit ? (
                 <VerdictTrafficLight
@@ -428,22 +432,22 @@ export default function App() {
                 <Empty />
               ))}
             {panel === 'result' && !busy && logCheckout && (
-              <section className={c.risk} aria-label="Checkout terms from log">
-                <h3>Checkout terms from log</h3>
-                {logCheckout.comparison && <CheckoutDiff comparison={logCheckout.comparison} observedLabel="Logged by renderer" />}
+              <section className={c.risk} aria-label={t("Checkout terms from log")}>
+                <h3>{t("Checkout terms from log")}</h3>
+                {logCheckout.comparison && <CheckoutDiff comparison={logCheckout.comparison} observedLabel={t('Logged by renderer')} />}
                 <p>{logCheckout.reference
-                  ? 'Check a screenshot to verify what the buyer actually sees.'
-                  : 'Get an independent expected order URI and a screenshot of the checkout.'}</p>
+                  ? t("Check a screenshot to verify what the buyer actually sees.")
+                  : t("Get an independent expected order URI and a screenshot of the checkout.")}</p>
                 <button type="button" className={c.secondary} onClick={() => {
                   setHandoff({ id: handoff.id + 1, reference: logCheckout.reference })
                   setCheckoutQr(true)
-                  requestAnimationFrame(() => document.querySelector<HTMLElement>('[aria-label="Synthetic Testnet checkout examples"]')?.focus())
-                }}>{logCheckout.reference ? 'Send expected URI to Verify checkout QR' : 'Open Verify checkout QR'}</button>
+                  requestAnimationFrame(() => document.getElementById('checkout-examples')?.focus())
+                }}>{logCheckout.reference ? t("Send expected URI to Verify checkout QR") : t("Open Verify checkout QR")}</button>
                 {original && !audit?.masked && (
                   <a className={c.secondary} href={'data:text/plain;charset=utf-8,' + encodeURIComponent(audit?.copy ?? '')}
-                    download="checkout-redacted-log.txt">Download redacted log</a>
+                    download="checkout-redacted-log.txt">{t("Download redacted log")}</a>
                 )}
-                {original && !audit?.masked && <p>Review remaining order details and metadata before sharing this copy.</p>}
+                {original && !audit?.masked && <p>{t("Review remaining order details and metadata before sharing this copy.")}</p>}
               </section>
             )}
             {(panel === 'network' || panel === 'compare' || panel === 'transaction') && (
@@ -458,20 +462,20 @@ export default function App() {
             )}
             {panel === 'rules' && (
               <div className={c.stack}>
-                <h2>Validation rules · v1</h2>
+                <h2>{t("Validation rules · v1")}</h2>
                 <p>
-                  Remove exposed secrets first. Then fix the URI and rerun the check. The redacted copy may still contain addresses.
+                  {t("Remove exposed secrets first. Then fix the URI and rerun the check. The redacted copy may still contain addresses.")}
                 </p>
                 <details open>
-                  <summary>Privacy · C01–C04</summary>
+                  <summary>{t("Privacy · C01–C04")}</summary>
                   <p>
-                    Checks cover recognized key formats, secret fields, and metadata. Addresses in the same record may belong to different people. Unrecognized formats may go undetected.
+                    {t("Checks cover recognized key formats, secret fields, and metadata. Addresses in the same record may belong to different people. Unrecognized formats may go undetected.")}
                   </p>
                 </details>
                 <details>
-                  <summary>Payments · C05–C12</summary>
+                  <summary>{t("Payments · C05–C12")}</summary>
                   <p>
-                    ZIP-320 defines TEX. ZIP-321 exposes the payment details. Checks cover one recipient, up to eight decimal places, memos up to 512 bytes, address format, and network. NU8 prohibits net inflows into Sapling. Transaction inputs cannot be inferred from the recipient address.
+                    {t("ZIP-320 defines TEX. ZIP-321 exposes the payment details. Checks cover one recipient, up to eight decimal places, memos up to 512 bytes, address format, and network. NU8 prohibits net inflows into Sapling. Transaction inputs cannot be inferred from the recipient address.")}
                   </p>
                   {[320, 321, 316, 219].map((n) => (
                     <a key={n} href={'https://zips.z.cash/zip-0' + n} target="_blank" rel="noreferrer">
@@ -480,23 +484,23 @@ export default function App() {
                   ))}
                 </details>
                 <details>
-                  <summary>Network and report · C13–C16</summary>
+                  <summary>{t("Network and report · C13–C16")}</summary>
                   <p>
-                    Network verification uses two independent references and has its own result. Transaction status requires a separate request. Report access depends on the payment provider and a browser session of up to 12 hours. Providers may retain order data.
+                    {t("Network verification uses two independent references and has its own result. Transaction status requires a separate request. Report access depends on the payment provider and a browser session of up to 12 hours. Providers may retain order data.")}
                   </p>
                 </details>
                 <p>
-                  See the project documentation for test sources and measurement limits.
+                  {t("See the project documentation for test sources and measurement limits.")}
                 </p>
               </div>
             )}
           </section>
         </div>
         <footer>
-          <span>ZecShield Guard · {offline ? 'Offline edition' : 'Rules v1'}</span>
+          <span>ZecShield Guard · {offline ? t("Offline edition") : t("Rules v1")}</span>
           {!offline && (
             <button onClick={() => open('report')}>
-              My Overpay report <ChevronRight size={16} />
+              {t("My Overpay report") + ' '}<ChevronRight size={16} />
             </button>
           )}
         </footer>

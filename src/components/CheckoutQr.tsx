@@ -1,3 +1,4 @@
+import { useTranslation, type Translate } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import QRCode from 'qrcode'
 import { compareCheckoutPayload, inspectCheckoutQr, maxQrBytes, maxQrPixels } from '../engine/checkoutQr'
@@ -31,8 +32,8 @@ function taz(units: bigint) {
   return (units < 0n ? '−' : '') + String(absolute / 100000000n) + (fraction ? '.' + fraction : '') + ' TAZ'
 }
 
-function memoDisplay(terms: NonNullable<Terms>) {
-  if (terms.memo === null) return terms.memoProblem || 'Absent'
+function memoDisplay(terms: NonNullable<Terms>, t: Translate) {
+  if (terms.memo === null) return t(terms.memoProblem || 'Absent')
   const bytes = Uint8Array.from(terms.memo, byte => byte.charCodeAt(0))
   const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')
   let content = hex
@@ -42,7 +43,7 @@ function memoDisplay(terms: NonNullable<Terms>) {
   } catch {
     // Binary memos are shown as hex.
   }
-  return [terms.memoProblem, bytes.length + ' bytes', content || 'empty'].filter(Boolean).join(' · ')
+  return [terms.memoProblem && t(terms.memoProblem), bytes.length + ' ' + t('bytes'), content || t('empty')].filter(Boolean).join(' · ')
 }
 
 const fields = [
@@ -50,40 +51,41 @@ const fields = [
   ['memo', 'Memo'], ['label', 'Label'], ['message', 'Message'],
 ] as const
 
-function term(terms: Terms, field: typeof fields[number][0]) {
-  if (!terms) return 'Unavailable'
-  if (field === 'memo') return memoDisplay(terms)
-  if (field === 'amount') return terms.amount === null ? 'Unspecified' : taz(terms.amount)
+function term(terms: Terms, field: typeof fields[number][0], t: Translate) {
+  if (!terms) return t('Unavailable')
+  if (field === 'memo') return memoDisplay(terms, t)
+  if (field === 'amount') return terms.amount === null ? t('Unspecified') : taz(terms.amount)
   if (field === 'network') return terms.network === 'test' ? 'Testnet' : 'Mainnet'
-  return terms[field] ?? 'Absent'
+  return terms[field] ?? t('Absent')
 }
 
 export function CheckoutDiff({ comparison, observedLabel, expand = false }: {
   comparison: Comparison; observedLabel: string; expand?: boolean
 }) {
+  const t = useTranslation()
   const { expected, observed, mismatches } = comparison
   const delta = expected?.amount != null && observed?.amount != null ? observed.amount - expected.amount : null
   return (
     <>
-      {mismatches.length > 0 && <p>Different fields: {mismatches.join(', ')}</p>}
-      {observed?.memoProblem && <p>{observed.memoProblem}. {observed.memoProblem.startsWith('Transparent')
-        ? 'A transparent output exposes its amount on-chain and cannot carry the order memo.'
-        : 'Correct the memo encoder before publishing the checkout.'}</p>}
+      {mismatches.length > 0 && <p>{t("Different fields:") + ' '}{mismatches.map((field) => t(field)).join(', ')}</p>}
+      {observed?.memoProblem && <p>{t(observed.memoProblem)}. {observed.memoProblem.startsWith('Transparent')
+        ? t("A transparent output exposes its amount on-chain and cannot carry the order memo.")
+        : t("Correct the memo encoder before publishing the checkout.")}</p>}
       {observed && expected && (mismatches.includes('recipient') || mismatches.includes('network')) && (
-        <p>Verify the recipient and network against the order before paying. A different recipient may receive the funds.</p>
+        <p>{t("Verify the recipient and network against the order before paying. A different recipient may receive the funds.")}</p>
       )}
       {delta !== null && delta !== 0n && (
-        <p><strong>Amount drift</strong> · {delta > 0n ? '+' : ''}{taz(delta)} · Potential {delta < 0n ? 'underpayment' : 'overpayment'} of {taz(delta < 0n ? -delta : delta)}</p>
+        <p><strong>{t("Amount drift")}</strong> · {delta > 0n ? '+' : ''}{taz(delta)} · {t('Potential {kind} of {amount}', { kind: t(delta < 0n ? 'underpayment' : 'overpayment'), amount: taz(delta < 0n ? -delta : delta) })}</p>
       )}
       {(expected || observed) && (
         <details open={expand && mismatches.length > 0}>
-          <summary>Compare payment fields</summary>
+          <summary>{t("Compare payment fields")}</summary>
           <table className={c.qrDiff}>
-            <thead><tr><th scope="col">Field</th><th scope="col">Expected order</th><th scope="col">{observedLabel}</th></tr></thead>
+            <thead><tr><th scope="col">{t("Field")}</th><th scope="col">{t("Expected order")}</th><th scope="col">{observedLabel}</th></tr></thead>
             <tbody>{fields.map(([field, label]) => (
               <tr key={field} data-different={mismatches.includes(field)}>
-                <th scope="row">{label}</th><td>{term(expected, field)}</td>
-                <td>{term(observed, field)}{mismatches.includes(field) && <strong> · Differs</strong>}</td>
+                <th scope="row">{t(label)}</th><td>{term(expected, field, t)}</td>
+                <td>{term(observed, field, t)}{mismatches.includes(field) && <strong>{' ' + t("· Differs")}</strong>}</td>
               </tr>
             ))}</tbody>
           </table>
@@ -94,6 +96,7 @@ export function CheckoutDiff({ comparison, observedLabel, expand = false }: {
 }
 
 export function CheckoutQr({ initialReference, clearHandoff }: { initialReference: string; clearHandoff: () => void }) {
+  const t = useTranslation()
   const [example, setExample] = useState<Preset | 'upload' | 'generated'>('upload')
   const [reference, setReference] = useState(initialReference)
   const [sample, setSample] = useState('')
@@ -199,18 +202,18 @@ export function CheckoutQr({ initialReference, clearHandoff }: { initialReferenc
   const repair = result?.status === 'BLOCK' && 'expected' in result && result.expected
   return (
     <div className={c.grid}>
-      <section className={c.card} aria-label="Checkout QR input">
-        <div className={c.examplePicker} role="group" aria-label="Synthetic Testnet checkout examples" tabIndex={-1}>
-          <small>Synthetic examples · Testnet</small>
+      <section className={c.card} aria-label={t("Checkout QR input")}>
+        <div id="checkout-examples" className={c.examplePicker} role="group" aria-label={t("Synthetic Testnet checkout examples")} tabIndex={-1}>
+          <small>{t("Synthetic examples · Testnet")}</small>
           <div>
             {Object.entries(checkoutPresets).map(([key, preset]) => (
               <button key={key} type="button" className={c.link} disabled={busy} aria-pressed={example === key}
-                onClick={() => void loadSample(key as Preset)}>{preset.label}</button>
+                onClick={() => void loadSample(key as Preset)}>{t(preset.label)}</button>
             ))}
           </div>
         </div>
         <div className={c.heading}>
-          <h2>Checkout QR</h2>
+          <h2>{t("Checkout QR")}</h2>
           {(example !== 'upload' || reference || file) && (
             <button type="button" className={c.link} disabled={busy} onClick={() => {
               setExample('upload')
@@ -222,27 +225,27 @@ export function CheckoutQr({ initialReference, clearHandoff }: { initialReferenc
               setResult(undefined)
               setRepairError('')
               setGeneratedReference('')
-            }}>Clear checkout check</button>
+            }}>{t("Clear checkout check")}</button>
           )}
         </div>
-        <p className={c.inputHelp}>Compare a screenshot with an independent Testnet order. Both stay in your browser.</p>
+        <p className={c.inputHelp}>{t("Compare a screenshot with an independent Testnet order. Both stay in your browser.")}</p>
         {example !== 'upload' && <button type="button" className={c.secondary} disabled={busy}
           onClick={() => { setExample('upload'); setResult(undefined); setSample(''); setGeneratedReference(''); setRepairError('') }}>
-          Use a screenshot
+          {t("Use a screenshot")}
         </button>}
         <form className={c.qrForm} onSubmit={(event) => { event.preventDefault(); void check(reference, example === 'upload' ? undefined : sample) }}>
           {example === 'upload' && (
             <label>
-              Checkout QR screenshot (PNG or JPEG)
+              {t("Checkout QR screenshot (PNG or JPEG)")}
               <input key={fileReset} type="file" accept="image/png,image/jpeg" disabled={busy} onChange={(event) => {
                 setFile(event.currentTarget.files?.[0])
                 setResult(undefined)
               }} />
             </label>
           )}
-          {initialReference && example === 'upload' && <p>Expected URI was copied from the log. Verify it against the order before checking the screenshot.</p>}
+          {initialReference && example === 'upload' && <p>{t("Expected URI was copied from the log. Verify it against the order before checking the screenshot.")}</p>}
           <label>
-            Expected order payment URI
+            {t("Expected order payment URI")}
             <textarea rows={3} value={reference} disabled={busy} onChange={(event) => {
               setReference(event.currentTarget.value)
               setResult(undefined)
@@ -250,62 +253,62 @@ export function CheckoutQr({ initialReference, clearHandoff }: { initialReferenc
             }} />
           </label>
           <button type="submit" ref={checkButton} className={c.primary} disabled={busy || !reference.trim() || (example === 'upload' && !file)}>
-            Check displayed QR
+            {t("Check displayed QR")}
           </button>
           {example !== 'upload' && (
             <div className={c.qrPreview}>
-              <p><strong>{example === 'generated' ? 'Replacement QR ready for recheck' : 'Synthetic checkout · Do not pay'}</strong>
-                {example === 'stale' && (showOrderA ? ' · Order A · 0.15 TAZ' : ' · Order B · 0.22 TAZ')}</p>
+              <p><strong>{example === 'generated' ? t("Replacement QR ready for recheck") : t("Synthetic checkout · Do not pay")}</strong>
+                {example === 'stale' && (showOrderA ? ' ' + t('· Order A · 0.15 TAZ') : ' ' + t('· Order B · 0.22 TAZ'))}</p>
               {example === 'stale' && (
                 <button type="button" className={c.secondary} disabled={busy} onClick={() => {
                   const order = showOrderA ? orderB : orderA
                   setShowOrderA(!showOrderA)
                   setReference(order)
                   void check(order, sample)
-                }}>{showOrderA ? 'Switch to Order B' : 'Replay from Order A'}</button>
+                }}>{showOrderA ? t("Switch to Order B") : t("Replay from Order A")}</button>
               )}
-              <img src={sample} alt="QR shown by checkout" />
+              <img src={sample} alt={t("QR shown by checkout")} />
               <details>
-                <summary>Payment link shown by checkout</summary>
+                <summary>{t("Payment link shown by checkout")}</summary>
                 <code>{checkoutLink}</code>
               </details>
             </div>
           )}
         </form>
       </section>
-      <section className={c.card} aria-label="Checkout QR result">
-        <h2>Release result</h2>
+      <section className={c.card} aria-label={t("Checkout QR result")}>
+        <h2>{t("Release result")}</h2>
         <div role="status" className={c.qrResult} data-status={result?.status}>
           {result ? (
             <>
-              <h3 ref={verdict} tabIndex={-1} className={c.qrVerdict}>{headings[result.reason]}</h3>
+              <h3 ref={verdict} tabIndex={-1} className={c.qrVerdict}>{t(headings[result.reason])}</h3>
               {result.status === 'BLOCK' && 'observed' in result && (
-                <p><strong>BLOCK RELEASE</strong>{result.mismatches.includes('amount') && result.mismatches.includes('memo') ? ' · AMOUNT & MEMO DRIFT' : ''}</p>
+                <p><strong>{t("BLOCK RELEASE")}</strong>{result.mismatches.includes('amount') && result.mismatches.includes('memo') ? ' ' + t('· AMOUNT & MEMO DRIFT') : ''}</p>
               )}
-              <p>{actions[result.reason]}</p>
+              <p>{t(actions[result.reason])}</p>
               {'scan' in result && <>
-                <CheckoutDiff comparison={result} observedLabel="Encoded in QR" />
-                {result.scan.risk && <p><strong>Scan risk.</strong> Increase the displayed QR size or improve contrast, then test on the checkout camera.</p>}
+                <CheckoutDiff comparison={result} observedLabel={t('Encoded in QR')} />
+                {result.scan.risk && <p><strong>{t("Scan risk.")}</strong>{' ' + t("Increase the displayed QR size or improve contrast, then test on the checkout camera.")}</p>}
                 <details>
-                  <summary>Image and timing measurements</summary>
-                  <p>QR version {result.scan.version} · {result.scan.modulePixels.toFixed(2)} px/module · Weber contrast {result.scan.contrast?.toFixed(2) ?? 'unavailable'}</p>
-                  <p>Local check took {elapsed} ms. Manual baseline has not been measured for this check.</p>
+                  <summary>{t("Image and timing measurements")}</summary>
+                  <p>{t("QR version") + ' '}{result.scan.version} · {result.scan.modulePixels.toFixed(2)}{' ' + t("px/module · Weber contrast") + ' '}{result.scan.contrast?.toFixed(2) ?? 'unavailable'}</p>
+                  <p>{t('Local check took {ms} ms. Manual baseline has not been measured for this check.', { ms: elapsed })}</p>
                 </details>
               </>}
             </>
-          ) : <p>{busy ? 'Working locally…' : 'Choose an example or add a screenshot to check the QR.'}</p>}
+          ) : <p>{busy ? t("Working locally…") : t("Choose an example or add a screenshot to check the QR.")}</p>}
         </div>
         {repair && (
           <details>
-            <summary>Review recipient and amount for replacement</summary>
-            <p><strong>Testnet · {term(repair, 'amount')}</strong></p>
+            <summary>{t("Review recipient and amount for replacement")}</summary>
+            <p><strong>Testnet · {term(repair, 'amount', t)}</strong></p>
             <p><code>{repair.recipient}</code></p>
-            <button type="button" className={c.primary} disabled={busy} onClick={() => void generate()}>Generate corrected QR</button>
+            <button type="button" className={c.primary} disabled={busy} onClick={() => void generate()}>{t("Generate corrected QR")}</button>
           </details>
         )}
-        {repairError && <p role="alert">{repairError}</p>}
+        {repairError && <p role="alert">{t(repairError)}</p>}
         {example === 'generated' && result?.status === 'PASS' && (
-          <a className={c.secondary} href={sample} download="checkout-testnet-qr.png">Download corrected QR</a>
+          <a className={c.secondary} href={sample} download="checkout-testnet-qr.png">{t("Download corrected QR")}</a>
         )}
       </section>
     </div>

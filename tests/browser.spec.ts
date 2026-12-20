@@ -1030,6 +1030,10 @@ test('C08 · mobile checkout exposes the first action and focuses the completed 
     const result = page.getByRole('region', { name: 'Checkout QR result' })
     const repair = result.getByText('Review recipient and amount for replacement')
     await expect(repair).toBeInViewport({ ratio: 1 })
+    await result.getByText('Compare payment fields').click()
+    await expect(result.getByText('Different fields: amount, memo')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    await result.getByText('Compare payment fields').click()
     await repair.click()
     await result.getByRole('button', { name: 'Generate corrected QR' }).click()
     const recheck = page.getByRole('button', { name: 'Check displayed QR' })
@@ -1040,6 +1044,26 @@ test('C08 · mobile checkout exposes the first action and focuses the completed 
     await expect(passed).toBeFocused()
     await expect(passed).toBeInViewport({ ratio: 1 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+
+    const modes = page.getByRole('navigation', { name: 'Preflight checks' })
+    for (const button of await modes.getByRole('button').all()) {
+      expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+    }
+    await modes.getByRole('button', { name: 'Payment and log' }).click()
+    await expect(modes.getByRole('button', { name: 'Payment and log', pressed: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Checkout bug' }).click()
+    await expect(page.getByRole('heading', { name: 'Stop. Keep this log private' })).toBeVisible()
+    await page.getByRole('button', { name: 'Create redacted copy' }).click()
+    await expect(page.getByRole('heading', { name: 'Stop. Duplicate amount' })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    await page.getByRole('button', { name: 'Check payment link separately' }).click()
+    const input = page.getByRole('textbox', { name: 'Log, address, or payment URI' })
+    const corrected = 'zcash:' + zip321.test + '?amount=0.0005'
+    await expect(input).toHaveValue(corrected + '&amount=0.01')
+    await input.fill(corrected)
+    await page.getByRole('button', { name: 'Check payment link', exact: true }).click()
+    await expect(page.getByRole('heading', { name: /Payment link passed/ })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   }
 })
 
@@ -1076,4 +1100,56 @@ test('C01/C08 · download a public reproducer and run its regression without a f
   await expect(input).toHaveValue(fixed)
   await page.getByRole('button', { name: 'Check payment link', exact: true }).click()
   await expect(page.getByRole('heading', { name: /Payment link passed/ })).toBeVisible()
+})
+
+test('EN / RU / KZ preserve checkout and log state without horizontal overflow', async ({ page }) => {
+  const requests: string[] = []
+  await page.route('**/api/**', async (route) => {
+    requests.push(route.request().method())
+    await route.fulfill({ json: { network: 'test' } })
+  })
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await page.getByRole('button', { name: 'Stale QR after order change' }).click()
+  await expect(page.getByRole('heading', { name: 'Stop. QR belongs to different payment terms' })).toBeVisible()
+  const reference = await page.getByRole('textbox', { name: 'Expected order payment URI' }).inputValue()
+  const language = page.getByRole('group', { name: /Language|Язык|Тіл/ })
+  const activeLanguage = language.getByRole('button', { pressed: true })
+  await expect(activeLanguage).toHaveAccessibleName('English')
+  const languageButtons = await language.getByRole('button').evaluateAll((buttons) =>
+    buttons.map((button) => button.getBoundingClientRect().top))
+  expect(languageButtons).toHaveLength(3)
+  expect(new Set(languageButtons).size).toBe(1)
+  for (const [locale, name, button, verdict, editor] of [
+    ['ru', 'Русский', 'Платёж и журнал', 'Стоп. Условия оплаты в QR-коде отличаются', 'Платёжный URI ожидаемого заказа'],
+    ['kk', 'Қазақша', 'Төлем және журнал', 'Тоқтаңыз. QR-кодтағы төлем шарттары өзгеше', 'Күтілетін тапсырыстың төлем URI мекенжайы'],
+  ]) {
+    await language.getByRole('button', { name, exact: true }).click()
+    await expect(activeLanguage).toHaveAccessibleName(name)
+    await expect(activeLanguage).toHaveCSS('background-color', 'rgb(255, 202, 66)')
+    await expect(page.locator('html')).toHaveAttribute('lang', locale)
+    await expect(page.getByRole('heading', { name: verdict })).toBeVisible()
+    await expect(page.getByRole('textbox', { name: editor })).toHaveValue(reference)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
+    await expect(page.getByRole('button', { name: button, exact: true })).toBeVisible()
+  }
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'kk')
+  await page.getByRole('button', { name: 'Төлем және журнал', exact: true }).click()
+  await page.getByRole('button', { name: 'Төлемді рәсімдеу қатесі' }).click()
+  await expect(page.getByRole('heading', { name: 'Тоқтаңыз. Бұл журналды жарияламаңыз' })).toBeVisible()
+  await page.getByRole('button', { name: 'Деректері жасырылған көшірме жасау' }).click()
+  await expect(page.getByRole('heading', { name: 'Тоқтаңыз. Сома екі рет көрсетілген' })).toBeVisible()
+  await language.getByRole('button', { name: 'English' }).click()
+  await expect(page.getByRole('heading', { name: 'Stop. Duplicate amount' })).toBeVisible()
+  expect(requests).toEqual([])
+
+  await language.getByRole('button', { name: 'Русский' }).click()
+  await page.getByRole('button', { name: /Проверить сеть/ }).click()
+  await expect(page.getByRole('heading', { name: 'Проверить сервер Zcash' })).toBeVisible()
+  expect(requests).toEqual([])
+  await page.getByRole('button', { name: 'Мой отчёт Overpay' }).click()
+  await expect(page.getByRole('heading', { name: 'Дополнительный ИИ-отчёт' })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: /Я согласен на отправку/ })).toBeVisible()
+  expect(requests).toEqual(['GET'])
 })

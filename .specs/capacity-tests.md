@@ -735,3 +735,19 @@ Working tree based on `e48d794fdf5ae57416308a115a928f489ac36a6a`, with uncommitt
 The local judge preview probe returned 200 for the page and Testnet availability, and rejected the unconsented request with HTTP 400 and no session cookie. The run covered loopback only. The prior wallet observations and paid FT02 run remain tied to their recorded revisions. The mobile audit used emulated viewport sizes.
 
 `pnpm test` passed 128 tests. `pnpm run build` passed with a Vite bundle-size warning. `pnpm run test:bundle` matched 30 entries. `pnpm run test:checkout` returned PASS. `CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser` passed 53 tests, with the mobile-only test skipped in the desktop project. All four widths passed the mobile test, including visibility of the review action, keyboard recheck, and no horizontal document overflow. Browser p95 at 256 KiB was 124.3 ms desktop and 130.5 ms mobile. Dense QR p95 was 21 ms desktop and 23 ms mobile.
+
+## C08 · Localized checkout presentation
+
+Switch between EN, RU, and KZ with a blocked checkout visible. The expected order URI and verdict stay in place, the verdict text changes, and the document fits the viewport. A reload restores the chosen language. In the log flow, masking a synthetic example exposes the duplicate amount in the chosen language. Network and report controls display localized consent text. Changing the language sends no API request.
+
+#### Observed · 2026-12-20 UTC
+
+Working tree based on `4cd40d357182baebeb200fb72b720dc75fc324e5`, with uncommitted changes. Production JS SHA-256 `7efc287b98b3bf4637002b54c483f391d71062c4c7a371644f1d69498a6f8b53`. Node 24.21.0, pnpm 10.33.1, headless Chrome 155.0.8059.39.
+
+`pnpm run build` succeeded with a Vite bundle-size warning. `pnpm run test:bundle` matched 30 vectors. `CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser` passed 59 tests with the mobile-only scenario skipped on desktop. The new localization test passed at 1440 × 945 and 375 × 815. Browser p95 at 256 KiB was 125.6 ms on desktop and 161.0 ms on mobile. Dense QR p95 was 32 ms on desktop and 26 ms on mobile. Report availability in the localization test used a controlled response.
+
+`pnpm test --reporter=verbose` passed 128 tests with subprocess execution outside the sandbox. The sandboxed run returned empty output from a child CLI in C08. Standalone SHA-256 `bf2d64f1a786ee9ce3c311b52d5c82f9ce0ae899fc72c50f51cbdd7a213af643`.
+
+#### Inline language picker replay · 2026-12-20 UTC
+
+Working tree based on `4cd40d357182baebeb200fb72b720dc75fc324e5` with uncommitted changes. Standalone SHA-256 `f94e10a21900ef0ff09d197d0298094f1c743d182a07b246788c47feb9ff220f`. Node 24.21.0, pnpm 10.33.1, headless Chrome 155.0.8059.39. The locale test confirmed a single button row and the active background color at 1440 × 945 and 375 × 815. `pnpm test` passed 128 tests, `pnpm run build` succeeded with the Vite bundle-size warning, and `pnpm run test:bundle` matched 30 vectors. The browser suite passed 59 tests with the mobile-only case skipped on desktop. Browser p95 at 256 KiB was 124.7 ms on desktop and 138.9 ms on mobile.

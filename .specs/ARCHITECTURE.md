@@ -107,3 +107,7 @@ The support export in [IncidentReview](../src/components/IncidentReview.tsx) off
 [Playwright](../tests/browser.spec.ts) exercises local flows and controlled provider responses. The [paid browser run](../evidence/forward/2026-12-19-ft02-browser.md#paid-browser-run--local-result) used real Testnet and Overpay on local processes. Public HTTPS acceptance remains open.
 
 The [study kit](../tests/study/) scores artifacts outside the application. Separate [replay utilities](../OPERATIONS.md#replay-wallet-network-and-judge-preview-checks) generate wallet fixtures, time the GET handler and check anonymous access and rejection without consent.
+
+## Interface language
+
+The [React language provider](../src/i18n.tsx) defaults to English and bundles the Russian and Kazakh [message catalog](../src/messages.json) for web and standalone builds. The header shows EN, RU, and KZ in one row and identifies the current language with a highlighted button and `aria-pressed`. KZ is the picker label and `kk` is the HTML language tag. The picker stores only the language in browser storage and applies it to the existing UI state. The catalog maps deterministic display messages at render time. Payment fields, browser input, CLI results, API payloads, and model-generated report content retain their source values.

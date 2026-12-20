@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n'
 import { useState, useRef, useEffect } from 'react'
 import alternates from '../../config/alternates.json'
 import { alternateHealth, network } from '../api'
@@ -20,6 +21,7 @@ function verifiedTiming(row: NetResult, source: string) {
 }
 
 export function NetworkStatusPill({ net, result, checked, startWithTransaction, preferComparison }: Props) {
+  const t = useTranslation()
   const [tx, setTx] = useState(startWithTransaction),
     [id, setId] = useState(''),
     [consent, setConsent] = useState(false),
@@ -80,7 +82,7 @@ export function NetworkStatusPill({ net, result, checked, startWithTransaction, 
   const source = net === 'main' ? 'Mainnet' : 'Testnet'
   return (
     <div className={c.stack}>
-      <h2>{tx ? 'Transaction status' : preferComparison ? 'Compare public Zcash servers' : 'Check Zcash server'}</h2>
+      <h2>{tx ? t("Transaction status") : preferComparison ? t("Compare public Zcash servers") : t("Check Zcash server")}</h2>
       <div className={c.row}>
         <strong>{source}</strong>
         <code>{host}</code>
@@ -91,26 +93,26 @@ export function NetworkStatusPill({ net, result, checked, startWithTransaction, 
             <Banner
               status={obs.tx === 'MINED' ? 'PASS' : 'UNKNOWN'}
               title={
-                obs.tx
+                t(obs.tx
                   ? {
                       MINED: 'Included in a block',
                       OFF_CHAIN: 'Block is off-chain',
                       MEMPOOL: 'Waiting for inclusion',
                       UNKNOWN: 'Unknown status',
                     }[obs.tx]
-                  : 'No response'
+                  : 'No response')
               }
             >
-              Reported by {obs.source}{obs.tx === 'MINED' ? ' · height ' + obs.height : ''}. Verify the recipient and amount against your order separately.
+              {t("Reported by") + ' '}{obs.source}{obs.tx === 'MINED' ? ' · ' + t('height {height}', { height: obs.height ?? '–' }) : ''}{t(". Verify the recipient and amount against your order separately.")}
             </Banner>
           )}
           <label>
-            Transaction ID
+            {t("Transaction ID")}
             <input
               className={c.tx}
               autoComplete="off"
               spellCheck={false}
-              placeholder="64 hexadecimal characters"
+              placeholder={t("64 hexadecimal characters")}
               value={id}
               onChange={(e) => {
                 setId(e.target.value.trim())
@@ -120,18 +122,18 @@ export function NetworkStatusPill({ net, result, checked, startWithTransaction, 
             />
           </label>
           <p>
-            If your wallet says it sent the payment, enter its transaction ID. Vercel and {host} receive it only when you agree and request the status.
+            {t('If your wallet says it sent the payment, enter its transaction ID. Vercel and {host} receive it only when you agree and request the status.', { host })}
           </p>
           <label className={c.check}>
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-            I consent to sending this transaction ID once
+            {t("I consent to sending this transaction ID once")}
           </label>
           <button
             className={c.primary}
             disabled={busy || !consent || !/^[a-f\d]{64}$/i.test(id)}
             onClick={request}
           >
-            {busy ? 'Requesting…' : 'Get status'}
+            {busy ? t("Requesting…") : t("Get status")}
           </button>
           <button
             className={c.link}
@@ -142,7 +144,7 @@ export function NetworkStatusPill({ net, result, checked, startWithTransaction, 
               setObs(undefined)
             }}
           >
-            Back to server check
+            {t("Back to server check")}
           </button>
         </>
       ) : (
@@ -151,63 +153,63 @@ export function NetworkStatusPill({ net, result, checked, startWithTransaction, 
             <>
               <Banner
                 status={result.code ? rules[result.code][0] : 'PASS'}
-                title={result.code ? rules[result.code][1] : 'Server verification passed'}
+                title={t(result.code ? rules[result.code][1] : 'Server verification passed')}
               >
-                {result.code
+                {t(result.code
                   ? (result.evidence ? networkEvidence[result.evidence] : rules[result.code][2])
-                  : 'The block hash matches the references. The protocol branch matches the block height.'}
+                  : 'The block hash matches the references. The protocol branch matches the block height.')}
               </Banner>
               {Object.entries({
                 'Server height': result.height,
                 'Protocol branch': result.branch,
                 'Blocks behind': result.lag,
-                'API response time': result.latency ? result.latency + ' ms' : undefined,
-                ['Fallback · ' + result.fallbackSource]: result.fallbackHeight,
+                'API response time': result.latency ? t('{ms} ms', { ms: result.latency }) : undefined,
+                [t('Fallback · {source}', { source: result.fallbackSource ?? host })]: result.fallbackHeight,
               })
                 .filter(([, x]) => x !== undefined)
                 .map(([k, x]) => (
                   <div className={c.row} key={k}>
-                    {k}
+                    {t(k)}
                     <strong>{x}</strong>
                   </div>
                 ))}
             </>
           ) : (
             <p>
-              Check whether the server responds and agrees with independent sources. Select the network in the input panel.
+              {t("Check whether the server responds and agrees with independent sources. Select the network in the input panel.")}
             </p>
           )}
           <div className={c.info}>
-            The service receives your IP address, network, and server ID. Your log, address, and payment URI stay in your browser.
+            {t("The service receives your IP address, network, and server ID. Your log, address, and payment URI stay in your browser.")}
           </div>
           {!preferComparison && <button className={c.primary} disabled={busy} onClick={request}>
-            {busy ? 'Verifying…' : result ? 'Verify network again' : 'Allow server check'}
+            {busy ? t("Verifying…") : result ? t("Verify network again") : t("Allow server check")}
           </button>}
           <button className={preferComparison ? c.primary : c.secondary} disabled={busy} onClick={compareServers}>
-            {busy && preferComparison ? 'Comparing…' : 'Compare public servers'}
+            {busy && preferComparison ? t("Comparing…") : t("Compare public servers")}
           </button>
-          <small>{host} and {alternates[net]} · RPC time covers the initial height and info requests from the API server.</small>
+          <small>{host}{' ' + t("and") + ' '}{alternates[net]}{' ' + t("· RPC time covers the initial height and info requests from the API server.")}</small>
           {checks.length > 0 && <>
-            <table className={c.matrix} aria-label="Public server comparison">
-              <thead><tr><th>Target</th><th>Chain state</th><th>RPC</th><th>Verification</th></tr></thead>
+            <table className={c.matrix} aria-label={t("Public server comparison")}>
+              <thead><tr><th>{t("Target")}</th><th>{t("Chain state")}</th><th>RPC</th><th>{t("Verification")}</th></tr></thead>
               <tbody>{checks.map((row, index) => <tr key={index}>
                 <th>{(index === 0 ? host : alternates[net]) + ':443'}</th>
-                <td>{row.height !== undefined ? 'Height ' + row.height : 'Height unavailable'}
-                  {row.branch && <small> · Branch {row.branch}</small>}
+                <td>{row.height !== undefined ? t('Height {height}', { height: row.height }) : t("Height unavailable")}
+                  {row.branch && <small>{' ' + t("· Branch") + ' '}{row.branch}</small>}
                 </td>
-                <td>{row.rpcMs !== undefined ? row.rpcMs + ' ms' : 'Unavailable'}</td>
-                <td>{row.code ? rules[row.code][1] : 'PASS'}
-                  {row.evidence && <small> · {networkEvidence[row.evidence]}</small>}
+                <td>{row.rpcMs !== undefined ? t('{ms} ms', { ms: row.rpcMs }) : t("Unavailable")}</td>
+                <td>{row.code ? t(rules[row.code][1]) : 'PASS'}
+                  {row.evidence && <small> · {t(networkEvidence[row.evidence])}</small>}
                   {row.fallbackHeight && <small> · HTTPS {row.fallbackSource ?? row.source} {row.fallbackHeight}</small>}
                 </td>
               </tr>)}</tbody>
             </table>
             <p role="status">{fastest
-              ? 'Fastest verified response · ' + fastest.source + ' · height ' + fastest.height + ' · ' + fastest.rpcMs + ' ms'
-              : 'Neither server completed independent verification'}</p>
+              ? t('Fastest verified response · {source} · height {height} · {ms} ms', { source: fastest.source, height: fastest.height!, ms: fastest.rpcMs! })
+              : t("Neither server completed independent verification")}</p>
           </>}
           <button className={c.link} disabled={busy} onClick={() => setTx(true)}>
-            Check transaction status →
+            {t("Check transaction status →")}
           </button>
         </>
       )}

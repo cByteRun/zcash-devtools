@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n'
 import { paymentFields } from '../engine/compatEngine'
 import { IncidentReview } from './IncidentReview'
 import { useState } from 'react'
@@ -50,12 +51,13 @@ export function Banner({
   )
 }
 export function Empty() {
+  const t = useTranslation()
   return (
     <>
-      <h2>Result</h2>
+      <h2>{t("Result")}</h2>
       <div className={c.empty}>
-        <h3>Ready to check</h3>
-        <p>Paste your input or pick a sample. The result will tell you what to fix.</p>
+        <h3>{t("Ready to check")}</h3>
+        <p>{t("Paste your input or pick a sample. The result will tell you what to fix.")}</p>
       </div>
     </>
   )
@@ -67,6 +69,7 @@ const paymentExamples = [
 ]
 
 function PaymentRuleExample() {
+  const t = useTranslation()
   const [results, setResults] = useState<ReturnType<typeof inspectPayment>[]>([])
 
   return (
@@ -74,14 +77,14 @@ function PaymentRuleExample() {
       <button type="button" className={c.secondary} onClick={() =>
         setResults(paymentExamples.map(({ uri }) => inspectPayment(uri, 'test')))
       }>
-        Run Testnet example
+        {t("Run Testnet example")}
       </button>
       {results.length > 0 && (
-        <div role="status" aria-label="Testnet example results">
+        <div role="status" aria-label={t("Testnet example results")}>
           <ul>
             {results.map(({ status, findings }, index) => (
-              <li key={paymentExamples[index].label}>
-                {paymentExamples[index].label} → {status}
+              <li key={t(paymentExamples[index].label)}>
+                {t(paymentExamples[index].label)} → {status}
                 {findings.map(({ code }) => ` · ${code}`).join('')}
               </li>
             ))}
@@ -115,6 +118,7 @@ type Props = {
   compareReference: () => void
 }
 export function VerdictTrafficLight(p: Props) {
+  const t = useTranslation()
   const [copied, setCopied] = useState(''),
     status = verdict(p.issues),
     first = p.issues[0],
@@ -134,17 +138,17 @@ export function VerdictTrafficLight(p: Props) {
   const recipient = !secret && (p.audit.kind === 'Address' || payment) ? decodeAddress(address) : undefined
   const orderMatches = p.comparison?.length === 0
   const canShare = !comparing || orderMatches
-  const title = validLink ? 'Payment link passed format checks' : secret
-    ? 'Stop. Keep this log private'
+  const title = validLink ? t('Payment link passed format checks') : secret
+    ? t('Stop. Keep this log private')
     : !first || status === 'UNKNOWN'
-      ? labels[status]
+      ? t(labels[status])
       : status === 'WARN' && first.detail?.startsWith('Review ')
-        ? first.detail
-        : labels[status] + '. ' + (first.detail || rules[first.code][1])
+        ? t(first.detail)
+        : t(labels[status]) + '. ' + t(first.detail || rules[first.code][1])
   const outage = !p.offline && p.audit.incident?.outage
   const networkIsPrimary = !!outage && !first
   const description = networkIsPrimary
-    ? 'The log reports a server problem on line ' + outage + '. Compare public servers for the selected network.'
+    ? t('The log reports a server problem on line {line}. Compare public servers for the selected network.', { line: outage })
     : secret
     ? 'Sensitive data found. Create a redacted copy, then review it before sharing.'
     : duplicateAmount
@@ -168,47 +172,47 @@ export function VerdictTrafficLight(p: Props) {
   return (
     <>
       <div className={c.heading}>
-        <h2>Result</h2>
+        <h2>{t("Result")}</h2>
         {p.audit.kind === 'Log'
-          ? <button type="button" className={c.link} onClick={p.nextLog}>Check next log</button>
-          : <small>{p.audit.kind} · {p.audit.elapsed} ms</small>}
+          ? <button type="button" className={c.link} onClick={p.nextLog}>{t("Check next log")}</button>
+          : <small>{t(p.audit.kind)} · {t('{ms} ms', { ms: p.audit.elapsed })}</small>}
       </div>
       {payment && p.comparison !== undefined ? (
         <>
           <Banner status={orderMatches ? 'PASS' : p.comparison ? 'BLOCK' : 'UNKNOWN'}
-            title={orderMatches ? 'Order matches' : p.comparison ? 'Stop. Order differs' : 'Expected link could not be checked'}>
+            title={orderMatches ? t("Order matches") : p.comparison ? t("Stop. Order differs") : t("Expected link could not be checked")}>
             {orderMatches
-              ? 'Recipient, amount, and memo match. Release CI uses the same comparison.'
+              ? t("Recipient, amount, and memo match. Release CI uses the same comparison.")
               : p.comparison
-                ? 'Different fields: ' + p.comparison.join(', ') + '. Correct the checkout link and recheck.'
-                : 'Use a passing single-recipient ZIP-321 link for the selected network, up to 256 KiB.'}
+                ? t('Different fields: {fields}. Correct the checkout link and recheck.', { fields: p.comparison.map(field => t(field)).join(', ') })
+                : t("Use a passing single-recipient ZIP-321 link for the selected network, up to 256 KiB.")}
           </Banner>
           {!!p.comparison?.length && (
             <div className={c.resultAction}>
-              <button className={c.primary} onClick={() => p.edit()}>Review payment link <ArrowRight /></button>
+              <button className={c.primary} onClick={() => p.edit()}>{t("Review payment link") + ' '}<ArrowRight /></button>
             </div>
           )}
         </>
       ) : (
-        <Banner status={networkIsPrimary ? 'UNKNOWN' : status} title={networkIsPrimary ? 'Review. Server problem in the log' : title}>{description}</Banner>
+        <Banner status={networkIsPrimary ? 'UNKNOWN' : status} title={networkIsPrimary ? t("Review. Server problem in the log") : title}>{t(description)}</Banner>
       )}
       {networkIsPrimary && <div className={c.resultAction}>
-        <button className={c.primary} onClick={p.compareServers}>Compare servers for line {outage} <ArrowRight /></button>
+        <button className={c.primary} onClick={p.compareServers}>{t("Compare servers for line") + ' '}{outage} <ArrowRight /></button>
       </div>}
       {first && (
         <div className={c.resultAction}>
           <button className={c.primary} onClick={action}>
             {secret
-              ? 'Create redacted copy'
+              ? t("Create redacted copy")
               : duplicateAmount
-                ? first.line ? 'Fix amount on line ' + first.line : 'Fix payment amount'
-                : first.line ? 'Review line ' + first.line : 'Review input'}
+                ? first.line ? t('Fix amount on line {line}', { line: first.line }) : t("Fix payment amount")
+                : first.line ? t('Review line {line}', { line: first.line }) : t("Review input")}
             {secret ? <Copy /> : <ArrowRight />}
           </button>
-          {secret && <p className={c.note}>A separate copy preserves the original</p>}
+          {secret && <p className={c.note}>{t("A separate copy preserves the original")}</p>}
           {urls?.length === 1 && (
             <button className={c.link} onClick={() => p.isolate(urls[0])}>
-              Check payment link separately
+              {t("Check payment link separately")}
             </button>
           )}
         </div>
@@ -218,17 +222,17 @@ export function VerdictTrafficLight(p: Props) {
           openNetwork={p.compareServers} openReport={p.openReport} networkIsPrimary={networkIsPrimary} />
         {typeof recipient === 'object' && (
           <details>
-            <summary>Recipient and receiver types</summary>
+            <summary>{t("Recipient and receiver types")}</summary>
             {!payment && <code className={c.recipientAddress}>{address}</code>}
             <p>{recipient.net === 'test' ? 'Testnet' : 'Mainnet'} · {recipient.kind}</p>
             <ul>{recipient.receivers.map((receiver) => <li key={receiver}>{receiver}</li>)}</ul>
-            <p>The wallet chooses the transaction inputs and the receiver it uses.</p>
+            <p>{t("The wallet chooses the transaction inputs and the receiver it uses.")}</p>
           </details>
         )}
         {p.hasCopy && p.audit.kind === 'Log' && !secret && (
           <div className={c.checked}>
             <CircleCheck />
-            Secret redacted in the copy
+            {t("Secret redacted in the copy")}
           </div>
         )}
         {p.issues.map((f) => {
@@ -242,31 +246,31 @@ export function VerdictTrafficLight(p: Props) {
                   <Icon />
                 </span>
                 <div>
-                  {f.detail || name}
+                  {t(f.detail || name)}
                   <small>
-                    {f.line ? 'Line ' + f.line + ' · ' : ''}
+                    {f.line ? t('Line {line}', { line: f.line }) + ' · ' : ''}
                     {f.code}
                   </small>
                 </div>
                 <ChevronRight />
               </summary>
               <p>{f.code === 'INVALID_URI' && f.detail === 'Duplicate amount'
-                ? 'Confirm the intended amount against the order or with the sender, then keep one amount and recheck.'
-                : why}</p>
+                ? t("Confirm the intended amount against the order or with the sender, then keep one amount and recheck.")
+                : t(why)}</p>
               {!secret && f.line && (
                 <button className={c.link} onClick={() => p.edit(f.line)}>
-                  Review line {f.line} in input
+                  {t("Review line") + ' '}{f.line}{' ' + t("in input")}
                 </button>
               )}
               {f.code === 'INVALID_URI' && f.detail === 'Duplicate amount' && (
                 <>
-                  <p>Recorded case {observation.caseId} · {observation.network} · {observation.platform} · {observation.date}. One link contained {observation.firstAmount} and {observation.secondAmount}.</p>
-                  <p>Wallet import observations. The form check ended before signing or broadcast.</p>
+                  <p>{t("Recorded case") + ' '}{observation.caseId} · {observation.network} · {observation.platform} · {observation.date}{t(". One link contained") + ' '}{observation.firstAmount}{' ' + t("and") + ' '}{observation.secondAmount}.</p>
+                  <p>{t("Wallet import observations. The form check ended before signing or broadcast.")}</p>
                   <ul>
                     {observation.wallets.map((wallet) => (
                       <li key={wallet.name}>
                         <strong>{wallet.name} {wallet.version}</strong> ({wallet.path}). {observation.caseId}: {wallet.result}{' '}
-                        {observation.controlCaseId} with one amount: {wallet.controlResult}
+                        {observation.controlCaseId}{' ' + t("with one amount:") + ' '}{wallet.controlResult}
                       </li>
                     ))}
                   </ul>
@@ -279,28 +283,28 @@ export function VerdictTrafficLight(p: Props) {
       </div>
       {!first && !payment && p.audit.kind !== 'Log' && (
         <button className={c.primary} onClick={action}>
-          {copied || 'Copy checked text'} <Copy />
+          {t(copied || 'Copy checked text')} <Copy />
         </button>
       )}
-      {validLink && !payment && <p>All indexed recipients passed format checks. Wallet import requires separate evidence.</p>}
+      {validLink && !payment && <p>{t("All indexed recipients passed format checks. Wallet import requires separate evidence.")}</p>}
       {payment && (
         <div className={c.stack}>
           <p>
-            Review the recipient and amount before creating the QR code. Anyone with the QR code can read the entire payment request, including the memo.
+            {t("Review the recipient and amount before creating the QR code. Anyone with the QR code can read the entire payment request, including the memo.")}
           </p>
           <p>
-            Recipient <strong>{payment.pathname || payment.searchParams.get('address')}</strong><br />
-            Amount <strong>{payment.searchParams.has('amount')
+            {t("Recipient") + ' '}<strong>{payment.pathname || payment.searchParams.get('address')}</strong><br />
+            {t("Amount") + ' '}<strong>{payment.searchParams.has('amount')
               ? payment.searchParams.get('amount') + (p.net === 'test' ? ' TAZ' : ' ZEC')
-              : 'Unspecified'}</strong>
+              : t("Unspecified")}</strong>
           </p>
           <details open={comparing || undefined} className={c.orderReview}>
-            <summary>Compare with expected order</summary>
-            <p>Paste a ZIP-321 link from the order record or test fixture. Both links stay in this tab.</p>
+            <summary>{t("Compare with expected order")}</summary>
+            <p>{t("Paste a ZIP-321 link from the order record or test fixture. Both links stay in this tab.")}</p>
             <textarea
               className={c.tx}
-              aria-label="Expected order payment URI"
-              placeholder="Paste the expected zcash: URI"
+              aria-label={t("Expected order payment URI")}
+              placeholder={t("Paste the expected zcash: URI")}
               spellCheck={false}
               autoComplete="off"
               autoCapitalize="off"
@@ -311,17 +315,17 @@ export function VerdictTrafficLight(p: Props) {
               onChange={(event) => p.setReference(event.target.value)}
             />
             <button className={c.secondary} disabled={!comparing} onClick={p.compareReference}>
-              Compare order
+              {t("Compare order")}
             </button>
-            {comparing && p.comparison === undefined && <p>Compare the order to enable QR and copying.</p>}
+            {comparing && p.comparison === undefined && <p>{t("Compare the order to enable QR and copying.")}</p>}
           </details>
           {canShare && (image === 'error' ? (
-            <p role="alert">The URI is too long for a QR code or failed validation.</p>
+            <p role="alert">{t("The URI is too long for a QR code or failed validation.")}</p>
           ) : image ? (
             <>
-              <img className={c.qr} src={image} alt="QR code for the validated payment URI" />
+              <img className={c.qr} src={image} alt={t("QR code for the validated payment URI")} />
               <a download="zcash-payment.png" href={image}>
-                Save QR code
+                {t("Save QR code")}
               </a>
             </>
           ) : (
@@ -335,32 +339,32 @@ export function VerdictTrafficLight(p: Props) {
                 }
               }}
             >
-              Create QR code locally
+              {t("Create QR code locally")}
             </button>
           ))}
           {canShare && <button className={c.link} onClick={action}>
-            {copied || 'Copy checked payment link'} <Copy size={17} />
+            {t(copied || 'Copy checked payment link')} <Copy size={17} />
           </button>}
         </div>
       )}
       {p.backToLog && (
-        <button className={c.link} onClick={p.backToLog}>Back to redacted log</button>
+        <button className={c.link} onClick={p.backToLog}>{t("Back to redacted log")}</button>
       )}
       {p.remote && (
         <button className={c.link} onClick={p.openNetwork}>
-          Network result · {p.remote.code ? rules[p.remote.code][1] : 'Verification passed'}
+          {t("Network result ·") + ' '}{p.remote.code ? t(rules[p.remote.code][1]) : t("Verification passed")}
         </button>
       )}
       {!p.offline && !secret && (p.audit.kind === 'ZIP-321' || p.hasCopy) && (
         <details className={c.transactionHelp}>
-          <summary>Payment already submitted?</summary>
-          <p>A link check covers the request. To investigate a pending transfer, use the transaction ID from the wallet.</p>
-          <button className={c.link} onClick={p.openTransaction}>Check a submitted transaction</button>
+          <summary>{t("Payment already submitted?")}</summary>
+          <p>{t("A link check covers the request. To investigate a pending transfer, use the transaction ID from the wallet.")}</p>
+          <button className={c.link} onClick={p.openTransaction}>{t("Check a submitted transaction")}</button>
         </details>
       )}
       <button className={c.bottom} onClick={p.openRules}>
         <LockKeyhole />
-        What was checked?
+        {t("What was checked?")}
         <ChevronRight />
       </button>
     </>

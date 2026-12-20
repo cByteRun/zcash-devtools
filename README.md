@@ -31,7 +31,7 @@ pnpm install --frozen-lockfile --ignore-scripts
 pnpm run dev
 ```
 
-Open <http://localhost:5173>. Follow the same checks in either setup.
+Open <http://localhost:5173>. Follow the same checks in either setup. Use **EN / RU / KZ** in the header to switch between English, Russian, and Kazakh.
 
 | Try | What to look for |
 |---|---|

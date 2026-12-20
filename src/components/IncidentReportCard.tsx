@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n'
 import { useState, useEffect, useRef } from 'react'
 import { LockKeyhole } from 'lucide-react'
 import { report, availability } from '../api'
@@ -7,6 +8,7 @@ import { Banner } from './VerdictTrafficLight'
 import c from '../App.module.css'
 
 export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () => void }) {
+  const { locale, t } = useLanguage()
   const [order, setOrder] = useState<Order>(),
     [busy, setBusy] = useState(false),
     [retryAction, setRetryAction] = useState<'read' | 'check'>(),
@@ -93,26 +95,26 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
   if (!net)
     return (
       <div className={c.stack}>
-        <h2>Optional AI report</h2>
+        <h2>{t("Optional AI report")}</h2>
         <p role="status">
           {net === null
-            ? 'Payments are unavailable. Validation codes stayed in your browser.'
-            : 'Checking service availability…'}
+            ? t("Payments are unavailable. Validation codes stayed in your browser.")
+            : t("Checking service availability…")}
         </p>
         <button className={c.secondary} onClick={close}>
-          Back to local results
+          {t("Back to local results")}
         </button>
       </div>
     )
   if (retryAction && (!state || state === 'EMPTY' || state === 'UNAVAILABLE'))
     return (
       <div className={c.stack}>
-        <h2>Optional AI report</h2>
-        <Banner status="WARN" title="Could not check the report service">
-          Keep this browser session. Check the report before trying to pay again.
+        <h2>{t("Optional AI report")}</h2>
+        <Banner status="WARN" title={t("Could not check the report service")}>
+          {t("Keep this browser session. Check the report before trying to pay again.")}
         </Banner>
         <button className={c.primary} disabled={busy} onClick={() => run(retryAction)}>
-          {checkLabel}
+          {t(checkLabel)}
         </button>
       </div>
     )
@@ -120,8 +122,8 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
   if (advice)
     return (
       <div className={c.stack}>
-        <h2>Overpay AI report</h2>
-        <p>Verify the model’s recommendations before applying them.</p>
+        <h2>{t("Overpay AI report")}</h2>
+        <p>{t("Verify the model’s recommendations before applying them.")}</p>
         {advice.map((a) => (
           <div key={a.code} className={c.advice}>
             <strong>
@@ -134,38 +136,37 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
         {order && (
           <>
             <div className={c.row}>
-              Payment · {chain}
+              {t("Payment ·") + ' '}{chain}
               <strong>{price}</strong>
             </div>
             <div className={c.row}>
-              Overpay cost<strong>{order?.cost ? '$' + order.cost : 'Receipt unavailable'}</strong>
+              {t("Overpay cost")}<strong>{order?.cost ? '$' + order.cost : t("Receipt unavailable")}</strong>
             </div>
           </>
         )}
         <button className={c.secondary} onClick={close}>
-          Back to local results
+          {t("Back to local results")}
         </button>
         <details>
-          <summary>Finish order</summary>
+          <summary>{t("Finish order")}</summary>
           <p>
-            Save your report before removing access from this browser. Providers retain their records.
+            {t("Save your report before removing access from this browser. Providers retain their records.")}
           </p>
           <button className={c.link} disabled={busy} onClick={() => run('close')}>
-            Remove access and allow a new order
+            {t("Remove access and allow a new order")}
           </button>
         </details>
       </div>
     )
   return (
     <div className={c.stack}>
-      <h2>Optional AI report</h2>
+      <h2>{t("Optional AI report")}</h2>
       {!state || state === 'EMPTY' || state === 'UNAVAILABLE' ? (
         <>
           {flags.length > 0 && (
             <>
               <p>
-                Get prioritized fixes and a way to verify each change. The model receives only the listed codes
-                and priorities.
+                {t("Get prioritized fixes and a way to verify each change. The model receives only the listed codes and priorities.")}
               </p>
               <div className={c.payload}>
                 {flags.map((f) => (
@@ -176,10 +177,10 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
               </div>
               <div className={c.local}>
                 <LockKeyhole size={19} />
-                This request excludes your log, addresses, transaction ID, and keys
+                {t("This request excludes your log, addresses, transaction ID, and keys")}
               </div>
               <div className={c.row}>
-                AI report price · {chain}
+                {t("AI report price ·") + ' '}{chain}
                 <strong>{price}</strong>
               </div>
               {state !== 'UNAVAILABLE' && (
@@ -190,36 +191,35 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
                       checked={consent}
                       onChange={(e) => setConsent(e.target.checked)}
                     />
-                    The provider sees the payment. The codes may reveal the type of issue. I consent to sending
-                    the listed codes and priorities to Overpay after payment is confirmed.
+                    {t("The provider sees the payment. The codes may reveal the type of issue. I consent to sending the listed codes and priorities to Overpay after payment is confirmed.")}
                   </label>
                   <button
                     className={c.primary}
                     disabled={!consent || busy}
                     onClick={() => run('create')}
                   >
-                    Get an optional AI report · {price}
+                    {t("Get an optional AI report ·") + ' '}{price}
                   </button>
                 </>
               )}
             </>
           )}
           {state === 'UNAVAILABLE' && (
-            <p className={c.info}>Purchases are disabled. Free preflight checks are available.</p>
+            <p className={c.info}>{t("Purchases are disabled. Free preflight checks are available.")}</p>
           )}
           {state === 'EMPTY' && (
             <p>
-              No active session found. If you already paid, check your wallet history and contact the service operator before trying again.
+              {t("No active session found. If you already paid, check your wallet history and contact the service operator before trying again.")}
             </p>
           )}
           {!flags.length && !state && (
             <p>
-              Reopen an existing report in this browser at no additional cost.
+              {t("Reopen an existing report in this browser at no additional cost.")}
             </p>
           )}
           {state !== 'UNAVAILABLE' && (
             <button disabled={busy} className={c.link} onClick={() => run('read')}>
-              Check existing report
+              {t("Check existing report")}
             </button>
           )}
         </>
@@ -227,11 +227,11 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
         <>
           {state === 'EXPIRED' && (
             <button className={c.secondary} disabled={busy} onClick={() => run('close')}>
-              Close unpaid invoice
+              {t("Close unpaid invoice")}
             </button>
           )}
           {order?.flags && (
-            <div className={c.payload}>Report findings · {order.flags.map((f) => f.code).join(', ')}</div>
+            <div className={c.payload}>{t("Report findings ·") + ' '}{order.flags.map((f) => f.code).join(', ')}</div>
           )}
           {state === 'PENDING' &&
             order?.address &&
@@ -239,26 +239,26 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
             !order.reason &&
             order.expires! > Date.now() && (
               <>
-                <h3>Pay for the AI report</h3>
+                <h3>{t("Pay for the AI report")}</h3>
                 <p>
-                  {price} on {chain}. Expires at {new Date(order.expires!).toLocaleTimeString('en-US')}.{' '}
+                  {t('{price} on {chain}. Expires at {time}.', { price, chain, time: new Date(order.expires!).toLocaleTimeString(locale === 'en' ? 'en-US' : locale) }) + ' '}
                   {net === 'main'
-                    ? 'This payment uses real ZEC. Check the address and amount in your wallet.'
-                    : 'Use Testnet funds only.'}
+                    ? t("This payment uses real ZEC. Check the address and amount in your wallet.")
+                    : t("Use Testnet funds only.")}
                 </p>
-                <img className={c.qr} src={image} alt="Payment QR code for the AI report" />
+                <img className={c.qr} src={image} alt={t("Payment QR code for the AI report")} />
                 <code className={c.payload}>{paymentURI(order.address, net)}</code>
               </>
             )}
           {state === 'REVIEW' && order?.cost !== undefined && (
             <div className={c.row}>
-              Overpay cost<strong>${order.cost}</strong>
+              {t("Overpay cost")}<strong>${order.cost}</strong>
             </div>
           )}
           <Banner
             status={retryAction || state === 'REVIEW' || state === 'RETRYABLE' ? 'WARN' : 'UNKNOWN'}
             title={
-              retryAction ? 'Could not check the report service' : {
+              t(retryAction ? 'Could not check the report service' : {
                 COMPLETE: 'Report ready',
                 PENDING: order?.reason === 'underpaid' ? 'Underpayment'
                   : order?.reason === 'confirming' ? 'Awaiting confirmation' : 'Waiting for payment',
@@ -267,10 +267,10 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
                 GENERATING: 'Generating report',
                 RETRYABLE: reportDelayed ? 'Overpay response delayed' : 'Payment verification delayed',
                 REVIEW: order?.reason === 'active' ? 'Another report order is active' : 'Review required',
-              }[state]
+              }[state])
             }
           >
-            {retryAction ? 'Keep this browser session. Check the report again before paying.' : {
+            {t(retryAction ? 'Keep this browser session. Check the report again before paying.' : {
               PENDING: order?.reason === 'confirming'
                 ? 'The gateway found the payment. Wait for more confirmations from the network.'
                 : order?.reason === 'underpaid'
@@ -294,7 +294,7 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
                     : 'Keep this browser session and save the payment details for the operator.',
               EXPIRED: 'The invoice window has ended. If you paid, keep this session and contact the operator.',
               COMPLETE: 'Your report is ready.',
-            }[state]}
+            }[state])}
           </Banner>
           <button
             className={c.primary}
@@ -303,9 +303,9 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
               run(retryAction ?? (state === 'GENERATING' || state === 'EXPIRED' ? 'read' : 'check'))
             }
           >
-            {checkLabel}
+            {t(checkLabel)}
           </button>
-          {checkedAt && <p role="status">Last checked at {checkedAt.toLocaleTimeString()}</p>}
+          {checkedAt && <p role="status">{t("Last checked at") + ' '}{checkedAt.toLocaleTimeString(locale === 'en' ? undefined : locale)}</p>}
         </>
       )}
     </div>

@@ -128,7 +128,7 @@
   width: 42px;
 }
 .subtitle,
-.header button {
+.rulesButton {
   border-left: 1px solid #435365;
   padding-left: 24px;
 }
@@ -140,10 +140,10 @@
   font-size: 17px;
   color: #a9efd9;
 }
-.header button {
+.rulesButton {
   font-size: 18px;
 }
-.header button:hover {
+.rulesButton:hover {
   color: var(--gold);
 }
 .hero,
@@ -696,11 +696,11 @@
     height: 64px;
     gap: 10px;
   }
-  .header button span,
-  .header button svg:last-child {
+  .rulesButton span,
+  .rulesButton svg:last-child {
     display: none;
   }
-  .header button {
+  .rulesButton {
     border: none;
     padding: 6px;
     min-width: 44px;
@@ -948,6 +948,14 @@ main.wrap {
 }
 
 @media (max-width: 540px) {
+  .qrDiff th,
+  .qrDiff td {
+    padding-inline: 4px;
+  }
+  .qrDiff th:first-child {
+    width: 35%;
+    overflow-wrap: normal;
+  }
   .qrExamples {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -965,5 +973,58 @@ main.wrap {
   .qrForm input[type='file'] {
     width: 100%;
     min-width: 0;
+  }
+}
+
+.languagePicker {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #65798d;
+  border-radius: 10px;
+}
+
+.languagePicker button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 6px;
+  color: #e0e8f0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.languagePicker button:hover {
+  background: #33485d;
+}
+
+.languagePicker button[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--navy);
+}
+
+.languagePicker button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -3px;
+}
+
+@media (max-width: 540px) {
+  .header .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: auto;
+    padding-block: 8px;
+    gap: 4px 10px;
+  }
+
+  .header .rulesButton {
+    grid-area: 1 / 2;
+  }
+
+  .languagePicker {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 }
