@@ -1,8 +1,7 @@
 <div align="center">
-  <img src="public/guard.svg" width="68" alt="">
+  <img src="evidence/screens/checkout-cover.jpg" width="100%" alt="ZecShield Guard — Valid link. Wrong QR. Order 0.22 TAZ, QR 0.15 TAZ. Check the pixels before you ship.">
   <h1>ZecShield Guard</h1>
-  <p><strong>Privacy CI for Zcash payments</strong></p>
-  <p>Does the QR your buyer scans still match the order? Can you share the bug report safely?</p>
+  <p><strong>Privacy CI for Zcash payments</strong> · Compare checkout pixels with the order and redact the support log locally.</p>
   <p><a href="evidence/demo.mp4"><strong>▶ Watch the demo</strong></a> · <a href="#check-in-five-minutes">5-minute check</a> · <a href="#screens">Screens</a> · <a href="#for-judges">For judges</a> · <a href="#forward-tests">Forward tests</a> · <a href="evidence/README.md">Evidence</a></p>
 </div>
 
@@ -26,7 +25,7 @@ Use **EN** for the labels below. **RU** and **KZ** are also available.
 
 | Step | Action | Expected result |
 |---|---|---|
-| 1 | In **Verify checkout QR**, select **Stale QR after order change**. Open **Compare payment fields**. | **Stop. QR belongs to different payment terms**. The recipient matches, but Order B expects 0.22 TAZ and ORDER-1042. The QR still contains 0.15 TAZ and ORDER-1041. |
+| 1 | In **Verify checkout QR**, select **Stale QR after order change**. Compare the two amounts, then open **Compare payment fields** for the memo. | **Stop. QR belongs to different payment terms**. The recipient matches, but Order B expects 0.22 TAZ and ORDER-1042. The QR still contains 0.15 TAZ and ORDER-1041. |
 | 2 | Review the recipient and 0.22 TAZ, then select **Generate corrected QR**. | Guard decodes the replacement automatically. **Pass. QR matches the order** unlocks **Download corrected QR**. For a real release, fix the merchant renderer and check a fresh screenshot. |
 | 3 | Switch to **Payment and log → Checkout bug**. Select **Create redacted copy**. | **Stop. Keep this log private** changes to **Stop. Duplicate amount**. The copy masks the fake key and preserves the broken link. |
 | 4 | Select **Check payment link separately**. Delete only `&amount=0.01`, keeping `?amount=0.0005` from the [reference order](tests/fixtures/checkout-order.txt). Select **Check payment link**. | **Payment link passed**. Review remaining log identifiers before sharing the copy. |
@@ -35,11 +34,13 @@ Run `docker compose down --remove-orphans` when finished. It preserves the priva
 
 ## Screens
 
+The [offline build](.specs/UI-DESIGN.md#verification) runs both synthetic Testnet examples locally. The cover QR is an illustration.
+
 | 1 · Stale QR blocks release | 2 · Corrected QR passes |
 |---|---|
-| ![Order B expects 0.22 TAZ and ORDER-1042. The QR encodes 0.15 TAZ and ORDER-1041.](evidence/screens/compose-stale.png) | ![The regenerated QR matches the expected order after rechecking.](evidence/screens/compose-fixed.png) |
+| ![Order B expects 0.22 TAZ. The QR encodes 0.15 TAZ.](evidence/screens/ui-stale.png) | ![The regenerated QR matches the expected order after rechecking.](evidence/screens/ui-fixed.png) |
 | **3 · A fake viewing key blocks sharing** | **4 · Masking reveals the payment defect** |
-| ![Checkout bug flags the secret and offers a redacted copy.](evidence/screens/compose-private.png) | ![The working copy retains the two amounts on line one.](evidence/screens/compose-redacted.png) |
+| ![Checkout bug flags the secret and offers a redacted copy.](evidence/screens/ui-private.png) | ![After masking, Guard flags a duplicate amount.](evidence/screens/ui-redacted.png) |
 
 ## For judges
 
@@ -53,7 +54,7 @@ Run `docker compose down --remove-orphans` when finished. It preserves the priva
 
 ## 1. Team
 
-**Daniil** · author and project lead. Research, problem definition and prototype. No pre-event implementation was identified. Codex substantially assisted with code, documentation and verification. Original work © Daniil, all rights reserved. Third-party terms apply to [dependencies](pnpm-lock.yaml), [fonts](public/fonts/) and [test vectors](tests/fixtures/).
+**Daniil** · author and project lead. Research, problem definition and prototype. No pre-event implementation was identified. Codex substantially assisted with code, design, documentation and verification. The cover uses an AI-generated QR illustration. [UI design](.specs/UI-DESIGN.md) Original work © Daniil, all rights reserved. Third-party terms apply to [dependencies](pnpm-lock.yaml), [fonts](public/fonts/) and [test vectors](tests/fixtures/).
 
 ## 2. Project Description
 
