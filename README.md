@@ -23,6 +23,8 @@ pnpm run dev
 
 Open <http://localhost:5173>. Use the synthetic Testnet examples only. **Do not pay the sample QRs.**
 
+`pnpm run dev` is the only process needed for this free walkthrough. For the optional paid report, use the [single-terminal Testnet launcher](#run-the-whole-testnet-demo-in-one-terminal). Wallet synchronization and payment confirmation can take longer than five minutes.
+
 | Try | What to look for |
 |---|---|
 | **Verify checkout QR → Stale QR after order change** | Open **Compare payment fields**. The recipient matches. The amount and memo still belong to Order A. |
@@ -83,7 +85,13 @@ Exit **0** means match, **1** blocks an invalid or mismatched payment, **2** mea
 
 ### Run the whole Testnet demo in one terminal
 
-Invoicing defaults to disabled. Follow the [Testnet setup](OPERATIONS.md#run-the-whole-testnet-demo-in-one-terminal) for OpenSSL, zecd, server-only [.env.local settings](.env.example), a funded Testnet sender and Overpay credits. Run `bash scripts/run-testnet-demo.sh` and open <http://localhost:5174>. Synchronization and confirmations take extra time.
+Invoicing defaults to disabled. Install the dependencies and follow the [Testnet setup](OPERATIONS.md#run-the-whole-testnet-demo-in-one-terminal) for OpenSSL, zecd and server-only [.env.local settings](.env.example). From the repository root, run the launcher.
+
+```sh
+pnpm run dev:testnet
+```
+
+The launcher finds zecd automatically and offers a choice if it finds several copies. It starts the Testnet receiver, the local HTTPS invoice gateway and the Vite app in one terminal. Open <http://localhost:5174>. Press Ctrl+C to stop all three services. Completing the paid flow also requires a funded Testnet sender and Overpay credits. [Paid walkthrough](OPERATIONS.md#paid-testnet-walkthrough)
 
 ## 6. Testing
 

@@ -14,13 +14,17 @@ After a verified full refund from an unavailable inference model, that check can
 
 ### Run the whole Testnet demo in one terminal
 
-Install Node.js 24, pnpm, OpenSSL, and [zecd](https://zecd.org/quickstart.html). Install the project dependencies and prepare `.env.local` with the app settings below. The launcher selects Testnet and uses the local invoice gateway. Run it from the repository root.
+Install Node.js 24, pnpm and OpenSSL. Install the project dependencies and prepare `.env.local` with the app settings below. The launcher selects Testnet and uses the local invoice gateway. Run it from the repository root.
 
 ```sh
-bash scripts/run-testnet-demo.sh
+pnpm run dev:testnet
 ```
 
-If `zecd` is outside `PATH`, run `ZECD_BIN=/absolute/path/to/zecd bash scripts/run-testnet-demo.sh`. Open <http://localhost:5174> in a private browser window so an existing payment session stays separate. Set `GUARD_PORT` before launch to select another frontend port. Wallet RPC and gateway HTTPS use loopback ports 28442 and 28443. Press Ctrl+C in the launch terminal to stop all three services.
+The launcher checks `PATH`, Cargo's install directories, `~/.local/bin`, common system binary directories, and release builds in a `zecd` checkout inside or next to this repository. A single executable is selected automatically. If several are found, choose a number. For a custom location or a non-interactive launch with multiple copies, use `ZECD_BIN=/absolute/path/to/zecd pnpm run dev:testnet`.
+
+On Linux, download the release archive for your CPU (`amd64` or `arm64`), verify it against the release's `SHA256SUMS`, and put the extracted executable at `~/.local/bin/zecd`. Guard's recorded Testnet run used `v0.11.0-rc1`. For a source build, follow the upstream Cargo instructions. Cargo normally installs to `~/.cargo/bin`, and `cargo build --release --bin zecd` produces `target/release/zecd` inside the zecd checkout. Installation references checked on 2026-12-20 UTC. [Release used for the Testnet run](https://github.com/zecrocks/zecd/releases/tag/v0.11.0-rc1) · [Testnet evidence](evidence/forward/2026-12-19-testnet-zecd.md) · [zecd installation](https://zecd.org/quickstart.html#install) · [Cargo install locations](https://doc.rust-lang.org/cargo/commands/cargo-install.html)
+
+Open <http://localhost:5174> in a private browser window so an existing payment session stays separate. Set `GUARD_PORT` before launch to select another frontend port. Wallet RPC and gateway HTTPS use loopback ports 28442 and 28443. Press Ctrl+C in the launch terminal to stop all three services.
 
 The first launch creates a dedicated Testnet receiver and private TLS and gateway credentials under the ignored `.env.testnet-stack/` directory. Keep that directory to preserve invoice allocation and recovery. The receiver stores its private keys locally. The gateway receives only the wallet RPC credentials and verifies payments there. When the wallet has synchronized, select **Payment and log → Critical Leak → Get an optional AI report** and follow the paid walkthrough above. The launcher opens no invoice and makes no payment.
 

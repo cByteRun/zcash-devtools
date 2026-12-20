@@ -458,6 +458,32 @@ access returned 401 over trusted TLS. The Guard API returned Testnet
 availability and a same-origin order read without a browser session
 returned EMPTY. No invoice, payment, or Overpay inference was initiated.
 
+Expected for binary discovery. The launcher uses an explicit executable
+when supplied, selects a single discovered binary automatically, and
+offers a numbered choice in a terminal when several distinct binaries
+are found. Missing binaries produce manual installation instructions.
+An ambiguous non-interactive launch prints the candidates and asks for
+`ZECD_BIN` before starting services.
+
+Observed on 2026-12-20 UTC on working tree base `52cbb2c` with GNU Bash
+5.3.9, Node 24.21.0 and pnpm 10.33.1. `bash -n` passed. The
+`pnpm run dev:testnet` entry point showed the installation instructions
+on a machine without zecd. An isolated fixture verified a Cargo install
+outside `PATH`, deduplication of symlinks, explicit overrides, invalid
+paths, non-interactive ambiguity, and the interactive menu with an
+invalid choice followed by a valid choice. End of input canceled the
+selection. A separate fixture started three child commands and verified
+cleanup after the gateway exited.
+The discovery checks used synthetic executables. No live wallet,
+invoice, payment, or model call was initiated for this run.
+
+On the same working tree, `pnpm test` passed 128 cases outside the
+sandbox after stalling in the sandbox. `pnpm run build` passed with a
+chunk-size warning and `pnpm run test:bundle` matched 30 cases. With Chrome,
+`CHROME_PATH=/usr/bin/google-chrome pnpm run test:browser` passed 55 cases
+and skipped the mobile-only case in the desktop project. Browser p95 for
+the 256 KiB scan was 127.7 ms on desktop and 132.1 ms on mobile.
+
 ### C16e–f · same-order refresh feedback
 
 Expected. A manual refresh of an unpaid Testnet order updates its visible
