@@ -1,15 +1,24 @@
+# Dependencies and generated builds
 node_modules/
-dist/
+/dist/
+/DevGuard.html
+/.vercel/
+
+# Test and browser output
+/coverage/
+/test-results/
+/playwright-report/
+/playwright/.cache/
+*.log
+
+# Local credentials, wallet state and payment requests
 .env*
 !.env.example
-.vercel/
-coverage/
-test-results/
-playwright-report/
 *.local
-*.log
-DevGuard.html
-
-# Local payment artifacts may contain personal data
 *.uri
-evidence/*browser
+*.key
+*.pem
+
+# Unpublished captures and retired design files
+/.local-artifacts/
+/evidence/*browser/

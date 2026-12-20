@@ -14,7 +14,7 @@ One React application, one screen, and two Node.js 24 Vercel Functions. Vite bui
 | External Testnet invoice adapter | `lib/zecdInvoices.ts` | Optional external HTTPS invoice service backed by dedicated zecd wallet RPC |
 | Build and deployment | `package.json`, `pnpm-lock.yaml`, `vite.config.ts`, `vercel.json`, `.env.example`, `scripts/offline.mjs` | Pinned pnpm dependencies, local API integration, headers, server configuration, and standalone offline HTML |
 | SDK and stdin CLI | `src/engine/sdk.ts`, `scripts/privacy-ci.mjs`, `.github/workflows/privacy-ci.yml` | Local checks with the same engine |
-| Tests and evidence | `tests/`, `playwright.config.ts`, `evidence/` | Vitest, Playwright, Node Worker checks, independent corpora, and live observations |
+| Tests and evidence | `tests/`, `playwright.config.ts`, [`evidence/`](../evidence/README.md) | Vitest, Playwright, Node Worker checks, independent corpora, and live observations |
 
 React and TypeScript strict mode use CSS Modules. Zod validates structured requests. `qrcode` renders supported URIs in the browser. `@noble/hashes` supplies maintained address-decoding primitives. The address check establishes structural compatibility within supported formats. [Vercel Node runtime](https://vercel.com/docs/functions/runtimes/node-js)
 
@@ -53,7 +53,7 @@ Server handlers enforce route and body shape, same-origin operations where requi
 
 ## Verification
 
-The acceptance matrix covers usability, negative branches, and the rubric. Tests with substituted provider responses establish app behavior under those responses. The earlier local zecd Testnet run demonstrates actual server-side payment and inference. A new frozen public deployment and independent live browser test are open. [Use cases](USE-CASES.md) · [Testnet evidence](../evidence/2026-12-19-testnet-zecd.md)
+The acceptance matrix covers usability, negative branches, and the rubric. Tests with substituted provider responses establish app behavior under those responses. The earlier local zecd Testnet run demonstrates actual server-side payment and inference. A new frozen public deployment and independent live browser test are open. [Use cases](USE-CASES.md) · [Testnet evidence](../evidence/forward/2026-12-19-testnet-zecd.md)
 
 F1.3 presents the verified single recipient and entered amount in `VerdictTrafficLight` before `localQr` encodes the same URI. M00 carries distinct payment positions to the result, and the report consent boundary projects those findings to unique codes. The browser keeps a temporary redacted log when editing an isolated URI. Result-to-editor actions in `src/App.tsx` select the requested line and measure its visual position at the textarea width before scrolling the editor and page into view. `VerdictTrafficLight` exposes the action for line-bearing findings when the editor is available. The UI reads static W5 evidence from `src/engine/walletObservations.json`, independent of the deterministic rule outcome and the report API. The expanded W5 finding runs two public Testnet URIs through `inspectPayment` in `src/engine/sdk.ts`. The SDK uses M00, and the result component holds the two outcomes in memory until the active finding is removed. The action makes zero requests and writes no files or clipboard data.
 

@@ -12,7 +12,7 @@ A loopback HTTP request using curl 8.18.0 produced three inputs from real implem
 
 The prior W1–W5 observations apply to Zingo PC 3.1.1 (210) and Zkool 6.40.1 (416). The current candidate replayed the Guard W1/W5 controls in Chrome and CLI. YWallet 1.15.3 Linux x86-64 matched its published AppImage SHA-256 `43b56d023e9d90c4bbb5eddf51a0bb2515dffccc0723b211b223bcd36ab8b148` and reached initialization in an isolated Xvfb profile. No W1–W5 review-screen outcome was collected for it. The temporary process, binary and profile were removed.
 
-The npm registry returned 404 for `ywallet`, `zwallet`, `@hhanh00/ywallet` and `@hhanh00/zwallet`. The vendor lists AppImage and Flatpak for Linux. The toolkit's `@zcashlabs/zcash.js` is a separate SDK and its package metadata exposes no CLI. [YWallet release](https://github.com/hhanh00/zwallet/releases/tag/v1.15.3) · [YWallet publishing](https://github.com/hhanh00/zwallet/blob/main/publish.md) · [ZcashLabs SDK](https://github.com/zcashlabs/zcashjs) · [Prior wallet observations](2026-12-19-category-vi-checkpoint.md)
+The npm registry returned 404 for `ywallet`, `zwallet`, `@hhanh00/ywallet` and `@hhanh00/zwallet`. The vendor lists AppImage and Flatpak for Linux. The toolkit's `@zcashlabs/zcash.js` is a separate SDK and its package metadata exposes no CLI. [YWallet release](https://github.com/hhanh00/zwallet/releases/tag/v1.15.3) · [YWallet publishing](https://github.com/hhanh00/zwallet/blob/main/publish.md) · [ZcashLabs SDK](https://github.com/zcashlabs/zcashjs) · [Prior wallet observations](../forward/2026-12-19-category-vi-checkpoint.md)
 
 A separately maintained npm package, `@z-labs/zip321@0.1.1`, was installed in a temporary directory with pnpm and lifecycle scripts disabled. Its lockfile SHA-256 was `9af1ba0ac3f2cc874458c00f6e4c542359f3f1282f6c2772cb88ba0d2d954b79`. Its parser returned the exact public recipient and 50,000 zatoshis for W1–W4, preserved the decoded memo on W3 and rejected the duplicate on W5. Guard returned PASS, PASS, WARN, WARN and BLOCK respectively. This check covers URI fields. Wallet UI import, network acceptance and spending require the corresponding wallet tests. [Registry package](https://www.npmjs.com/package/@z-labs/zip321/v/0.1.1)
 
@@ -20,7 +20,7 @@ A separately maintained npm package, `@z-labs/zip321@0.1.1`, was installed in a 
 
 Both local instances advertised Testnet and the existing Overpay key returned HTTP 200 for a read-only order request. The configured order authorization cap was USD 0.25. These checks issued no order or charge. C16 exercised absent and invalid allocations, confirmation gating, stable idempotency, recovery, paid reads, and cost retention. A changed code set could not replace an active invoice. Reading a confirmed invoice returned PAID with zero inference calls. A later check started one order and repeated reads returned the same billed cost.
 
-The historical FT02 paid 0.0005 TAZ, recorded USD 0.000222 of inference usage and reopened the same report on a second local process. A new paid observation on this candidate and a judge-accessible HTTPS deployment remain pending. [Historical FT02](2026-12-19-ft02-browser.md)
+The historical FT02 paid 0.0005 TAZ, recorded USD 0.000222 of inference usage and reopened the same report on a second local process. A new paid observation on this candidate and a judge-accessible HTTPS deployment remain pending. [Historical FT02](../forward/2026-12-19-ft02-browser.md)
 
 ## Release and demo
 
@@ -44,4 +44,4 @@ The demo shows frames captured in the candidate browser and identifies the histo
 
 Direct read-only gRPC from the available host at 23:52:47 UTC returned 305 ms and height 3,694,863 for `zec.rocks`, and 334 ms and height 4,764,024 for `testnet.zec.rocks`. Both reported branch `42e13092` and `INSUFFICIENT_DATA`. The separate browser demo showed Testnet height 4,764,031, the same branch and a 634 ms API response with incomplete verification. No transaction ID was sent.
 
-The Category VI brief lists deployment in Kazakhstan as a project idea, and the developer toolkit links Testnet tools. No usable Kazakhstan probe or judge Preview was supplied. The regional and frozen FT01c samples remain pending. [Category VI](https://buildz.cash/category/developer-tools-infrastructure) · [FT01c plan](../.specs/forward-tests.md#ft01)
+The Category VI brief lists deployment in Kazakhstan as a project idea, and the developer toolkit links Testnet tools. No usable Kazakhstan probe or judge Preview was supplied. The regional and frozen FT01c samples remain pending. [Category VI](https://buildz.cash/category/developer-tools-infrastructure) · [FT01c plan](../../.specs/forward-tests.md#ft01)

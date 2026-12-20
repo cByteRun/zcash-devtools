@@ -293,7 +293,7 @@ This evidence covers that working tree. A submission commit has yet to be pinned
 
 The capacity run controlled network and payment responses. For actual payment
 of 0.0005 TAZ, billed inference of USD 0.000222, and report recovery on a
-second process, see the [historical FT02 browser run](../evidence/2026-12-19-ft02-browser.md).
+second process, see the [historical FT02 browser run](../evidence/forward/2026-12-19-ft02-browser.md).
 
 ### Incident triage acceptance criteria
 
@@ -631,7 +631,7 @@ At widths of 320, 375, 430 and 768 CSS pixels, the stale QR example should be fu
 
 #### Observed · 2026-12-20 UTC
 
-Working tree based on `e48d794fdf5ae57416308a115a928f489ac36a6a`, with uncommitted changes. Standalone SHA-256 `bbcef1b886ba165e75d05b311e00fa025a31baed8e1942b78c7167cda20629e9`. Node 24.21.0, pnpm 10.33.1, headless Chrome 155.0.8059.39. At 375 × 815, the standalone verdict heading began 279 px from the top of the viewport and the review action fit between 663 px and 708 px. [Entry screenshot](../evidence/2026-12-20-mobile-entry.png) · [Verdict screenshot](../evidence/2026-12-20-mobile-verdict.png).
+Working tree based on `e48d794fdf5ae57416308a115a928f489ac36a6a`, with uncommitted changes. Standalone SHA-256 `bbcef1b886ba165e75d05b311e00fa025a31baed8e1942b78c7167cda20629e9`. Node 24.21.0, pnpm 10.33.1, headless Chrome 155.0.8059.39. At 375 × 815, the standalone verdict heading began 279 px from the top of the viewport and the review action fit between 663 px and 708 px. [Entry screenshot](../evidence/verification/2026-12-20-mobile-entry.png) · [Verdict screenshot](../evidence/verification/2026-12-20-mobile-verdict.png).
 
 The local judge preview probe returned 200 for the page and Testnet availability, and rejected the unconsented request with HTTP 400 and no session cookie. The run covered loopback only. The prior wallet observations and paid FT02 run remain tied to their recorded revisions. The mobile audit used emulated viewport sizes.
 

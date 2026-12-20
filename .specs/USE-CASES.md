@@ -16,7 +16,7 @@ Add a stable UC ID and links to the applicable C and FT cases for each new scena
 | UC08 · C16b–c | Request invoice, underpay, and close an expired invoice. | Render the Testnet QR and 0.0005 TAZ URI for a valid invoice. Hide the QR on underpayment. Allow eligible close. | Passed both viewports with substituted responses. Independent wallet decoding remains open. |
 | UC09 · C16c–f | Observe confirmation, delay, generation, review, and the completed report. | Continue checking the same order. Show priority, impact, fix, regression test, and cost. Preserve F1. | Passed both viewports with substituted responses, advice, and cost. |
 | UC10 · C16d–e | Leave the report, reopen it, close it, then try reading again. | Reopen through read. Clearing the session leads to EMPTY and payment reconciliation guidance. | Passed both viewports with substituted responses. |
-| UC11 · FT02 | Pay a real Testnet invoice, receive a report, then recover on a separate instance. | One confirmed output, same Overpay order, repeatable reading and cost. | A prior live API run paid 0.0005 TAZ and recorded $0.00026 in Overpay cost. A frozen browser-based FT02 window remains open. [Testnet evidence](../evidence/2026-12-19-testnet-zecd.md) |
+| UC11 · FT02 | Pay a real Testnet invoice, receive a report, then recover on a separate instance. | One confirmed output, same Overpay order, repeatable reading and cost. | A prior live API run paid 0.0005 TAZ and recorded $0.00026 in Overpay cost. A frozen browser-based FT02 window remains open. [Testnet evidence](../evidence/forward/2026-12-19-testnet-zecd.md) |
 | UC12 · FT01a, FT02 | Compare manual and Guard workflows, then identify an additional action from the paid report. | Measure time, missed issues, prompts, and incremental paid value. | Open. The synthetic flow shows what remains to fix after redaction. Participant comparison has yet to be run. [Study method](USEFULNESS-AND-CREATIVITY.md#usefulness-study) |
 | UC13 · C01, FT01b | Open the duplicate-amount detail and review W5 and W1 on both builds. | Both control rows and the import-stage limit are visible. | Display passed both viewports on the local candidate. Wallet results retain their original observation date. |
 | UC14 · C08, FT01b | Copy the public regression and run the single-URI check against synthetic generator output. | Public control passes. Valid Testnet output returns 0. Duplicate amount and wrong network return 1. Empty, log-only and multiple links return 2. Output omits the input. | Automated C08 passed both viewports. Independent generator setup remains open. [Candidate verification](USEFULNESS-AND-CREATIVITY.md#w5w1-display-verification--december-19-2026-utc) |
@@ -73,7 +73,7 @@ judge access to the submitted SHA was unverified.
 The December 19 UTC judge walkthrough records mobile and desktop layout,
 primary-action visibility, keyboard and touch use, a live incomplete
 network observation, and a simulated report UI flow.
-[Browser audit](../evidence/2026-12-19-judge-browser-audit.md)
+[Browser audit](../evidence/verification/2026-12-19-judge-browser-audit.md)
 
 The historical run passed the build, 61 Vitest tests, 30 bundled Worker vectors, and eight Playwright cases. On mobile, the input precedes the result and report vertically. The completed report has two nearby ways to return. The initial supplemental txid test used an exact text selector that missed the network button. The rerun used the button role and passed on both viewports.
 
@@ -120,7 +120,7 @@ synthetic. [Source and fixture comparison](USEFULNESS-AND-CREATIVITY.md#public-c
 | 1:40–2:00 | Return to the incident and open **Get an optional AI report**. Review the price, network and codes. | Availability and pricing are checked before purchase. On a verified deployment, allow time for Testnet payment and report recovery beyond the two-minute walkthrough. |
 
 The browser capacity scenario uses controlled responses for the RPC timeout and
-disabled purchases. The [historical Testnet evidence](../evidence/2026-12-19-testnet-zecd.md)
+disabled purchases. The [historical Testnet evidence](../evidence/forward/2026-12-19-testnet-zecd.md)
 covers actual payment and inference under its documented setup. [Forward plan](forward-tests.md)
 
 ### UC01 / UC05 / UC13 incident replay
@@ -148,7 +148,7 @@ after order change**, switch to Order B and check before and after updating
 the QR. In the web build, use **Get an optional AI report** to show the finding
 codes, consent and Testnet price. The recorded paid run covers verified
 payment, inference and recovery on a second process.
-[Paid Testnet evidence](../evidence/2026-12-19-ft02-browser.md)
+[Paid Testnet evidence](../evidence/forward/2026-12-19-ft02-browser.md)
 
 ## Local fixes and report recovery
 

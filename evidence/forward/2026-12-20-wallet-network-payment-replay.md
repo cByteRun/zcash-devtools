@@ -11,8 +11,8 @@ Source baseline `2695841d762ca03d0a5398194e7d4b8620b3680d`. The wallet used the 
 | W3 | Expected Sapling recipient, 50,000 zatoshis and memo `Hi` displayed. The observation ends at form import. |
 | W4 | Expected TEX recipient and 50,000 zatoshis displayed. Funding eligibility was unobserved. |
 | W5 | Address field kept the full URI. Amount stayed blank. |
-| W6 | Both expected recipients appeared in the queue with 50,000 and 70,000 zatoshis. The queue did not display the second recipient's memo. [Capture](2026-12-20-zkool-w6.png) |
-| W7 | Expected recipient and 1,000,000 zatoshis displayed. The valid URI did not tell the wallet that the amount differed from W1. The Guard release gate rejects the W7 QR against the W1 order. [Capture](2026-12-20-zkool-w7.png) |
+| W6 | Both expected recipients appeared in the queue with 50,000 and 70,000 zatoshis. The queue did not display the second recipient's memo. [Capture](../wallets/2026-12-20-zkool-w6.png) |
+| W7 | Expected recipient and 1,000,000 zatoshis displayed. The valid URI did not tell the wallet that the amount differed from W1. The Guard release gate rejects the W7 QR against the W1 order. [Capture](../wallets/2026-12-20-zkool-w7.png) |
 
 The **QR Scanner** button opened a blank scanner view. The wallet logged
 `MissingPluginException` for the Linux `mobile_scanner` channel. The separate
@@ -22,7 +22,7 @@ The isolated wallet showed zero balance. Valar rejected the transparent
 address with HTTP 400 and rate-limited the dedicated post-quantum Testnet
 address with HTTP 429. Jack n Rose returned HTTP 400 for the transparent
 address. None returned a funding transaction. This replay ended before
-signing or broadcast. [File-action capture](2026-12-20-zkool-png-file.png) · [Valar faucet protocol](https://zakura.com/bonsai-testnet/) · [Jack n Rose faucet](https://forum.zcashcommunity.com/t/working-taz-faucet-for-test-coins/60231)
+signing or broadcast. [File-action capture](../wallets/2026-12-20-zkool-png-file.png) · [Valar faucet protocol](https://zakura.com/bonsai-testnet/) · [Jack n Rose faucet](https://forum.zcashcommunity.com/t/working-taz-faucet-for-test-coins/60231)
 
 C08 independently decodes all seven generated PNGs and compares their exact
 URI bytes. The PNG release gate passes W1/W2 and blocks W5/W7. Zingo PC

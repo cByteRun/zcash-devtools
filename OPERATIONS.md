@@ -44,7 +44,7 @@ user = "zec"
 transparent = true
 ```
 
-Set `ZECD_RPC_PASSWORD` in the daemon environment using your local secret store. Run `zecd --conf /path/to/zecd.toml init` once for a new wallet only. [zecd configuration](https://zecd.org/configuration.html) · [Recorded Testnet setup](evidence/2026-12-19-testnet-zecd.md)
+Set `ZECD_RPC_PASSWORD` in the daemon environment using your local secret store. Run `zecd --conf /path/to/zecd.toml init` once for a new wallet only. [zecd configuration](https://zecd.org/configuration.html) · [Recorded Testnet setup](evidence/forward/2026-12-19-testnet-zecd.md)
 
 **Terminal 1 · receiver wallet**
 
@@ -230,4 +230,4 @@ node --env-file-if-exists=.env.local scripts/measure-network.mjs \
 
 Record the output, build SHA, actual source region and reference operator configuration. RPC percentiles describe successful target RPC samples. Network readiness still depends on both independent references and a common-height hash.
 
-When the Testnet preview is deployed, run `node scripts/verify-judge-preview.mjs https://YOUR-PREVIEW`. This checks anonymous page access, Testnet availability and rejection without consent. For paid acceptance, follow the [paid walkthrough](#paid-testnet-walkthrough) with a funded Testnet wallet and record the confirmation threshold, inference cost and recovery of the same provider order. [December 20 replay](evidence/2026-12-20-wallet-network-payment-replay.md)
+When the Testnet preview is deployed, run `node scripts/verify-judge-preview.mjs https://YOUR-PREVIEW`. This checks anonymous page access, Testnet availability and rejection without consent. For paid acceptance, follow the [paid walkthrough](#paid-testnet-walkthrough) with a funded Testnet wallet and record the confirmation threshold, inference cost and recovery of the same provider order. [December 20 replay](evidence/forward/2026-12-20-wallet-network-payment-replay.md)

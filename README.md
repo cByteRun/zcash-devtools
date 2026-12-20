@@ -3,7 +3,7 @@
   <h1>ZecShield Guard</h1>
   <p><strong>Privacy CI for Zcash payments</strong></p>
   <p>Does the QR your buyer scans still match the order? Can you share the bug report safely?</p>
-  <p><a href="evidence/2026-12-20-category-vi-demo.mp4"><strong>▶ Watch the demo</strong></a> · <a href="#check-in-five-minutes">5-minute check</a> · <a href="#screens">Screens</a> · <a href="#for-judges">For judges</a> · <a href="#forward-tests">Forward tests</a></p>
+  <p><a href="evidence/demo.mp4"><strong>▶ Watch the demo</strong></a> · <a href="#check-in-five-minutes">5-minute check</a> · <a href="#screens">Screens</a> · <a href="#for-judges">For judges</a> · <a href="#forward-tests">Forward tests</a> · <a href="evidence/README.md">Evidence</a></p>
 </div>
 
 [Zcash Build Weekend](https://buildz.cash/) · [Category VI · Developer Tools & Infrastructure](https://buildz.cash/category/developer-tools-infrastructure) asks developers to tackle wallet compatibility and privacy risks outside the blockchain.
@@ -55,7 +55,7 @@ Open <http://localhost:5173>. Use the synthetic Testnet examples only. **Do not 
 
 **F1 · Free preflight.** Checkout engineers can check an existing screenshot without instrumenting a wallet. Support engineers can export a reduced log or keep a separate working copy to reproduce the fault. The [SDK](src/engine/sdk.ts) and [PNG CLI](scripts/checkout-qr.mjs) let teams repeat the checks before shipping.
 
-**Why compare wallets?** In [Testnet case W5](evidence/2026-12-19-category-vi-checkpoint.md), the same invalid link contained two amounts. [Zingo PC 3.1.1 (210)](evidence/2026-12-19-zingo-w5.png) opened the first amount via desktop link. [Zkool 6.40.1 (416)](evidence/2026-12-19-zkool-w5.png) left the amount blank on paste. Guard blocks the ambiguity at the source. These observations cover those import routes only.
+**Why compare wallets?** In [Testnet case W5](evidence/forward/2026-12-19-category-vi-checkpoint.md), the same invalid link contained two amounts. [Zingo PC 3.1.1 (210)](evidence/wallets/2026-12-19-zingo-w5.png) opened the first amount via desktop link. [Zkool 6.40.1 (416)](evidence/wallets/2026-12-19-zkool-w5.png) left the amount blank on paste. Guard blocks the ambiguity at the source. These observations cover those import routes only.
 
 **F2 · Optional AI incident report.** For [Open for Business](https://buildz.cash/challenge/overpay), a verified Testnet payment unlocks prioritized consequences, fixes and regression steps. The report shows actual inference cost and leaves the local verdict intact.
 
@@ -96,7 +96,7 @@ pnpm exec playwright install chromium
 pnpm run test:browser
 ```
 
-Expect the generator to match its order, all 30 bundled Worker cases to match the [fixed corpus](tests/fixtures/golden.json), and the browser to reject the stale QR before accepting the repair. [128 tests passed · 53 browser checks passed, 1 skipped · build digest](evidence/2026-12-20-readme.md) · [Capacity tests](.specs/capacity-tests.md) · [Use cases](.specs/USE-CASES.md)
+Expect the generator to match its order, all 30 bundled Worker cases to match the [fixed corpus](tests/fixtures/golden.json), and the browser to reject the stale QR before accepting the repair. [128 tests passed · 53 browser checks passed, 1 skipped · build digest](evidence/verification/2026-12-20-readme.md) · [Capacity tests](.specs/capacity-tests.md) · [Use cases](.specs/USE-CASES.md)
 
 ### Forward tests
 
@@ -104,9 +104,9 @@ The [full forward plan](.specs/forward-tests.md) remains open. These checkpoints
 
 | Check | Observed result | Still open |
 |---|---|---|
-| [FT01a–b · Local](evidence/2026-12-19-category-vi-checkpoint.md) | 30/30 matched the pre-labelled cases, including 10 detected synthetic secrets. | Independent labels and wallet-native camera scans. |
-| [FT01c · Network](evidence/2026-12-20-wallet-network-payment-replay.md#rpc) | Both Testnet nodes responded in six rounds each. All 12 checks returned `INSUFFICIENT_DATA`. | Scheduled observations with complete references. |
-| [FT02 · Paid report](evidence/2026-12-19-ft02-browser.md#paid-browser-run--local-result) | **0.0005 TAZ** paid, **USD 0.000222** billed by Overpay. A second local process reopened the same report without a new inference order. | Public HTTPS acceptance and independent review. TAZ has no cash value. |
+| [FT01a–b · Local](evidence/forward/2026-12-19-category-vi-checkpoint.md) | 30/30 matched the pre-labelled cases, including 10 detected synthetic secrets. | Independent labels and wallet-native camera scans. |
+| [FT01c · Network](evidence/forward/2026-12-20-wallet-network-payment-replay.md#rpc) | Both Testnet nodes responded in six rounds each. All 12 checks returned `INSUFFICIENT_DATA`. | Scheduled observations with complete references. |
+| [FT02 · Paid report](evidence/forward/2026-12-19-ft02-browser.md#paid-browser-run--local-result) | **0.0005 TAZ** paid, **USD 0.000222** billed by Overpay. A second local process reopened the same report without a new inference order. | Public HTTPS acceptance and independent review. TAZ has no cash value. |
 
 ## 7. Project Limitations
 

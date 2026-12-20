@@ -28,7 +28,7 @@ Include failures in the denominator. Verify Vercel gRPC packaging and both proto
 
 Set `BUILD_SHA` to the full submission SHA, `FORWARD_ORIGIN` to the matching HTTPS origin without a trailing slash, and `FORWARD_START` to a future UTC ISO timestamp. Run `pnpm run test:forward freeze`. Prepare the independently labeled sample outside the repository as objects with `net`, `text`, and ordered `expected` codes. Then run `pnpm run test:forward collect PLAN_DIR SAMPLE.json` before the window. The script verifies plan, profile, and service.proto hashes, waits for the start, compares local cases, and records twelve response pairs at five-minute intervals. Collect reference-node snapshots, browser timings, consented txid, and FT02 evidence separately.
 
-Report each branch as passed, failed, or unconfirmed, with case counts, actual and expected outcomes, costs, exclusions, and evidence SHA-256. Remove secrets, complete payment IDs, and tokens before publishing. Retain earlier reports and verify corrections on a new SHA. [Prior local Testnet run](../evidence/2026-12-19-testnet-zecd.md)
+Report each branch as passed, failed, or unconfirmed, with case counts, actual and expected outcomes, costs, exclusions, and evidence SHA-256. Remove secrets, complete payment IDs, and tokens before publishing. Retain earlier reports and verify corrections on a new SHA. [Prior local Testnet run](../evidence/forward/2026-12-19-testnet-zecd.md)
 
 ### Local FT01 checkpoint and wallet observation
 

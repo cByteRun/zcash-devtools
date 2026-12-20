@@ -1,6 +1,6 @@
 # MATH SPEC · ZecShield Guard Rules v1
 
-Timing, lag, and freshness thresholds are project parameters. Formats are defined by the linked ZIPs. [Traceability](TRACEABILITY.md) · [Worker measurements](../evidence/worker.json)
+Timing, lag, and freshness thresholds are project parameters. Formats are defined by the linked ZIPs. [Traceability](TRACEABILITY.md) · [Historical Worker measurements at 57b5002](../evidence/verification/57b5002-worker.json)
 
 ## M00
 
