@@ -813,10 +813,14 @@
 }
 .examplePicker ul {
   margin-block: 10px 0;
-  padding-inline-start: 1.25em;
+  padding-inline-start: 1.5em;
+  list-style-position: outside;
 }
 .examplePicker li {
   overflow-wrap: anywhere;
+}
+.examplePicker li > .stableText {
+  vertical-align: top;
 }
 .examplePicker li + li {
   margin-top: 6px;

@@ -31,7 +31,7 @@ Use **EN** for the labels below. **RU** and **KZ** are also available.
 | 3 | Switch to **Payment and log → Checkout bug**. Select **Create redacted copy**. | **Stop. Keep this log private** changes to **Stop. Duplicate amount**. The copy masks the fake key and preserves the broken link. |
 | 4 | Select **Check payment link separately**. Delete only `&amount=0.01`, keeping `?amount=0.0005` from the [reference order](tests/fixtures/checkout-order.txt). Select **Check payment link**. | **Payment link passed**. Review remaining log identifiers before sharing the copy. |
 
-Run `docker compose down` in the same terminal when finished. It preserves the private Testnet volume. [Startup checks and optional paid report](OPERATIONS.md#docker-testnet-walkthrough) · [Headless Chrome results](evidence/verification/2026-12-20-compose.md)
+Run `docker compose down --remove-orphans` when finished. It preserves the private Testnet volume. [pnpm commands and port troubleshooting](OPERATIONS.md#docker-testnet-walkthrough) · [Headless Chrome results](evidence/verification/2026-12-20-compose.md)
 
 ## Screens
 

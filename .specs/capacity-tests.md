@@ -798,3 +798,11 @@ The first sandboxed browser run could not bind the preview port and the generato
 check returned UNKNOWN. The passing runs used local execution outside that
 sandbox. The checkout page is a synthetic fixture. Independent checkout
 integration and participant timing remain part of FT01b.
+
+Observed 2026-12-20 UTC on working tree based on `72f8f30`. Node 24.21.0 and Chrome 155.0.8059.39. `pnpm test` passed 128 checks. `pnpm run build` passed with the Vite chunk-size warning. `pnpm run test:bundle` matched 30 cases with bundle SHA-256 `633ae9d42e92e5f46e24c172ad25ebe7590de86a68cc60a435127f505f1ff459`. `pnpm run test:browser` passed 65 checks with one desktop skip for a mobile-only case. The saved-report test used the existing Testnet result on both viewports with a controlled 403 response. A separate headless run against rebuilt Compose on port 5174 showed P0, Testnet, and the recorded USD 0.000222 with zero POST requests. This run observed the saved copy and did not repeat payment or inference.
+
+C16 recorded-example case. Open the synthetic Critical Leak report card with purchases disabled. Expand the recorded example and expect the archived P0 advice and USD 0.000222 inference cost. Opening the example must send zero POST requests. The example uses the December 19 Testnet observation and carries no session or order data.
+
+Recorded-example replay, 2026-12-20 UTC, working tree based on `72f8f30`. `pnpm run build` passed with the Vite chunk-size warning. `pnpm run test:bundle` matched 30 cases, bundle SHA-256 `0bd97092b18c9465df0813ea3f5955fa19b0266680f2873a556db10439a97277`. Chrome 155 passed all four focused browser cases across desktop and mobile. A separate headless run against the rebuilt Compose service displayed the archived response with zero POST requests.
+
+Preset-label replay, 2026-12-20 UTC, working tree based on `72f8f30`. The report card no longer offers file import. Headless Chrome passed eight focused checks on desktop and mobile, including the Critical Leak preset description, overload message, and recorded report with purchases disabled. `pnpm run build` passed with the Vite chunk-size warning. `pnpm run test:bundle` matched 30 cases, bundle SHA-256 `9ef182011620152b5beff27cd99f148a092222582e9a516720bed0937b7d3c48`.

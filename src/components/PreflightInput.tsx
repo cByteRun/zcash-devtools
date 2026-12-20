@@ -42,12 +42,18 @@ export function PreflightInput(p: Props) {
                   type="button"
                   className={c.link}
                   aria-pressed={example.label === p.selectedExample}
+                  aria-describedby={example.label === 'Critical Leak' ? 'critical-leak-overpay' : undefined}
                   onClick={() => p.runExample(example)}
                 >
                 <StableText message={example.label} />
               </button>
             ))}
           </div>
+          {p.examples.some(({ label }) => label === 'Critical Leak') && (
+            <small id="critical-leak-overpay">
+              <StableText message="Critical Leak includes a recorded Overpay AI response." />
+            </small>
+          )}
           <details>
             <summary>
               <StableText message="What the examples show and where they came from" />

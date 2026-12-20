@@ -3,11 +3,33 @@ import { useState, useEffect, useRef } from 'react'
 import { LockKeyhole } from 'lucide-react'
 import { report, availability } from '../api'
 import { qr, paymentURI } from '../engine/zip321Builder'
-import { type Network, type Flag, type Order } from '../../shared/contracts'
+import { type Advice, type Network, type Flag, type Order } from '../../shared/contracts'
 import { Banner } from './VerdictTrafficLight'
 import c from '../App.module.css'
 
-export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () => void }) {
+const criticalLeakExample: Advice[] = [{
+  code: "SECRET_PATTERN",
+  priority: "P0",
+  impact: "A committed secret could let an attacker access wallet, node, or service resources if it is exposed.",
+  fix: "Remove the secret from the code, rotate it, and load it at runtime from a managed secret store.",
+  test: "Add a CI check that fails the build when a secret-like pattern appears in the repository.",
+}]
+
+function ReportAdvice({ advice }: { advice: Advice[] }) {
+  return advice.map(({ code, priority, impact, fix, test }) => (
+    <div key={code} className={c.advice}>
+      <strong>{priority} · {impact}</strong>
+      <p>{fix}</p>
+      <p>{test}</p>
+    </div>
+  ))
+}
+
+export function IncidentReportCard({ flags, close, showExample }: {
+  flags: Flag[]
+  close: () => void
+  showExample: boolean
+}) {
   const { locale, t } = useLanguage()
   const [order, setOrder] = useState<Order>(),
     [busy, setBusy] = useState(false),
@@ -93,10 +115,26 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
     : paymentConfirmed || state === 'REVIEW' || state === 'EXPIRED'
     ? 'Check report status'
     : 'Check report payment'
+  const reportInfo = (
+    <div className={c.stack}>
+      {showExample && (
+        <details>
+          <summary>{t("View example AI report")}</summary>
+          <p>{t("Recorded Overpay response for the synthetic Critical Leak example. Testnet · December 19, 2026.")}</p>
+          <ReportAdvice advice={criticalLeakExample} />
+          <div className={c.row}>
+            {t("Recorded inference cost")}<strong>$0.000222</strong>
+          </div>
+        </details>
+      )}
+      <p className={c.info}>{t("Overpay models can be busy. Your report may take longer to generate.")}</p>
+    </div>
+  )
   if (!net)
     return (
       <div className={c.stack}>
         <h2>{t("Optional AI report")}</h2>
+        {reportInfo}
         <p role="status">
           {net === null
             ? t("Payments are unavailable. Validation codes stayed in your browser.")
@@ -111,6 +149,7 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
     return (
       <div className={c.stack}>
         <h2>{t("Optional AI report")}</h2>
+        {reportInfo}
         <Banner status="WARN" title={t("Could not check the report service")}>
           {t("Keep this browser session. Check the report before trying to pay again.")}
         </Banner>
@@ -123,6 +162,7 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
     return (
       <div className={c.stack}>
         <h2>{t("Optional AI report")}</h2>
+        {reportInfo}
         <Banner status="WARN" title={t("This server cannot reopen the report session")}>
           {t("If you paid, keep this browser session and reopen the original deployment and payment network. If you never paid, open this page in a private window to get a fresh invoice.")}
         </Banner>
@@ -137,15 +177,7 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
       <div className={c.stack}>
         <h2>{t("Overpay AI report")}</h2>
         <p>{t("Verify the model’s recommendations before applying them.")}</p>
-        {advice.map((a) => (
-          <div key={a.code} className={c.advice}>
-            <strong>
-              {a.priority} · {a.impact}
-            </strong>
-            <p>{a.fix}</p>
-            <p>{a.test}</p>
-          </div>
-        ))}
+        <ReportAdvice advice={advice} />
         {order && (
           <>
             <div className={c.row}>
@@ -174,6 +206,7 @@ export function IncidentReportCard({ flags, close }: { flags: Flag[]; close: () 
   return (
     <div className={c.stack}>
       <h2>{t("Optional AI report")}</h2>
+      {reportInfo}
       {!state || state === 'EMPTY' || state === 'UNAVAILABLE' ? (
         <>
           {flags.length > 0 && (

@@ -10,7 +10,8 @@
   "scripts": {
     "dev": "vite",
     "dev:testnet": "bash scripts/run-testnet-demo.sh",
-    "demo": "docker compose up --build",
+    "demo": "bash scripts/compose-demo.sh",
+    "demo:down": "docker compose down --remove-orphans",
     "build": "tsc --noEmit && vite build && node scripts/offline.mjs",
     "preview": "vite preview",
     "test": "vitest run tests/capacity.test.ts tests/golden.test.ts",

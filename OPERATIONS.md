@@ -7,7 +7,7 @@
 From the repository root, start Docker and run the following in one terminal. The first build needs internet access. Leave port 5174 free.
 
 ```sh
-docker compose up --build -d
+pnpm run demo -d
 docker compose ps
 ```
 
@@ -20,17 +20,23 @@ Open **<http://localhost:5174>** and follow the [four browser steps](README.md#c
 | `{"network":null}` at [report availability](http://localhost:5174/api/ai-report) | Expected with default settings. The free walkthrough is complete once the corrected link passes. |
 | `healthy` | Run `docker compose exec -T guard node scripts/demo-health.mjs` to see the synchronized height. The probe also checks the page, report configuration and anonymous HTTPS rejection. |
 
-Stop with `docker compose down`. The named `testnet` volume keeps the receiver, private keys, initialization log and gateway credentials. Reuse the same project and volume for recovery. Deleting the volume destroys that local state. Only the app port is published on host loopback. The receiver contacts `testnet.fastz.cash:443` to synchronize.
+Stop with `pnpm run demo:down`. The named `testnet` volume keeps the receiver, private keys, initialization log and gateway credentials. Reuse the same project and volume for recovery. Deleting the volume destroys that local state. Only the app port is published on host loopback. The receiver contacts `testnet.fastz.cash:443` to synchronize.
+
+If Docker reports that port 5174 is already allocated, run `docker ps --filter publish=5174` and `docker compose ls` to identify the project using it. Compose cleanup is scoped to the selected project. If you started with `docker compose -p PROJECT up`, stop it with `docker compose -p PROJECT down --remove-orphans`. If you set `COMPOSE_PROJECT_NAME` for startup, use the same value for `pnpm run demo:down`.
+
+To leave the other project running, use `GUARD_DEMO_PORT=5175 pnpm run demo -d` and open <http://localhost:5175>.
 
 ## Paid Testnet walkthrough
 
 For a review without spending credits, see the [recorded payment, inference cost and recovery](evidence/forward/2026-12-19-ft02-browser.md#paid-browser-run--local-result). A new paid run requires a funded Testnet sender and Overpay credits.
 
-Set `OVERPAY_API_KEY` in the shell or a private ignored root `.env` file. Run `docker compose up --build -d --wait` in the same project. Check for `healthy` and [report availability](http://localhost:5174/api/ai-report) of `{"network":"test"}`. Availability describes configuration. The invoice request checks live access. The container generates local gateway and signing keys, requires two confirmations and sets a USD 0.25 inference budget.
+Set `OVERPAY_API_KEY` in the private ignored root `.env.local` file and run `pnpm run demo -d --wait` in the same project. The launcher reads only the Overpay key from that file. An exported shell value takes precedence. Compose can also read the key from the root `.env` when the shell and `.env.local` supply no value. Check for `healthy` and [report availability](http://localhost:5174/api/ai-report) of `{"network":"test"}`. Availability describes configuration. The invoice request checks live access. The container generates local gateway and signing keys, requires two confirmations and sets a USD 0.25 inference budget.
 
 At <http://localhost:5174>, open **Payment and log → Critical Leak**. Select **Get an optional AI report**, review the codes and Testnet price, consent, then select **Get an optional AI report · 0.0005 TAZ**. Pay the **Pay for the AI report** QR once with 0.0005 TAZ using a funded Testnet wallet. Use **Check report payment** while waiting for confirmation and **Check report status** while Overpay prepares the report. The completed report includes its Overpay cost. Reopen it in the same browser with **Check existing report**.
 
 To reopen yesterday's report after a restart, reuse the same browser, Compose project and volume, and Overpay account. Open **Check existing report**. Once Overpay creates an order, the signed browser session lasts 30 days from invoice issue. An earlier 12-hour browser cookie must still be present when the updated server first reads the order to refresh its expiry. Save delivered advice locally for access after the browser session expires.
+
+In the synthetic **Critical Leak** report card, expand **View example AI report** to see the recorded December 19 Testnet response and its measured inference cost without creating a new order. [Paid-run evidence](evidence/forward/2026-12-19-ft02-browser.md#paid-browser-run--local-result)
 
 If **This server cannot reopen the report session** appears after switching Compose projects or payment networks, reopen the original deployment with its original volume and network if you already paid. If you never paid, open <http://localhost:5174> in a private window, select **Critical Leak** and create an invoice after consent. If **Another report order is active** appears, select **Check existing report** to resume the active invoice or report.
 

@@ -464,6 +464,7 @@ export default function App() {
             )}
             {panel === 'report' && (
               <IncidentReportCard
+                showExample={selectedExample === "Critical Leak" && net === "test" && issues.some(({ code }) => code === "SECRET_PATTERN")}
                 close={() => open('result')}
                 flags={[...new Set(issues.map(({ code }) => code))].map((code) => ({ code, priority: priority(code) }))}
               />

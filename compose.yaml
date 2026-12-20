@@ -3,11 +3,12 @@ services:
     build: .
     init: true
     ports:
-      - "127.0.0.1:5174:5174"
+      - "127.0.0.1:${GUARD_DEMO_PORT:-5174}:5174"
     volumes:
       - testnet:/state
     environment:
       OVERPAY_API_KEY: ${OVERPAY_API_KEY:-}
+      APP_ORIGIN: http://localhost:${GUARD_DEMO_PORT:-5174}
     healthcheck:
       test: ["CMD", "node", "scripts/demo-health.mjs"]
       interval: 10s

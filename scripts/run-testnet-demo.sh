@@ -107,13 +107,13 @@ elif [[ ! -f .env.local ]]; then
 fi
 
 port="${GUARD_PORT:-5174}"
-export APP_ORIGIN="http://localhost:$port"
+export APP_ORIGIN="${APP_ORIGIN:-http://localhost:$port}"
 export PAYMENT_API_URL=https://127.0.0.1:28443
 export ENABLE_TESTNET_REPORTS=true
 export ENABLE_MAINNET_REPORTS=false
 if [[ "${1:-}" == --container && -z "${OVERPAY_API_KEY:-}" ]]; then
   export ENABLE_TESTNET_REPORTS=false
-  printf 'Paid reports disabled. Set OVERPAY_API_KEY and restart Compose to enable Testnet invoices.\n'
+  printf 'Paid reports disabled. Set OVERPAY_API_KEY in .env.local and restart with pnpm run demo to enable Testnet invoices.\n'
 else
   pnpm run check:env
 fi

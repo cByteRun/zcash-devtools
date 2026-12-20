@@ -1978,5 +1978,13 @@
   "message": {
     "ru": "сообщение",
     "kk": "хабар"
+  },
+  "Critical Leak includes a recorded Overpay AI response.": {
+    "ru": "Для Critical Leak доступен сохранённый пример ответа Overpay AI.",
+    "kk": "Critical Leak үшін Overpay AI жауабының сақталған үлгісі бар."
+  },
+  "Overpay models can be busy. Your report may take longer to generate.": {
+    "ru": "Модели Overpay могут быть перегружены. Подготовка отчёта может занять больше времени.",
+    "kk": "Overpay модельдері жүктелуі мүмкін. Есепті дайындау ұзағырақ уақыт алуы мүмкін."
   }
 }

@@ -1267,6 +1267,8 @@ test('localized example disclosure keeps one readable label and aligned source r
     await expect(disclosure).toHaveAttribute('open', '')
     const baseline = await descriptionGeometry()
     expect(baseline.length).toBeGreaterThan(1)
+    await expect(rows.first()).toHaveCSS('list-style-position', 'outside')
+    await expect(rows.first().locator(':scope > span')).toHaveCSS('vertical-align', 'top')
 
     for (const [name, label, example] of [locales[1], locales[2], locales[0]]) {
       await language.getByRole('button', { name, exact: true }).click()
@@ -1294,4 +1296,25 @@ test('localized example disclosure keeps one readable label and aligned source r
     await page.getByRole('button', { name: clear, exact: true }).click()
     await expect(choice).toHaveAttribute('aria-pressed', 'false')
   }
+})
+
+test('C16 · Critical Leak shows the recorded Testnet report with purchases disabled', async ({ page }) => {
+  const posts: string[] = []
+  await page.route('**/api/ai-report', route => {
+    if (route.request().method() === 'POST') posts.push(route.request().method())
+    return route.fulfill({ json: { network: null } })
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Payment and log', exact: true }).click()
+  const critical = page.getByRole('button', { name: 'Critical Leak', exact: true })
+  await expect(critical).toHaveAccessibleDescription('Critical Leak includes a recorded Overpay AI response.')
+  await critical.click()
+  await page.getByRole('button', { name: 'Get an optional AI report', exact: true }).click()
+  await expect(page.getByText('Overpay models can be busy. Your report may take longer to generate.')).toBeVisible()
+  await expect(page.getByLabel('Open saved report JSON')).toHaveCount(0)
+  await page.getByText('View example AI report', { exact: true }).click()
+  await expect(page.getByText(/Recorded Overpay response.*Testnet/)).toBeVisible()
+  await expect(page.getByText(/P0 · A committed secret/)).toBeVisible()
+  await expect(page.getByText('$0.000222', { exact: true })).toBeVisible()
+  expect(posts).toEqual([])
 })
